@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Portal del Servidor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Montserrat:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--vino:#96216a;--naranja:#f99f1b;--tinta:#27192b;--gris:#5b5a59;--linea:#d9cfd6;--suave:#f8edf4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--tinta);font:500 20px/1.45 Montserrat,Arial,sans-serif;overflow-x:clip}
+.aviso{background:var(--naranja);font-size:16px;text-align:center;padding:8px 16px}
+header{background:var(--vino);color:#fff}
+header>div,main{max-width:640px;margin:auto;padding:16px 20px}
+header>div{display:flex;gap:16px;align-items:center}
+header img{width:64px;height:69px;background:#fff;border-radius:12px;padding:5px}
+header b{font:700 22px/1.2 "Libre Baskerville",Georgia,serif;display:block}
+header span{font-size:17px}
+main{padding-bottom:56px}
+h1{font:700 32px/1.2 "Libre Baskerville",Georgia,serif;margin:16px 0 10px;outline:0;text-wrap:balance}
+h2{font-size:22px;margin:28px 0 8px}
+p{margin:0 0 16px}
+button{font:700 21px/1.25 Montserrat,Arial,sans-serif;color:inherit;cursor:pointer;border-radius:14px;min-height:64px;padding:14px 18px;width:100%;border:2px solid var(--vino);background:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--naranja);outline-offset:2px}
+.si{background:var(--vino);color:#fff}
+.botones{display:grid;gap:14px;margin-top:24px}
+.atras{width:auto;min-height:52px;padding:8px 18px;font-size:18px;border-color:var(--linea);margin-top:4px}
+.proximo{background:var(--suave);border-radius:18px;padding:20px;margin-top:18px}
+.proximo strong{display:block;font-size:28px;line-height:1.2;margin:4px 0}
+.pend{border:3px solid var(--naranja);border-radius:18px;padding:20px;margin-top:18px}
+.pend.ok{border-color:var(--vino)}
+.pend b{font-size:23px;display:block}
+.paso{color:var(--gris);font-size:18px;margin:16px 0 0}
+.misa{display:flex;align-items:center;gap:16px;text-align:left;margin-top:12px;border-color:var(--linea);font-weight:500}
+.misa b{display:block}
+.misa i{flex:none;width:40px;height:40px;border:3px solid var(--gris);border-radius:10px;display:grid;place-items:center}
+.misa svg{width:28px;stroke:#fff;stroke-width:4;fill:none;display:none}
+.misa[aria-pressed=true]{background:var(--suave);border-color:var(--vino)}
+.misa[aria-pressed=true] i{background:var(--vino);border-color:var(--vino)}
+.misa[aria-pressed=true] svg{display:block}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.cal span{font-size:16px;font-weight:700;color:var(--gris)}
+.cal button{padding:0;min-height:54px;border-width:2px;font-size:21px;border-radius:10px}
+.cal button:disabled{border-color:transparent;background:#f1eff0;color:#77727a;font-weight:500;cursor:default}
+.cal button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff;text-decoration:line-through 3px var(--naranja)}
+ul{margin:0;padding-left:26px}li{margin:6px 0}
+.serv{border-top:2px solid var(--linea);padding:18px 0}
+.serv strong{display:block;font-size:23px}
+label{display:block;font-weight:700;margin-top:20px}
+input,textarea{font:500 20px/1.4 Montserrat,Arial,sans-serif;width:100%;padding:14px;border:2px solid var(--gris);border-radius:12px;color:inherit;background:#fff;margin-top:6px}
+.nota{color:var(--gris);font-size:18px}
+.error{background:#fdeaea;border:2px solid #b3261e;border-radius:12px;padding:14px;margin-top:18px}
+button:disabled{opacity:.6}
+.cal button:disabled{opacity:1}
+.pasado{color:var(--gris)}
+</style>
+</head>
+<body>
+<div class="aviso" id="aviso" hidden>Modo de prueba. Lo que envíe no cuenta.</div>
+<header><div><img alt="" src="data:image/png;base64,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"><div><b>Portal del Servidor</b><span>Ministerio de Liturgia</span></div></div></header>
+<main id="app"><p style="margin-top:24px">Cargando, un momento...</p></main>
+<script>
+// Dirección de la aplicación web de Apps Script (termina en /exec)
+const SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfUwTSMH2zSNNP4_Xfa-I_ztYiQZhYdATOypd19bPNu1R7xxdA/exec";
+// La clave personal va después de # para que no llegue al sitio que aloja esta página
+const CLAVE = (location.hash.match(/^#([a-f0-9]{32})$/) || ["", ""])[1];
+addEventListener("hashchange", () => location.reload());
+</script>
+<script>
+const PREF = ["Prefiero servir junto a mi esposo(a)", "Puedo servir sin mi esposo(a)"];
+const GRUPOS = ["Misas de la mañana", "Misas de la tarde", "Misas de sábado y domingo"];
+const app = document.getElementById("app");
+let D = null;                 // datos que manda el servidor
+let e = { v: "inicio" };      // lo que la persona va marcando
+
+// ---------- Ayudas ----------
+// Sin cookies: así Google no mezcla las cuentas que la persona tenga abiertas.
+// Como texto simple: Apps Script no acepta la consulta previa que exige el tipo JSON.
+async function servidor(fn, ...args) {
+  let r;
+  try {
+    const res = await fetch(SERVICIO, {
+      method: "POST",
+      credentials: "omit",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ fn, args })
+    });
+    r = await res.json();
+  } catch (err) {
+    throw new Error("No se pudo conectar. Revise su internet e inténtelo de nuevo.");
+  }
+  if (!r.ok) throw new Error(r.error);
+  return r.datos;
+}
+const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const ir = (v, t, c = "") => `<button class="${c}" data-ir="${v}">${t}</button>`;
+const atras = v => ir(v, "← Atrás", "atras");
+const primerNombre = () => esc(D.persona.nombre.split(" ")[0]);
+const lista = ids => ids.length
+  ? `<ul>${D.misas.filter(m => ids.includes(m.id)).map(m => `<li>${esc(m.dia)}, ${esc(m.hora)}</li>`).join("")}</ul>`
+  : "<p>Ningún horario.</p>";
+const diaSemana = d => new Date(D.mes.anio, D.mes.num - 1, d).getDay();
+const sirve = d => D.misas.some(m => m.d === diaSemana(d) && e.misas.includes(m.id));
+const noPuede = () => e.dias.filter(sirve).sort((a, b) => a - b);
+const grupos = () => [...new Set(D.misas.map(m => m.grupo))];
+const hayAnterior = () => D.anterior && D.anterior.misas.length > 0;
+const marca = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg></i>';
+// n positivo cuenta desde el principio; n negativo, desde el final
+const paso = n => {
+  const total = (e.cambio ? grupos().length : 0) + 3;
+  return `<p class="paso">Paso ${n < 0 ? total + n + 1 : n} de ${total}</p>`;
+};
+const saludo = () => { const h = new Date().getHours(); return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"; };
+
+// ---------- Pantallas ----------
+const V = {
+  inicio() {
+    const m = D.mes;
+    const caja = !m.abierto
+      ? (D.actual ? `<b>Recibimos su disponibilidad de ${m.nombre}</b><p>El período ya cerró.</p>${ir("resumen", "Ver lo que envié")}`
+                  : `<b>No hay disponibilidad por llenar</b><p>Vuelva a entrar cuando se abra el próximo mes.</p>`)
+      : D.actual ? `<b>Ya recibimos su disponibilidad de ${m.nombre}</b><p>Puede cambiarla hasta el ${m.limite}.</p>${ir("resumen", "Ver o cambiar")}`
+      : `<b>Falta su disponibilidad de ${m.nombre}</b><p>Llénela a más tardar el ${m.limite}.</p>${ir(hayAnterior() ? "anterior" : "misas0", "Llenar ahora", "si")}`;
+    const s = D.servicios && D.servicios.lista.find(x => !x.pasado);
+    return `<h1 tabindex="-1">${saludo()}, ${primerNombre()}</h1>
+      <div class="pend ${!m.abierto || D.actual ? "ok" : ""}">${caja}</div>
+      ${s ? `<div class="proximo">Su próximo servicio<strong>${esc(s.fecha)}</strong>${esc(s.hora)}, ${esc(s.rol)}</div>` : ""}
+      <div class="botones">${ir("servicios", "Ver mis servicios")}${ir("datos", "Mis datos")}</div>`;
+  },
+  servicios() {
+    const s = D.servicios;
+    return `${atras("inicio")}<h1 tabindex="-1">Mis servicios${s ? " de " + s.mes : ""}</h1>` +
+      (s && s.lista.length ? s.lista.map(x => `<div class="serv ${x.pasado ? "pasado" : ""}"><strong>${esc(x.fecha)}</strong>${esc(x.hora)}${x.pasado ? " (ya pasó)" : ""}<br>Usted sirve como <b>${esc(x.rol)}</b>${x.con.length ? `<br><span class="nota">Con ${esc(x.con.join(", "))}</span>` : ""}</div>`).join("")
+        : "<p>Por ahora no tiene servicios programados.</p>");
+  },
+  datos: () => `${atras("inicio")}<h1 tabindex="-1">Mis datos</h1>
+    <p>${esc(D.persona.nombre)}<br><span class="nota">Comunidad: ${esc(D.persona.comunidad || "sin comunidad")}${D.persona.pareja ? "<br>Esposo(a): " + esc(D.persona.pareja) : ""}</span></p>
+    <label for="tel">Teléfono</label><input id="tel" type="tel" value="${esc(e.tel)}">
+    <label for="correo">Correo</label><input id="correo" type="email" value="${esc(e.correo)}">
+    <div class="botones"><button class="si" data-a="datos">Guardar</button></div>
+    <p role="status" style="margin-top:16px"><b>${e.datosOk ? "Listo, sus datos quedaron guardados." : ""}</b></p>`,
+  anterior: () => `${atras("inicio")}<p class="paso">Disponibilidad de ${D.mes.nombre}</p>
+    <h1 tabindex="-1">¿Puede servir en las mismas misas de la vez pasada?</h1>
+    <p>La vez pasada usted marcó:</p>${lista(D.anterior.misas)}
+    <div class="botones"><button class="si" data-a="igual">Sí, las mismas misas</button><button data-a="cambiar">No, quiero cambiar</button></div>`,
+  misas(n) {
+    const gs = grupos(), ultimo = n === gs.length - 1;
+    return `${atras(n ? "misas" + (n - 1) : D.actual ? "resumen" : hayAnterior() ? "anterior" : "inicio")}${paso(n + 1)}
+      <h1 tabindex="-1">${GRUPOS[n] || "Más misas"}</h1>
+      <p>Toque las misas en las que <b>sí puede</b> servir. Si no puede en ninguna, toque Continuar.</p>
+      ${D.misas.filter(m => m.grupo === gs[n]).map(m => `<button class="misa" id="m${m.id}" data-m="${m.id}" aria-pressed="${e.misas.includes(m.id)}">${marca}<span><b>${esc(m.dia)}</b>${esc(m.hora)}</span></button>`).join("")}
+      <div class="botones">${ir(ultimo ? "dias" : "misas" + (n + 1), "Continuar", "si")}</div>`;
+  },
+  dias() {
+    const n = new Date(D.mes.anio, D.mes.num, 0).getDate(), q = noPuede(), volver = atras(e.cambio ? "misas" + (grupos().length - 1) : "anterior");
+    if (!e.misas.length) return `${volver}${paso(-3)}<h1 tabindex="-1">Este mes no marcó ninguna misa</h1>
+      <p>Si no puede servir en ${D.mes.nombre}, toque Continuar. Si fue un error, toque Atrás.</p><div class="botones">${ir("pareja", "Continuar", "si")}</div>`;
+    return `${volver}${paso(-3)}<h1 tabindex="-1">¿Qué días de ${D.mes.nombre} no puede?</h1>
+      <p>Toque los días en que <b>no puede</b> asistir. Si puede todos, toque Continuar.</p>
+      <div class="cal">${["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"].map(d => `<span>${d}</span>`).join("")}${"<div></div>".repeat(diaSemana(1))}${Array.from({ length: n }, (_, i) => i + 1).map(d => `<button id="d${d}" data-d="${d}" ${sirve(d) ? `aria-pressed="${e.dias.includes(d)}"` : "disabled"} aria-label="${d} de ${D.mes.nombre}">${d}</button>`).join("")}</div>
+      <p class="nota" style="margin-top:14px">Los días en gris no se tocan: usted no marcó misas para esos días.</p>
+      <p role="status"><b>${q.length ? "No puede: " + q.join(", ") + " de " + D.mes.nombre : "Puede todos los días disponibles"}</b></p>
+      <div class="botones">${ir("pareja", "Continuar", "si")}</div>`;
+  },
+  pareja: () => `${atras("dias")}${paso(-2)}
+    <h1 tabindex="-1">${D.persona.pareja ? `¿Quiere servir junto a ${esc(D.persona.pareja.split(" ")[0])}?` : "¿Algo más que debamos saber?"}</h1>
+    ${D.persona.pareja ? PREF.map((p, i) => `<button class="misa" id="p${i}" data-p="${i}" aria-pressed="${e.juntos === !i}">${marca}<b>${p}</b></button>`).join("") : ""}
+    <label for="nota">${D.persona.pareja ? "¿Algo más que debamos saber?" : "Comentario"} <span class="nota">(opcional)</span></label>
+    <textarea id="nota" rows="3" maxlength="1000">${esc(e.nota)}</textarea>
+    <div class="botones">${ir("resumen", "Continuar", "si")}</div>`,
+  resumen() {
+    const fin = D.actual && !e.edita, q = noPuede();
+    return `${atras(fin ? "inicio" : "pareja")}${fin ? "" : paso(-1)}
+      <h1 tabindex="-1">${fin ? "Su disponibilidad de " + D.mes.nombre : "Revise y envíe"}</h1>
+      <h2>Puede servir</h2>${lista(e.misas)}
+      <h2>Días que no puede</h2><p>${q.length ? q.join(", ") + " de " + D.mes.nombre : "Ninguno"}</p>
+      ${D.persona.pareja ? `<h2>Con su esposo(a)</h2><p>${PREF[e.juntos ? 0 : 1]}</p>` : ""}
+      ${e.nota.trim() ? `<h2>Comentario</h2><p>${esc(e.nota)}</p>` : ""}
+      <div class="botones">${fin ? "" : '<button class="si" data-a="enviar">Enviar mi disponibilidad</button>'}${D.mes.abierto ? '<button data-a="cambiar">Cambiar algo</button>' : ""}</div>`;
+  },
+  gracias: () => `<h1 tabindex="-1">¡Gracias, ${primerNombre()}!</h1>
+    <p>Recibimos su disponibilidad de ${D.mes.nombre}. No tiene que hacer nada más.</p>
+    ${e.correoEnviado ? "<p>También le enviamos una copia a su correo.</p>" : ""}
+    <p>Si algo cambia, puede volver a entrar hasta el <b>${D.mes.limite}</b>.</p>
+    <div class="botones">${ir("inicio", "Volver al inicio", "si")}</div>`,
+  sinEnlace: () => `<h1 tabindex="-1">Abra su enlace personal</h1>
+    <p>Busque el correo del Ministerio de Liturgia y toque el botón <b>Abrir mi portal</b>.</p>
+    <p>¿No lo encuentra? Escriba su correo y se lo enviamos de nuevo.</p>
+    <label for="pedir">Su correo</label><input id="pedir" type="email" autocomplete="email">
+    <div class="botones"><button class="si" data-a="pedir">Enviarme mi enlace</button></div>`,
+  pedido: () => `<h1 tabindex="-1">Revise su correo</h1>
+    <p>Si su correo está registrado en el ministerio, le llegará su enlace en unos minutos. Revise también la carpeta de correo no deseado.</p>`
+};
+
+// ---------- Movimiento ----------
+function ver(mover) {
+  const m = e.v.match(/^misas(\d+)$/);
+  app.innerHTML = m ? V.misas(+m[1]) : (V[e.v] || V.inicio)();
+  if (mover) { scrollTo(0, 0); app.querySelector("h1").focus({ preventScroll: true }); }
+}
+function pasarA(v) {
+  e.v = v;
+  ver(true);
+  try { history.pushState({ v }, ""); } catch (err) { /* sin historial */ }
+}
+function mostrarError(err) {
+  app.querySelectorAll(".error").forEach(x => x.remove());
+  const p = document.createElement("p");
+  p.className = "error";
+  p.setAttribute("role", "alert");
+  const t = String(err && err.message || "").replace(/^.*Error:\s*/, "");
+  p.textContent = t || "No se pudo completar. Inténtelo de nuevo en unos minutos.";
+  app.append(p);
+  p.scrollIntoView({ block: "center" });
+}
+function reiniciar() {
+  const b = D.actual || D.anterior || { misas: [], dias: [], juntos: true, nota: "" };
+  e = {
+    v: "inicio", misas: [...b.misas], juntos: b.juntos,
+    dias: D.actual ? [...b.dias] : [],        // los días nunca se copian del mes anterior
+    nota: D.actual ? b.nota : "",
+    cambio: !hayAnterior(), edita: false, tel: D.persona.telefono, correo: D.persona.correo
+  };
+}
+
+const ACCIONES = {
+  igual() { e.misas = [...D.anterior.misas]; e.cambio = false; pasarA("dias"); },
+  cambiar() { e.cambio = true; e.edita = true; pasarA("misas0"); },
+  async enviar() {
+    const datos = { misas: e.misas, dias: noPuede(), juntos: e.juntos, nota: e.nota };
+    const r = await servidor("portalGuardar", CLAVE, datos);
+    D.actual = datos;
+    e.edita = false;
+    e.correoEnviado = r.correo;
+    pasarA("gracias");
+  },
+  async datos() {
+    const r = await servidor("portalGuardarDatos", CLAVE, e.correo, e.tel);
+    D.persona.correo = e.correo = r.correo;
+    D.persona.telefono = e.tel = r.telefono;
+    e.datosOk = true;
+    ver();
+  },
+  async pedir() { await servidor("portalPedirEnlace", document.getElementById("pedir").value); pasarA("pedido"); }
+};
+
+app.addEventListener("click", async ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  const d = b.dataset, alternar = (l, x) => l.includes(x) ? l.filter(y => y !== x) : [...l, x];
+  if (d.m || d.d || d.p) {
+    if (d.m) e.misas = alternar(e.misas, +d.m);
+    if (d.d) e.dias = alternar(e.dias, +d.d);
+    if (d.p) e.juntos = d.p === "0";
+    const id = b.id;
+    ver();
+    document.getElementById(id).focus({ preventScroll: true });
+    return;
+  }
+  e.datosOk = false;
+  if (d.ir === "inicio" && D) reiniciar();
+  if (d.ir) return pasarA(d.ir);
+  if (!ACCIONES[d.a]) return;
+  const texto = b.textContent, espera = ["enviar", "datos", "pedir"].includes(d.a);
+  if (espera) { b.disabled = true; b.textContent = "Un momento..."; }
+  try { await ACCIONES[d.a](); }
+  catch (err) { b.disabled = false; b.textContent = texto; mostrarError(err); }
+});
+app.addEventListener("input", ev => {
+  const k = { nota: "nota", tel: "tel", correo: "correo" }[ev.target.id];
+  if (k) e[k] = ev.target.value;
+});
+
+// ---------- Inicio ----------
+async function cargar() {
+  if (!CLAVE) { e.v = "sinEnlace"; return ver(); }
+  try {
+    const r = await servidor("portalCargar", CLAVE);
+    if (!r || !r.ok) { e.v = "sinEnlace"; return ver(); }
+    D = r;
+    document.getElementById("aviso").hidden = !D.prueba;
+    reiniciar();
+    ver();
+    try {
+      history.replaceState({ v: "inicio" }, "");
+      addEventListener("popstate", x => {
+        const v = x.state && x.state.v || "inicio";
+        if (v === "inicio") reiniciar();
+        e.v = v === "gracias" ? "inicio" : v;
+        ver(true);
+      });
+    } catch (err) { /* sin historial */ }
+  } catch (err) {
+    app.innerHTML = '<h1 tabindex="-1">No se pudo abrir</h1><p>Cierre esta página y vuelva a tocar el botón de su correo.</p>';
+    mostrarError(err);
+  }
+}
+cargar();
+</script>
+</body>
+</html>
