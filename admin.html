@@ -151,7 +151,6 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 .miembros li{break-inside:avoid;border-bottom:1px solid var(--linea);padding:4px 0;overflow-wrap:anywhere}
 .miembros small{display:block}
 .misa{border:2px solid var(--linea);border-radius:14px;padding:14px 18px;margin:12px 0}
-.misa.sigue{border-color:var(--vino)}
 .misa h3{font-size:19px;line-height:1.3;margin:0 0 8px}
 .misa .hace{display:inline-block;font-weight:700;border-radius:8px;padding:4px 12px;background:var(--vino);color:#fff}
 .misa .hace.acoge{background:var(--naranja);color:var(--tinta)}
@@ -199,17 +198,26 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 #recHallados small{display:block}
 #fFormacion .cortas label{flex:0 1 150px}
 #fFormacion .rec{margin-top:4px}
-.proximas{border:3px solid var(--naranja);border-radius:14px;padding:16px 20px;margin:18px 0}
-.proximas h2{margin:0}
-.proximas>div{padding-top:12px;margin-top:12px;border-top:1px solid var(--linea)}
-.proximas h2+div{border-top:0;margin-top:0}
-.proximas b,.proximas span,.proximas small{display:block;overflow-wrap:anywhere}
-.proximas .cuando{font-weight:700;color:var(--vino)}
-.proximas small,.evento .detalle{white-space:pre-line}
+.proximas{margin:18px 0 28px}
+.viene{border:2px solid var(--linea);border-radius:14px;padding:14px 18px;margin:12px 0;overflow-wrap:anywhere}
+.viene h3{font-size:21px;line-height:1.3;margin:0}
+.viene>span,.viene>b,.viene>small{display:block}
+.viene .que{font-weight:700;color:var(--vino)}
+.viene.forma{background:#fdeccb;border-color:var(--naranja)}
+.viene.forma .que{color:var(--tinta)}.viene.forma small{color:#4a4440}
+.viene .debe{font-weight:700;margin-top:8px}
+.viene button{margin-top:10px}
+.viene .capilla{display:flex}
+.vermas{width:100%;margin-top:8px}
+#fExcusa textarea,#fExcusa select,#fExcusa input[type=text]{width:100%}
+.viene small,.evento .detalle{white-space:pre-line}
 .evento{overflow-wrap:anywhere}
 #marcoInvitacion iframe{width:100%;height:620px;border:2px solid var(--linea);border-radius:12px;background:#fff}
 #quienesInvitacion .lista{font-size:16px;overflow-wrap:anywhere}
 #asuntoInvitacion{overflow-wrap:anywhere}
+.conExcusas{flex-basis:100%}.excusas li{border-top:1px solid var(--linea);padding:10px 0}
+.excusas b,.excusas small,.excusas span{display:block}
+#deExcusas{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -576,7 +584,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
   <section id="vFormaciones" hidden>
     <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
     <h1 tabindex="-1">Formaciones y retiros</h1>
-    <p>Cada quien ve sus próximas fechas al entrar. No cambian la asignación de servicios. Si quiere avisar por correo, toque <b>Invitar</b> en esa fecha.</p>
+    <p>Cada quien ve sus próximas fechas al entrar. No cambian la asignación de servicios. Las formaciones y los retiros son obligatorios: quien no pueda ir envía su excusa. Si quiere avisar por correo, toque <b>Invitar</b> en esa fecha.</p>
     <div id="mensajeFormaciones" role="alert"></div>
     <button type="button" class="si" id="nuevaFormacion" hidden>+ Agregar fecha</button>
     <form id="fFormacion" class="ficha" novalidate hidden>
@@ -607,6 +615,20 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
       <div class="pie"><button class="si" type="submit" id="guardarFormacion">Guardar</button><button class="simple" type="button" id="cancelarFormacion">Cancelar</button></div>
     </form>
     <div id="listaFormaciones"></div>
+    <div id="deExcusas"></div>
+  </section>
+
+  <section id="vExcusa" hidden>
+    <button class="simple" type="button" id="dejarExcusa">← Atrás</button>
+    <h1 tabindex="-1">No asistiré</h1>
+    <div id="deQueExcusa"></div>
+    <form id="fExcusa" class="ficha" novalidate>
+      <label class="t" for="exMotivo">¿Por qué no podrá asistir?</label>
+      <textarea id="exMotivo" rows="3" maxlength="500"></textarea>
+      <div id="exLugares"></div>
+      <div id="mensajeExcusa" role="alert"></div>
+      <div class="pie"><button class="si" type="submit" id="enviarExcusa">Continuar</button></div>
+    </form>
   </section>
 
   <section id="vInvitacion" hidden>
@@ -744,7 +766,7 @@ var $ = function (id) { return document.getElementById(id); };
 var datos = { personas: [], comunidades: [] };
 var ficha = null;        // persona abierta, o null si es nueva
 var confirmado = false;
-var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion"];
+var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion", "vExcusa"];
 
 // Dirección de la aplicación web de Apps Script (termina en /exec)
 var SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfUwTSMH2zSNNP4_Xfa-I_ztYiQZhYdATOypd19bPNu1R7xxdA/exec";
@@ -813,7 +835,7 @@ function mostrar(v) {
   VISTAS.forEach(function (x) { $(x).hidden = x !== v; });
   window.scrollTo(0, 0);
   var h = $(v).querySelector("h1");
-  if (h) h.focus();
+  if (h) h.focus({ preventScroll: true });
 }
 
 function opcion(sel, valor, texto) { var o = el("option", "", texto); o.value = valor; sel.appendChild(o); }
@@ -1105,7 +1127,8 @@ function empezar() {
     var puede = [r.comunidades.length && "vMiComunidad", r.rosarios && "vRosarios", r.eventos.length && "vEventos"].filter(Boolean);
     var una = r.admin || r.portales.length || puede.length > 1 ? "" : puede[0];
     ["vMiComunidad", "vRosarios", "vEventos"].forEach(function (v) { $(v).querySelector("[data-ir]").hidden = una === v; });
-    pintarProximas(una || "vInicio", r.formaciones);
+    pantallaUnica = una || "vInicio";
+    pintarAgenda();
     if (una) ir(una); else mostrar("vInicio");
   });
 }
@@ -1846,8 +1869,9 @@ $("enviarComunidades").onclick = function () { pedirEnvioSemanal("comunidades", 
 $("enviarMinistros").onclick = function () { pedirEnvioSemanal("ministros", "Ministros"); };
 
 // ----- Servicios de mi comunidad (representantes y coordinadores) -----
-function tarjetaMisa(m, sigue) {
-  var c = el("div", "misa" + (sigue ? " sigue" : "")), d = el("dl");
+function tarjetaMisa(m, comunidad) {
+  var c = el("div", "misa"), d = el("dl");
+  if (comunidad) c.appendChild(el("b", "", comunidad));
   c.appendChild(el("h3", "", diaLargo(m.fecha) + ", " + hora12(m.hora).replace(" ", "\u00a0")));
   if (m.sirve) c.appendChild(el("span", "hace", m.acoge ? "Servicio y acogida" : "Servicio"));
   else c.appendChild(el("span", "hace acoge", "Acogida"));
@@ -1859,25 +1883,39 @@ function tarjetaMisa(m, sigue) {
   if (d.firstChild) c.appendChild(d);
   return c;
 }
+var miComunidad = null;
 function abrirMiComunidad() {
-  var n = ++pedido, donde = $("misMisas");
-  donde.textContent = "";
+  var n = ++pedido;
+  miComunidad = null; $("misMisas").textContent = "";
   caja($("mensajeMiComunidad"), "bien", "Cargando…");
   servidor("cmServicios", pase()).then(function (r) {
     if (n !== pedido) return;
     caja($("mensajeMiComunidad"), "", null);
-    r.comunidades.forEach(function (c) {
-      donde.appendChild(el("h2", "", titulo(c.nombre)));
-      donde.appendChild(el("p", "cuenta", c.cargos.join(" y ") + ". Programación publicada hasta " + r.hasta + "."));
-      var vienen = c.misas.filter(function (m) { return m.fecha >= r.hoy; }), pasaron = c.misas.filter(function (m) { return m.fecha < r.hoy; }).reverse();
-      if (!vienen.length) donde.appendChild(el("p", "", "Por ahora no tiene servicios programados."));
-      vienen.forEach(function (m, i) { donde.appendChild(tarjetaMisa(m, !i)); });
-      if (pasaron.length) {
-        var caj = el("div"); pasaron.forEach(function (m) { caj.appendChild(tarjetaMisa(m)); });
-        donde.appendChild(plegado("Servicios que ya pasaron (" + pasaron.length + ")", caj));
-      }
-    });
+    miComunidad = r; pintarMiComunidad();
   }).catch(function (e) { if (n === pedido) caja($("mensajeMiComunidad"), "mal", error(e)); });
+}
+// Todo en orden de fecha. Quien solo entra a ver su comunidad tiene aquí también sus formaciones y retiros
+function pintarMiComunidad() {
+  var r = miComunidad, donde = $("misMisas"), varias, misas = [], vienen, pasaron;
+  donde.textContent = "";
+  if (!r) return abrirMiComunidad();
+  varias = r.comunidades.length > 1;
+  r.comunidades.forEach(function (c) {
+    donde.appendChild(el(varias ? "p" : "h2", "", titulo(c.nombre) + (varias ? ": " + c.cargos.join(" y ").toLowerCase() : "")));
+    if (!varias) donde.appendChild(el("p", "cuenta", c.cargos.join(" y ") + "."));
+    c.misas.forEach(function (m) { misas.push({ orden: m.fecha + " " + m.hora, fecha: m.fecha, hacer: function () { return tarjetaMisa(m, varias && titulo(c.nombre)); } }); });
+  });
+  donde.appendChild(el("p", "cuenta", "Programación publicada hasta " + r.hasta + "."));
+  vienen = misas.filter(function (m) { return m.fecha >= r.hoy; }); pasaron = misas.filter(function (m) { return m.fecha < r.hoy; });
+  if (pantallaUnica === "vMiComunidad") laAgenda().forEach(function (x) { vienen.push({ orden: x.orden, hacer: function () { return tarjetaViene(x); } }); });
+  var orden = function (a, b) { return a.orden < b.orden ? -1 : a.orden > b.orden ? 1 : 0; };
+  donde.appendChild(el("h2", "", "Próximas fechas"));
+  if (!vienen.length) donde.appendChild(el("p", "", "Por ahora no tiene servicios programados."));
+  conVerMas(donde, vienen.sort(orden).map(function (m) { return m.hacer(); }));
+  if (pasaron.length) {
+    var caj = el("div"); pasaron.sort(orden).reverse().forEach(function (m) { caj.appendChild(m.hacer()); });
+    donde.appendChild(plegado("Servicios que ya pasaron (" + pasaron.length + ")", caj));
+  }
 }
 
 // ----- Comunidades (administradores) -----
@@ -2451,24 +2489,116 @@ var formacion = null;     // la que se está cambiando, o null si es nueva
 function cuandoFo(x) { return fechasEvento(x) + (x.hora ? ", " + (hora12(x.hora) + (x.termina ? " a " + hora12(x.termina) : "")).replace(/ (?=[AP]M)/g, "\u00a0") : ""); }
 // "Retiro de Cuaresma" ya dice que es un retiro
 function nombreFo(x) { var t = TIPO_FO[x.tipo]; return (t && limpio(x.nombre).indexOf(limpio(t)) < 0 ? t + ": " : "") + x.nombre; }
-// Lo que viene para quien entró. Va arriba de la primera pantalla que ve.
-function pintarProximas(vista, lista) {
-  document.querySelectorAll(".proximas").forEach(function (z) { z.remove(); });
-  if (!lista || !lista.length) return;
-  var z = el("div", "proximas"); z.appendChild(el("h2", "", "Próximas formaciones y retiros"));
-  lista.forEach(function (x) {
-    var d = el("div");
-    d.appendChild(el("span", "cuando", cuandoFo(x)));
-    d.appendChild(el("b", "", nombreFo(x)));
-    if (x.lugar) d.appendChild(el("span", "", "Lugar: " + x.lugar));
-    if (x.detalle) d.appendChild(el("small", "", x.detalle));
-    z.appendChild(d);
+// ----- Lo que viene para quien entró: servicios, acogidas y formaciones en orden de fecha -----
+var pantallaUnica = "vInicio", PRIMEROS = 4;
+function laAgenda() { return yo.agenda ? yo.agenda.lista : []; }
+// Los primeros cuatro y un botón para ver los demás
+function conVerMas(donde, tarjetas) {
+  var resto = tarjetas.slice(PRIMEROS), b;
+  tarjetas.forEach(function (t, i) { t.hidden = i >= PRIMEROS; donde.appendChild(t); });
+  if (!resto.length) return;
+  b = boton("Ver más (" + resto.length + ")", "vermas", function () {
+    var abrir = resto[0].hidden;
+    resto.forEach(function (t) { t.hidden = !abrir; });
+    b.textContent = abrir ? "Ver menos" : "Ver más (" + resto.length + ")";
+    if (!abrir) tarjetas[0].scrollIntoView({ block: "center" });
   });
-  $(vista).querySelector("h1").after(z);
+  donde.appendChild(b);
 }
+// En el inicio. Quien solo entra a ver su comunidad tiene la lista en esa pantalla (abrirMiComunidad)
+function pintarAgenda() {
+  document.querySelectorAll(".proximas").forEach(function (z) { z.remove(); });
+  var l = laAgenda();
+  if (!l.length || pantallaUnica === "vMiComunidad") return;
+  var z = el("div", "proximas"); z.appendChild(el("h2", "", "Sus próximas fechas"));
+  conVerMas(z, l.map(tarjetaViene));
+  $(pantallaUnica).querySelector("h1").before(z);
+}
+function horaCorta(t) { return t.replace(/ a\. m\./g, "\u00a0AM").replace(/ p\. m\./g, "\u00a0PM"); }
+function resumenFo(x) {
+  var c = el("div", "viene forma");
+  c.appendChild(el("span", "que", x.titulo));
+  c.appendChild(el("h3", "", x.fecha + (x.hora ? ", " + horaCorta(x.hora) : "")));
+  c.appendChild(el("b", "", x.nombre));
+  return c;
+}
+function tarjetaViene(x) {
+  var c;
+  if (x.clase === "MISA") {
+    c = el("div", "viene"); c.appendChild(el("span", "que", x.titulo)); c.appendChild(el("h3", "", x.fecha + ", " + horaCorta(x.hora)));
+    if (x.capilla || x.ninos) c.appendChild(iconoMisa(x.ninos));
+    x.lineas.forEach(function (l) { var s = el("span", "", l[0] + " "); s.appendChild(el("strong", "", l[1])); c.appendChild(s); });
+    return c;
+  }
+  c = resumenFo(x);
+  if (x.lugar) c.appendChild(el("span", "", "Lugar: " + x.lugar));
+  if (x.detalle) c.appendChild(el("small", "", x.detalle));
+  if (!x.obligatoria) return c;
+  var varios = x.personas.length > 1;
+  if (x.personas.some(function (p) { return !p.excusa; })) c.appendChild(el("span", "debe", "La asistencia es obligatoria."));
+  x.personas.forEach(function (p) {
+    if (p.excusa) {
+      c.appendChild(el("span", "debe", (varios ? p.nombre : "Usted") + " ya envió su excusa."));
+      if (p.excusa.lugar) c.appendChild(el("span", "", "En su lugar: " + (p.comunidades.length === 1 ? p.excusa.lugar.replace(/^[^:]+: /, "") : p.excusa.lugar)));
+    } else c.appendChild(boton(varios ? p.nombre + " no asistirá, enviar excusa" : "No asistiré, enviar excusa", "", function () { abrirExcusa(x, p); }));
+  });
+  return c;
+}
+// ----- Excusa -----
+var excusa = null;
+function abrirExcusa(x, p) {
+  var z = $("exLugares");
+  excusa = { x: x, p: p, lugares: [] };
+  $("deQueExcusa").textContent = ""; $("deQueExcusa").appendChild(resumenFo(x));
+  $("exMotivo").value = ""; z.textContent = ""; caja($("mensajeExcusa"), "", null);
+  p.comunidades.forEach(function (c) {
+    var l = el("label", "t", "¿Quién irá en su lugar por " + c.nombre + "?"), s = el("select"), l2 = el("label", "t", "Nombre y apellido de esa persona"), i = el("input");
+    s.id = "exLugar" + c.id; l.htmlFor = s.id; i.id = "exNombre" + c.id; l2.htmlFor = i.id; i.type = "text"; i.maxLength = 80; i.autocomplete = "off";
+    opcion(s, "", "Elija a una persona");
+    (yo.agenda.miembros[c.id] || []).forEach(function (n) { opcion(s, n, n); });
+    opcion(s, "OTRA", "Otra persona que no está aquí"); opcion(s, "NADIE", "Nadie puede ir");
+    i.hidden = l2.hidden = true;
+    s.onchange = function () { i.hidden = l2.hidden = s.value !== "OTRA"; if (!i.hidden) i.focus(); };
+    [l, s, l2, i].forEach(function (e) { z.appendChild(e); });
+    excusa.lugares.push({ c: c, falta: function () { return !s.value ? "Elija quién irá en su lugar por " + c.nombre + "." : s.value === "OTRA" && i.value.trim().split(/\s+/).length < 2 ? "Escriba el nombre y el apellido de quien irá en su lugar." : ""; },
+      nombre: function () { return s.value === "OTRA" ? i.value.trim() : s.value === "NADIE" ? "" : s.value; } });
+  });
+  mostrar("vExcusa");
+}
+function confirmarExcusa() {
+  var falta = $("exMotivo").value.trim().length < 3 ? "Escriba por qué no podrá asistir." : excusa.lugares.map(function (l) { return l.falta(); }).filter(Boolean)[0];
+  if (falta) return caja($("mensajeExcusa"), "mal", falta);
+  var c = caja($("mensajeExcusa"), "", ["Se enviará un correo al Ministerio de Liturgia, con copia al padre."].concat(excusa.lugares.map(function (l) { return "Por " + l.c.nombre + ": " + (l.nombre() ? "irá " + l.nombre() + "." : "nadie puede ir."); })));
+  var b = boton("Sí, enviar mi excusa", "si", function () { enviarExcusa(b); });
+  c.appendChild(b); b.focus();
+}
+function enviarExcusa(b) {
+  var x = excusa;
+  ocupado(true, b, "Enviando…");
+  servidor("foExcusar", pase(), { id: x.x.id, persona: x.p.nombre, motivo: $("exMotivo").value, lugar: x.lugares.map(function (l) { return { comunidad: l.c.id, nombre: l.nombre() }; }) }).then(function (r) {
+    ocupado(false, b);
+    x.p.excusa = { lugar: r.lugar };
+    var t = [como ? "Prueba: así quedaría enviada. No salió ningún correo." : "Su excusa fue enviada. No tiene que hacer nada más."];
+    if (x.lugares.some(function (l) { return l.nombre(); })) t.push("Avísele usted a la persona que irá en su lugar. A esa persona no le llega correo.");
+    salirExcusa(t);
+  }).catch(function (e) { ocupado(false, b); caja($("mensajeExcusa"), "mal", error(e)); });
+}
+function salirExcusa(textos) {
+  pintarAgenda();
+  if (pantallaUnica === "vMiComunidad") { mostrar(pantallaUnica); pintarMiComunidad(); } else mostrar(pantallaUnica);
+  document.querySelectorAll(".excusada").forEach(function (z) { z.remove(); });
+  if (!textos) return;
+  var z = el("div", "excusada"); z.setAttribute("role", "status");
+  $(pantallaUnica).prepend(z); caja(z, "bien", textos); window.scrollTo(0, 0);
+}
+$("dejarExcusa").onclick = function () { salirExcusa(); };
+$("fExcusa").oninput = function () { caja($("mensajeExcusa"), "", null); };
+$("fExcusa").onsubmit = function (e) { e.preventDefault(); confirmarExcusa(); };
+
+// ----- Formaciones y retiros (administradores) -----
 function abrirFormaciones() {
   var n = ++pedido;
-  cerrarFormacion(); $("nuevaFormacion").hidden = true; $("listaFormaciones").textContent = "";
+  cerrarFormacion(); $("nuevaFormacion").hidden = true; $("listaFormaciones").textContent = ""; $("deExcusas").textContent = "";
   caja($("mensajeFormaciones"), "bien", "Cargando las fechas…");
   servidor("foCargar", pase()).then(function (r) { if (n === pedido) { caja($("mensajeFormaciones"), "", null); pintarFormaciones(r); } })
     .catch(function (e) { if (n === pedido) caja($("mensajeFormaciones"), "mal", error(e)); });
@@ -2497,10 +2627,43 @@ function pintarFormaciones(r) {
         .catch(function (e) { ocupado(false, b); caja($("mensajeFormaciones"), "mal", error(e)); });
     });
     c.appendChild(b);
+    if (x.excusas.length) c.appendChild(excusasDe(x));
     return c;
   };
   vienen.forEach(function (x) { z.appendChild(fila(x)); });
+  pintarDeExcusas(r);
   if (pasaron.length) { var d = el("div"); pasaron.forEach(function (x) { d.appendChild(fila(x)); }); z.appendChild(plegado("Las que ya pasaron (" + pasaron.length + ")", d)); }
+}
+function pintarDeExcusas(r) {
+  var z = $("deExcusas"), m = el("div"), b;
+  z.textContent = "";
+  z.appendChild(el("h2", "", "Correo de las excusas"));
+  z.appendChild(el("p", "", "Cada excusa le llega a " + r.excusasA.join(" y a ") + ". Se cambia en la pestaña PORTAL_CONFIG de ProgramacionMisas."));
+  b = boton("Enviarme un ejemplo", "", function () {
+    ocupado(true, b, "Enviando…");
+    servidor("foProbarExcusa", pase()).then(function (r) { ocupado(false, b); caja(m, "bien", "Le llegó solo a usted, a " + r.destino + "."); })
+      .catch(function (e) { ocupado(false, b); caja(m, "mal", error(e)); });
+  });
+  z.appendChild(b); z.appendChild(m);
+}
+function excusasDe(x) {
+  var ul = el("ul", "excusas"), d, van = x.excusas.filter(function (e) { return !e.otraFecha; }).length;
+  x.excusas.forEach(function (e) {
+    var li = el("li"), b;
+    li.appendChild(el("b", "", e.nombre));
+    li.appendChild(el("small", "", [e.que, e.otraFecha && "Se excusó cuando era otra fecha: ya no cuenta", "Enviada el " + e.cuando.replace(/^(\d+)-(\d+)-(\d+) /, "$3/$2/$1, ")].filter(Boolean).join(". ")));
+    li.appendChild(el("span", "", "Motivo: " + e.motivo));
+    if (e.lugar) li.appendChild(el("span", "", "En su lugar, por " + e.lugar));
+    b = boton("Quitar excusa", "quitar", function () {
+      if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = "Sí, quitar"; return; }
+      ocupado(true, b, "Quitando…");
+      servidor("foQuitarExcusa", pase(), x.id, e.nombre).then(function (r) { ocupado(false, b); pintarFormaciones(r); caja($("mensajeFormaciones"), "bien", "Se quitó la excusa de " + e.nombre + ". No se le avisó a nadie."); })
+        .catch(function (f) { ocupado(false, b); caja($("mensajeFormaciones"), "mal", error(f)); });
+    });
+    li.appendChild(b); ul.appendChild(li);
+  });
+  d = plegado(van ? plural(van, "excusa", "excusas") : "Excusas de otra fecha", ul); d.className = "conExcusas";
+  return d;
 }
 function contarFormaciones(n) {
   $("hayFormaciones").textContent = n ? plural(n, "próxima", "próximas") : ""; $("hayFormaciones").hidden = !n;

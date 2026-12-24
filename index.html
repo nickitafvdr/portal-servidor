@@ -61,13 +61,18 @@ button:disabled{opacity:.6}
 .pasado{color:var(--gris)}
 .capilla{display:flex;align-items:center;gap:8px;font-weight:bold;margin:4px 0}
 .capilla svg{color:var(--vino);flex:none}
-.fechas{border:3px solid var(--naranja);border-radius:18px;padding:18px 20px;margin-top:18px}
-.fechas h2{margin:0}
-.fecha{padding-top:14px;margin-top:14px;border-top:2px solid var(--linea);overflow-wrap:anywhere}
-.fechas h2+.fecha{border-top:0;margin-top:0}
-.fecha strong{display:block;font-size:23px;line-height:1.25}
-.fecha .nota{display:block;white-space:pre-line}
-.fechas button{margin-top:16px}
+.viene{border:2px solid var(--linea);border-radius:18px;padding:18px 20px;margin-top:14px;overflow-wrap:anywhere}
+.viene strong{display:block;font-size:25px;line-height:1.25}
+.viene .que{display:block;font-weight:700;color:var(--vino);margin-bottom:2px}
+.viene .nota{display:block;white-space:pre-line}
+.viene.forma{background:#fdeccb;border-color:var(--naranja)}
+.viene.forma .que{color:var(--tinta)}
+.viene.forma .nota{color:#4a4440}
+.viene .debe{display:block;font-weight:700;margin-top:10px}
+.viene button{margin-top:14px}
+.vermas{margin-top:18px}
+select{font:500 20px/1.4 Montserrat,Arial,sans-serif;width:100%;padding:14px;border:2px solid var(--gris);border-radius:12px;color:inherit;background:#fff;margin-top:6px}
+select:focus-visible{outline:4px solid var(--naranja);outline-offset:2px}
 .mes{font-size:26px;color:var(--vino);margin-top:32px}
 .mes::first-letter{text-transform:uppercase}
 </style>
@@ -131,7 +136,27 @@ const saludo = () => { const h = new Date().getHours(); return h < 12 ? "Buenos 
 
 // ---------- Pantallas ----------
 const enCapilla = x => x.capilla ? `<span class="capilla"><svg viewBox="0 0 20 22" width="22" height="24" fill="currentColor" aria-hidden="true"><path d="M9 0h2v2.2h2.2v2H11v2.6l8 5.4V22h-6v-6H7v6H1v-9.8l8-5.4V4.2H6.8v-2H9z"/></svg> En la Capilla de Adoración</span>` : x.ninos ? `<span class="capilla"><svg viewBox="0 0 20 22" width="22" height="24" fill="currentColor" aria-hidden="true"><path d="M10 0a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM1.500 6.500l5.500 3.200h6l5.500-3.200l1.300 2.300l-5.800 3.500v3l3 6.200h-3l-3-4.800l-3 4.800H5l3-6.200v-3L.2 8.800z"/></svg> Misa de niños</span>` : "";
-const verFecha = x => `<div class="fecha">${x.tipo ? esc(x.tipo) + "<br>" : ""}<b>${esc(x.nombre)}</b><strong>${esc(x.fecha)}</strong>${[x.hora, x.lugar].filter(Boolean).map(esc).join("<br>")}${x.detalle ? `<span class="nota">${esc(x.detalle)}</span>` : ""}</div>`;
+// Una sola lista en orden de fecha: servicios, acogidas de su comunidad y formaciones
+const verViene = x => x.clase === "MISA"
+  ? `<div class="viene"><span class="que">${esc(x.titulo)}</span><strong>${esc(x.fecha)}</strong>${esc(x.hora)}${enCapilla(x)}${x.lineas.map(l => `<br>${esc(l[0])} <b>${esc(l[1])}</b>`).join("").replace(/^<br>/, enCapilla(x) ? "" : "<br>")}</div>`
+  : `<div class="viene forma"><span class="que">${esc(x.titulo)}</span><strong>${esc(x.fecha)}</strong>${x.hora ? esc(x.hora) + "<br>" : ""}<b>${esc(x.nombre)}</b>${x.lugar ? `<br>Lugar: ${esc(x.lugar)}` : ""}${x.detalle ? `<span class="nota">${esc(x.detalle)}</span>` : ""}${verExcusa(x)}</div>`;
+const verExcusa = x => {
+  if (!x.obligatoria) return "";
+  const p = x.personas[0];
+  return p.excusa ? `<span class="debe">Usted ya envió su excusa.</span>${p.excusa.lugar ? `En su lugar: ${esc(p.comunidades.length === 1 ? p.excusa.lugar.replace(/^[^:]+: /, "") : p.excusa.lugar)}` : ""}`
+    : `<span class="debe">Su asistencia es obligatoria.</span><button data-excusa="${x.id}">No asistiré, enviar excusa</button>`;
+};
+// Si el servidor todavía tiene la versión anterior, no manda la lista: se muestran solo los servicios
+const agenda = () => D.agenda ? D.agenda.lista : (D.servicios ? D.servicios.lista : []).filter(x => !x.pasado)
+  .map(x => ({ clase: "MISA", titulo: "Servicio de misa", fecha: x.fecha, hora: x.hora, capilla: x.capilla, ninos: x.ninos, lineas: [["Usted sirve como", x.rol]] }));
+const PRIMEROS = 4;
+const laExcusa = () => {
+  const x = e.exc && agenda().find(y => y.id === e.exc.id);
+  return x ? { x, p: x.personas[0], cs: x.personas[0].comunidades } : null;
+};
+const OTRA = "OTRA", NADIE = "NADIE";
+const enLugar = c => { const l = e.exc.lugar[c.id] || {}; return l.sel === OTRA ? (l.nombre || "").trim() : l.sel === NADIE ? "" : l.sel || ""; };
+const datosExcusa = x => `<div class="viene forma"><span class="que">${esc(x.titulo)}</span><strong>${esc(x.fecha)}</strong>${x.hora ? esc(x.hora) + "<br>" : ""}<b>${esc(x.nombre)}</b></div>`;
 const V = {
   inicio() {
     const m = D.mes;
@@ -140,15 +165,43 @@ const V = {
                   : `<b>No hay disponibilidad por llenar</b><p>Vuelva a entrar cuando se abra el próximo mes.</p>`)
       : D.actual ? `<b>Ya recibimos su disponibilidad de ${m.nombre}</b><p>Puede cambiarla hasta el ${m.limite}.</p>${ir("resumen", "Ver o cambiar")}`
       : `<b>Falta su disponibilidad de ${m.nombre}</b><p>Llénela a más tardar el ${m.limite}.</p>${ir(hayAnterior() ? "anterior" : "misas0", "Llenar ahora", "si")}`;
-    const s = D.servicios && D.servicios.lista.find(x => !x.pasado);
-    const f = D.formaciones || [];
+    const l = agenda(), resto = l.length - PRIMEROS;
     return `<h1 tabindex="-1">${saludo()}, ${primerNombre()}</h1>
       <div class="pend ${!m.abierto || D.actual ? "ok" : ""}">${caja}</div>
-      ${s ? `<div class="proximo">Su próximo servicio<strong>${esc(s.fecha)}</strong>${esc(s.hora)}, ${esc(s.rol)}${enCapilla(s)}</div>` : ""}
-      ${f.length ? `<div class="fechas"><h2>Formaciones y retiros</h2>${f.slice(0, 2).map(verFecha).join("")}${f.length > 2 ? ir("formaciones", `Ver las ${f.length} fechas`) : ""}</div>` : ""}
+      ${l.length ? `<h2>Sus próximas fechas</h2>${(e.mas ? l : l.slice(0, PRIMEROS)).map(verViene).join("")}${resto > 0 ? `<button class="vermas" id="vermas" data-mas="1">${e.mas ? "Ver menos" : `Ver más (${resto})`}</button>` : ""}` : ""}
       <div class="botones">${ir("servicios", "Ver mis servicios")}${D.comunidad ? `<a class="boton" href="${esc(D.comunidad.enlace)}" target="_blank" rel="noopener">Servicios de mi comunidad<small>${esc(D.comunidad.nombres.join(" y "))}. Le pedirá un código que llega a su correo.</small></a>` : ""}${ir("datos", "Mis datos")}</div>`;
   },
-  formaciones: () => `${atras("inicio")}<h1 tabindex="-1">Formaciones y retiros</h1>${(D.formaciones || []).map(verFecha).join("")}`,
+  excusa() {
+    const r = laExcusa();
+    if (!r || r.p.excusa) return V.excusaLista();
+    const elegir = c => {
+      const l = e.exc.lugar[c.id] || {}, op = (v, t) => `<option value="${esc(v)}" ${l.sel === v ? "selected" : ""}>${esc(t)}</option>`;
+      return `<label for="lu${c.id}">¿Quién irá en su lugar por ${esc(c.nombre)}?</label>
+        <select id="lu${c.id}" data-lugar="${c.id}">${op("", "Elija a una persona")}${(D.agenda.miembros[c.id] || []).map(n => op(n, n)).join("")}${op(OTRA, "Otra persona que no está aquí")}${op(NADIE, "Nadie puede ir")}</select>
+        ${l.sel === OTRA ? `<label for="ln${c.id}">Nombre y apellido de esa persona</label><input id="ln${c.id}" data-otra="${c.id}" maxlength="80" autocomplete="off" value="${esc(l.nombre || "")}">` : ""}`;
+    };
+    return `${atras("inicio")}<h1 tabindex="-1">No asistiré</h1>${datosExcusa(r.x)}
+      <label for="motivo">¿Por qué no podrá asistir?</label><textarea id="motivo" rows="3" maxlength="500">${esc(e.exc.motivo)}</textarea>
+      ${r.cs.map(elegir).join("")}
+      <div class="botones"><button class="si" data-a="revisarExcusa">Continuar</button></div>`;
+  },
+  excusaRevisar() {
+    const r = laExcusa();
+    if (!r || r.p.excusa) return V.excusaLista();
+    return `${atras("excusa")}<h1 tabindex="-1">Revise y envíe</h1>${datosExcusa(r.x)}
+      <h2>Usted no asistirá porque</h2><p>${esc(e.exc.motivo)}</p>
+      ${r.cs.map(c => `<h2>Irá en su lugar por ${esc(c.nombre)}</h2><p>${esc(enLugar(c) || "Nadie puede ir")}</p>`).join("")}
+      <p>Se enviará un correo al Ministerio de Liturgia, con copia al padre.</p>
+      <div class="botones"><button class="si" data-a="enviarExcusa">Sí, enviar mi excusa</button></div>`;
+  },
+  excusaLista() {
+    const r = laExcusa();
+    if (!r) return V.inicio();
+    return `<h1 tabindex="-1">Su excusa fue enviada</h1>${datosExcusa(r.x)}
+      <p style="margin-top:18px">Se envió al Ministerio de Liturgia. No tiene que hacer nada más.</p>
+      ${r.p.excusa && r.p.excusa.lugar && r.cs.some(enLugar) ? "<p><b>Avísele usted a la persona que irá en su lugar.</b> A esa persona no le llega correo.</p>" : ""}
+      <div class="botones">${ir("inicio", "Volver al inicio", "si")}</div>`;
+  },
   servicios() {
     const s = D.servicios, meses = s ? s.meses || [s.mes] : [], varios = meses.length > 1;
     const fila = x => `<div class="serv ${x.pasado ? "pasado" : ""}"><strong>${esc(x.fecha)}</strong>${esc(x.hora)}${x.pasado ? " (ya pasó)" : ""}${enCapilla(x) || "<br>"}Usted sirve como <b>${esc(x.rol)}</b>${x.con.length ? `<br><span class="nota">Con ${esc(x.con.join(", "))}</span>` : ""}</div>`;
@@ -260,6 +313,22 @@ const ACCIONES = {
     e.correoEnviado = r.correo;
     pasarA("gracias");
   },
+  revisarExcusa() {
+    const r = laExcusa();
+    if (e.exc.motivo.trim().length < 3) throw new Error("Escriba por qué no podrá asistir.");
+    r.cs.forEach(c => {
+      const l = e.exc.lugar[c.id] || {};
+      if (!l.sel) throw new Error("Elija quién irá en su lugar por " + c.nombre + ".");
+      if (l.sel === OTRA && enLugar(c).split(/\s+/).length < 2) throw new Error("Escriba el nombre y el apellido de quien irá en su lugar.");
+    });
+    pasarA("excusaRevisar");
+  },
+  async enviarExcusa() {
+    const r = laExcusa();
+    const s = await servidor("portalExcusar", CLAVE, { id: r.x.id, motivo: e.exc.motivo, lugar: r.cs.map(c => ({ comunidad: c.id, nombre: enLugar(c) })) });
+    r.p.excusa = { lugar: s.lugar };
+    pasarA("excusaLista");
+  },
   async datos() {
     const r = await servidor("portalGuardarDatos", CLAVE, e.correo, e.tel);
     D.persona.correo = e.correo = r.correo;
@@ -283,11 +352,19 @@ app.addEventListener("click", async ev => {
     document.getElementById(id).focus({ preventScroll: true });
     return;
   }
+  if (d.mas) {
+    e.mas = !e.mas;
+    ver();
+    // Al abrir, sigue leyendo donde iba; al cerrar, vuelve al principio de la lista
+    if (!e.mas) app.querySelector("h2").scrollIntoView();
+    return;
+  }
+  if (d.excusa) { e.exc = { id: +d.excusa, motivo: "", lugar: {} }; return pasarA("excusa"); }
   e.datosOk = false;
   if (d.ir === "inicio" && D) reiniciar();
   if (d.ir) return pasarA(d.ir);
   if (!ACCIONES[d.a]) return;
-  const texto = b.textContent, espera = ["enviar", "datos", "pedir"].includes(d.a);
+  const texto = b.textContent, espera = ["enviar", "datos", "pedir", "enviarExcusa"].includes(d.a);
   if (espera) { b.disabled = true; b.textContent = "Un momento..."; }
   try { await ACCIONES[d.a](); }
   catch (err) { b.disabled = false; b.textContent = texto; mostrarError(err); }
@@ -295,6 +372,16 @@ app.addEventListener("click", async ev => {
 app.addEventListener("input", ev => {
   const k = { nota: "nota", tel: "tel", correo: "correo" }[ev.target.id];
   if (k) e[k] = ev.target.value;
+  if (e.v === "excusa") app.querySelectorAll(".error").forEach(x => x.remove());
+  if (ev.target.id === "motivo") e.exc.motivo = ev.target.value;
+  if (ev.target.dataset.otra) e.exc.lugar[ev.target.dataset.otra].nombre = ev.target.value;
+});
+app.addEventListener("change", ev => {
+  const c = ev.target.dataset.lugar;
+  if (!c) return;
+  e.exc.lugar[c] = { sel: ev.target.value, nombre: "" };
+  ver();
+  document.getElementById(ev.target.value === OTRA ? "ln" + c : "lu" + c).focus();
 });
 
 // ---------- Inicio ----------
