@@ -66,6 +66,61 @@ header button{min-height:44px;padding:6px 16px;background:none;border-color:#fff
 .rec{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 .rec input{width:22px;height:22px;accent-color:var(--vino);flex:none}
 @media(max-width:560px){.campos{grid-template-columns:1fr}.barra button,.pie button{width:100%}}
+h2{font:700 20px/1.3 "Libre Baskerville",Georgia,serif;margin:30px 0 8px}
+section>button[data-ir]{margin-bottom:12px}
+main:has(#vServicios:not([hidden])),main:has(#vExtracto:not([hidden])),main:has(#vProgramar:not([hidden])){max-width:1040px}
+body:has(#vServicios:not([hidden])) header>div,body:has(#vExtracto:not([hidden])) header>div,body:has(#vProgramar:not([hidden])) header>div{max-width:1040px}
+.solo th:nth-child(n+4),.solo td:nth-child(n+4){display:none!important}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.menu button{text-align:left;padding:20px 22px;min-height:104px;border-color:var(--linea);font-weight:500}
+.menu button:hover{border-color:var(--vino);background:var(--suave)}
+.menu b{display:block;font-size:20px;color:var(--vino);margin-bottom:4px}
+input[type=date],input[type=time]{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--linea);border-radius:12px;background:#fff}
+.fechas{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:12px 0}
+.fechas>div{flex:0 1 190px}
+.fechas>.ancho{flex:1 1 300px}
+[data-rango][aria-pressed=true]{background:var(--suave)}
+.dias{width:100%;border-collapse:collapse;font-size:16px;margin:0 0 18px;table-layout:fixed}
+.dias caption{background:var(--vino);color:#fff;font-weight:700;text-align:left;padding:8px 12px;font-size:17px}
+.dias th{font-size:14px;color:var(--gris);text-align:left;padding:6px 8px;border-bottom:1px solid var(--linea)}
+.dias td{padding:8px;border-bottom:1px solid var(--linea);vertical-align:top;overflow-wrap:break-word}
+.dias th:first-child,.dias td:first-child{width:98px;font-weight:700;white-space:nowrap}
+.dias th.q,.dias td.q{width:92px;text-align:right}
+.dias .com{font-weight:700;color:var(--vino)}
+.dias .rezo td{background:#fef4e2}
+.dias .especial td{background:var(--naranja);font-weight:700}
+.dias .falta td{background:#fbe3e3}
+.dias .falta small{display:block;color:#8a1c1c;font-weight:700}
+.quitar{min-height:36px;padding:2px 10px;font-size:14px;border-width:1px;border-color:var(--gris);border-radius:8px}
+#quitadas ul{margin:6px 0 0}
+#quitadas li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 0}
+.envios{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.envios button{width:100%}
+.envios small{display:block;margin-top:6px}
+.paso{border:2px solid var(--linea);border-radius:14px;padding:16px 18px;margin:14px 0}
+.paso.ahora{border-color:var(--vino)}
+.paso h2{margin:0 0 6px}
+.paso p:last-child{margin:0}
+.paso .tag{margin-left:8px;font-family:Montserrat,Arial,sans-serif}
+.lista{list-style:disc;padding-left:22px;margin:0 0 12px}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:8px 0}
+.conteo{columns:3;column-gap:28px;font-size:16px}
+.conteo li{break-inside:avoid;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--linea);padding:4px 0}
+@media(max-width:720px){
+.conteo{columns:1}
+.dias,.dias tbody,.dias caption{display:block}
+.dias thead{display:none}
+.dias tr{display:block;border-bottom:1px solid var(--linea);padding:8px 10px}
+.dias td,.dias td:first-child,.dias td.q{display:block;width:auto;border:0;padding:1px 0;background:none!important;text-align:left}
+.dias td:empty{display:none}
+.dias td[data-n]::before{content:attr(data-n) ": ";color:var(--gris);font-weight:500}
+.dias .rezo{background:#fef4e2}.dias .especial{background:var(--naranja)}.dias .falta{background:#fbe3e3}
+.dias .rezo,.dias .especial{display:flex;gap:12px;align-items:center}
+.dias .rezo td:nth-child(2),.dias .especial td:nth-child(2){flex:1}
+.dias td.q{margin-top:4px}
+}
+@media(max-width:560px){.menu,.envios{grid-template-columns:1fr}.menu button{min-height:0}.fechas>div{flex:1 1 130px}.fechas>.ancho{flex-basis:100%}.fechas button{width:100%}}
 </style>
 </head>
 <body>
@@ -92,9 +147,86 @@ header button{min-height:44px;padding:6px 16px;background:none;border-color:#fff
     <div id="mensajeEntrar" role="alert"></div>
   </section>
 
+    <section id="vInicio" hidden>
+    <h1 tabindex="-1">¿Qué necesita hacer?</h1>
+    <div class="menu">
+      <button type="button" data-ir="vServicios"><b>Ver servicios</b><small>Del mes actual o entre dos fechas</small></button>
+      <button type="button" data-ir="vExtracto"><b>Extracto semanal</b><small>Revisarlo y enviarlo a comunidades y ministros</small></button>
+      <button type="button" data-ir="vProgramar"><b>Programar el mes siguiente</b><small>Asignar comunidades y ministros</small></button>
+      <button type="button" data-ir="vLista"><b>Ministros</b><small>Agregar o corregir sus datos</small></button>
+    </div>
+  </section>
+
+  <section id="vServicios" hidden>
+    <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
+    <h1 tabindex="-1">Ver servicios</h1>
+    <div class="barra" id="rapidos">
+      <button type="button" data-rango="mes">Este mes</button>
+      <button type="button" data-rango="semana">Esta semana</button>
+      <button type="button" data-rango="proxima">Próxima semana</button>
+    </div>
+    <form id="fFechas" class="fechas">
+      <div><label class="t" for="desde">Desde</label><input type="date" id="desde"></div>
+      <div><label class="t" for="hasta">Hasta</label><input type="date" id="hasta"></div>
+      <button class="si" type="submit" id="verFechas">Ver</button>
+    </form>
+    <div class="barra"><input type="search" id="filtro" placeholder="Buscar comunidad o ministro" aria-label="Buscar comunidad o ministro"></div>
+    <div id="mensajeServicios" role="alert"></div>
+    <p class="cuenta" id="cuentaServicios" aria-live="polite"></p>
+    <button type="button" id="aExtracto" hidden>Hacer el extracto de estas fechas</button>
+    <div id="tablaServicios"></div>
+  </section>
+
+  <section id="vExtracto" hidden>
+    <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
+    <h1 tabindex="-1" id="tituloExtracto">Extracto semanal</h1>
+    <div class="barra">
+      <button type="button" class="simple" id="semanaAntes">← Semana anterior</button>
+      <button type="button" class="simple" id="semanaDespues">Semana siguiente →</button>
+    </div>
+    <div id="mensajeExtracto" role="alert"></div>
+    <div id="cuerpoExtracto" hidden>
+      <h2>1. Revise</h2>
+      <p>Así saldrá en el PDF. Si algo no va esta semana, toque <b>Quitar</b>.</p>
+      <div id="tablaExtracto"></div>
+      <div id="quitadas"></div>
+      <h2>2. Agregue lo especial <small>(si hay)</small></h2>
+      <form id="fLinea" class="fechas">
+        <div><label class="t" for="lineaDia">Día</label><select id="lineaDia"></select></div>
+        <div><label class="t" for="lineaHora">Hora</label><input type="time" id="lineaHora"></div>
+        <div class="ancho"><label class="t" for="lineaTexto">Qué se celebra</label><input type="text" id="lineaTexto" maxlength="120" placeholder="Misa de fin de año en El Pañuelo"></div>
+        <button type="submit" id="agregarLinea">Agregar</button>
+      </form>
+      <form id="fSantisimo" class="fechas" hidden>
+        <div class="ancho"><label class="t" for="santisimo">Exposición del Santísimo, jueves 4:00 PM: ¿quién la atiende?</label><input type="text" id="santisimo" maxlength="80" placeholder="Déjelo vacío si no hay"></div>
+        <button type="submit" id="ponerSantisimo">Poner</button>
+      </form>
+      <h2>3. Envíe</h2>
+      <div class="barra">
+        <button type="button" id="bajarPdf">Descargar PDF</button>
+        <button type="button" id="probar">Enviarme una prueba</button>
+      </div>
+      <div class="envios">
+        <div><button class="si" type="button" id="enviarComunidades"></button><small id="notaComunidades"></small></div>
+        <div><button class="si" type="button" id="enviarMinistros"></button><small id="notaMinistros"></small></div>
+      </div>
+      <div id="mensajeEnvio" role="alert"></div>
+    </div>
+  </section>
+
+  <section id="vProgramar" hidden>
+    <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
+    <h1 tabindex="-1" id="tituloProgramar">Programar el mes siguiente</h1>
+    <div id="mensajeProgramar" role="alert"></div>
+    <div id="cuerpoProgramar"></div>
+    <div id="vista"></div>
+  </section>
+
+
   <div id="espera" class="cargando" role="status">Cargando la lista…</div>
 
   <section id="vLista" hidden>
+    <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
     <h1 tabindex="-1">Ministros</h1>
     <div class="barra">
       <input type="search" id="buscar" placeholder="Buscar por nombre o comunidad" aria-label="Buscar por nombre o comunidad">
@@ -179,6 +311,7 @@ var $ = function (id) { return document.getElementById(id); };
 var datos = { personas: [], comunidades: [] };
 var ficha = null;        // persona abierta, o null si es nueva
 var confirmado = false;
+var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar"];
 
 // Dirección de la aplicación web de Apps Script (termina en /exec)
 var SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfUwTSMH2zSNNP4_Xfa-I_ztYiQZhYdATOypd19bPNu1R7xxdA/exec";
@@ -243,7 +376,7 @@ function comunidad(id) { var c = datos.comunidades.find(function (x) { return x.
 function ministro(p) { return p.mesc || p.acolito; }
 
 function mostrar(v) {
-  ["espera", "vEntrar", "vLista", "vFicha", "vListo"].forEach(function (x) { $(x).hidden = x !== v; });
+  VISTAS.forEach(function (x) { $(x).hidden = x !== v; });
   window.scrollTo(0, 0);
   var h = $(v).querySelector("h1");
   if (h) h.focus();
@@ -430,11 +563,19 @@ function pedirEntrada(aviso) {
   $("miCorreo").focus();
 }
 function empezar() {
+  $("salir").hidden = false;
+  mostrar("vInicio");
+  return Promise.resolve();
+}
+function abrirMinistros() {
   mostrarEspera();
-  return cargar().then(function () { $("salir").hidden = false; $("buscar").value = ""; pintarLista(); mostrar("vLista"); });
+  return cargar().then(function () {
+    if ($("espera").hidden) return;   // ya fue a otra parte
+    $("buscar").value = ""; pintarLista(); mostrar("vLista");
+  });
 }
 function mostrarEspera() {
-  ["vEntrar", "vLista", "vFicha", "vListo"].forEach(function (x) { $(x).hidden = true; });
+  VISTAS.forEach(function (x) { $(x).hidden = true; });
   $("espera").hidden = false;
   $("espera").textContent = "Cargando la lista…";
 }
@@ -482,6 +623,365 @@ $("salir").onclick = function () {
   servidor("adminSalir", p).catch(function () {});
   pedirEntrada("Salió de la administración.");
 };
+
+// ===== Servicios: ver, extracto semanal y programar el mes =====
+var MES_TXT = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+var DIA_TXT = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+var vistos = [];          // misas en "Ver servicios"
+var extracto = null;      // extracto en pantalla
+var semana = "";          // lunes de la semana del extracto (o la primera fecha elegida)
+var finSemana = "";
+var pedido = 0;           // si se toca otra cosa antes de que llegue la respuesta, la vieja no se pinta
+
+function fechaDe(c) { return new Date(c + "T12:00:00Z"); }
+function mas(c, n) { return new Date(fechaDe(c).getTime() + n * 86400000).toISOString().slice(0, 10); }
+function hoy() { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/El_Salvador", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+function lunes(c) { return mas(c, -((fechaDe(c).getUTCDay() + 6) % 7)); }
+function finDeMes(c) { return new Date(Date.UTC(+c.slice(0, 4), +c.slice(5, 7), 0, 12)).toISOString().slice(0, 10); }
+function diaLargo(c) { return DIA_TXT[fechaDe(c).getUTCDay()] + " " + Number(c.slice(8)) + " de " + MES_TXT[c.slice(5, 7) - 1]; }
+function hora12(h) { var n = +h.slice(0, 2); return ((n % 12) || 12) + h.slice(2) + (n < 12 ? " AM" : " PM"); }
+function mayuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+function plural(n, uno, varios) { return n + " " + (n === 1 ? uno : varios); }
+function boton(texto, clase, accion) { var b = el("button", clase || "", texto); b.type = "button"; b.onclick = accion; return b; }
+
+function ir(v) {
+  pedido++;
+  if (v === "vLista") return abrirMinistros().catch(noAbre);
+  mostrar(v);
+  if (v === "vServicios") verRango("mes");
+  if (v === "vExtracto") {
+    // De jueves en adelante se prepara la semana que viene
+    var h = hoy(), l = lunes(h);
+    abrirExtracto(fechaDe(h).getUTCDay() === 0 || fechaDe(h).getUTCDay() >= 4 ? mas(l, 7) : l);
+  }
+  if (v === "vProgramar") abrirProgramar();
+}
+
+// Una tabla por día. celdaFinal(fila) puede devolver un botón.
+function tablaDias(donde, dias, celdaFinal) {
+  donde.textContent = "";
+  dias.forEach(function (d) {
+    var t = el("table", "dias"), cab = el("tr"), th = el("thead"), tb = el("tbody");
+    t.appendChild(el("caption", "", d.titulo));
+    ["Hora", "Servicio", "Acogida", "Acólito", "MESC titular", "MESC auxiliar"].forEach(function (x) { var c = el("th", "", x); c.scope = "col"; cab.appendChild(c); });
+    if (celdaFinal) cab.appendChild(el("th", "q"));
+    th.appendChild(cab); t.appendChild(th);
+    d.filas.forEach(function (f) {
+      var tr = el("tr", f.falta ? "falta" : f.tipo && f.tipo !== "misa" ? f.tipo : "");
+      tr.appendChild(el("td", "", hora12(f.hora)));
+      if (f.texto) { var u = el("td", "", f.texto); u.colSpan = 5; tr.appendChild(u); }
+      else {
+        var s = el("td", "com", titulo(f.servicio || f.responsable || ""));
+        if (f.falta) s.appendChild(el("small", "", "Falta: " + f.falta));
+        tr.appendChild(s);
+        [["Acogida", f.acogida], ["Acólito", f.acolito], ["MESC titular", f.mesc1], ["MESC auxiliar", f.mesc2]].forEach(function (x) {
+          var c = el("td", "", titulo(x[1] || "")); c.dataset.n = x[0]; tr.appendChild(c);
+        });
+      }
+      if (celdaFinal) { var q = el("td", "q"); q.appendChild(celdaFinal(f)); tr.appendChild(q); }
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); donde.appendChild(t);
+  });
+}
+function porDia(misas) {
+  var dias = [];
+  misas.forEach(function (m) {
+    var d = dias[dias.length - 1];
+    if (!d || d.fecha !== m.fecha) dias.push(d = { fecha: m.fecha, titulo: diaLargo(m.fecha), filas: [] });
+    d.filas.push(m);
+  });
+  return dias;
+}
+
+// ----- Ver servicios -----
+function verRango(r) {
+  var h = hoy(), l = lunes(h);
+  $("desde").value = r === "mes" ? h.slice(0, 8) + "01" : r === "semana" ? l : mas(l, 7);
+  $("hasta").value = r === "mes" ? finDeMes(h) : r === "semana" ? mas(l, 6) : mas(l, 13);
+  $("filtro").value = "";
+  verServicios(r);
+}
+function verServicios(r) {
+  var n = ++pedido, desde = $("desde").value, hasta = $("hasta").value;
+  document.querySelectorAll("[data-rango]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.rango === r); });
+  caja($("mensajeServicios"), "", null);
+  vistos = [];
+  $("tablaServicios").textContent = ""; $("aExtracto").hidden = true;
+  $("cuentaServicios").textContent = "Buscando los servicios…";
+  servidor("svVer", pase(), desde, hasta).then(function (d) {
+    if (n !== pedido) return;
+    vistos = d.misas; vistos.desde = desde; vistos.hasta = hasta;
+    pintarServicios();
+  }).catch(function (e) { if (n === pedido) { $("cuentaServicios").textContent = ""; caja($("mensajeServicios"), "mal", error(e)); } });
+}
+function pintarServicios() {
+  var q = limpio($("filtro").value);
+  var ver = vistos.filter(function (m) { return !q || limpio([m.servicio, m.acogida, m.responsable, m.acolito, m.mesc1, m.mesc2].join("|")).indexOf(q) >= 0; });
+  $("cuentaServicios").textContent = !vistos.length ? "No hay servicios en esas fechas." :
+    (q ? plural(ver.length, "misa", "misas") + " con “" + $("filtro").value.trim() + "”" : plural(ver.length, "misa", "misas")) +
+    ", del " + diaLargo(vistos.desde).toLowerCase() + " al " + diaLargo(vistos.hasta).toLowerCase() + "." +
+    (vistos.some(function (m) { return m.borrador; }) ? " Hay un mes que todavía no se ha confirmado." : "");
+  $("aExtracto").hidden = !vistos.length || mas(vistos.desde, 7) <= vistos.hasta;
+  tablaDias($("tablaServicios"), porDia(ver));
+}
+
+// ----- Extracto semanal -----
+function abrirExtracto(desde, hasta) {
+  semana = desde; finSemana = hasta || mas(desde, 6); extracto = null;
+  $("cuerpoExtracto").hidden = true;
+  $("tituloExtracto").textContent = "Extracto semanal";
+  $("santisimo").value = $("lineaTexto").value = $("lineaHora").value = "";
+  caja($("mensajeEnvio"), "", null);
+  caja($("mensajeExtracto"), "bien", "Preparando el extracto…");
+  var n = ++pedido;
+  servidor("svExtracto", pase(), semana, finSemana, null).then(function (x) { if (n === pedido) pintarExtracto(x); })
+    .catch(function (e) { if (n === pedido) caja($("mensajeExtracto"), "mal", error(e)); });
+}
+function pintarExtracto(x) {
+  extracto = x;
+  $("tituloExtracto").textContent = "Extracto " + x.periodo;
+  caja($("mensajeExtracto"), "", !x.misas ? "Todavía no hay servicios programados en estas fechas." :
+    x.borrador ? "Estas fechas tienen un mes que todavía no se ha confirmado. Puede revisarlo, pero no enviarlo." : null);
+  $("cuerpoExtracto").hidden = !x.misas;
+  if (!x.misas) return;
+  tablaDias($("tablaExtracto"), x.dias.map(function (d) { return { titulo: diaLargo(d.fecha), filas: d.filas }; }), function (f) {
+    var b = boton("Quitar", "quitar", function () {
+      ajustar(function (a) { if (f.tipo === "especial") a.lineas.splice(f.linea, 1); else a.quitar.push(f.clave); }, b);
+    });
+    b.setAttribute("aria-label", "Quitar " + hora12(f.hora) + " " + (f.texto || titulo(f.servicio)));
+    return b;
+  });
+  var q = $("quitadas"); q.textContent = "";
+  if (x.quitadas.length) {
+    var c = el("div", "caja"), ul = el("ul");
+    c.appendChild(el("b", "", "No saldrá en el PDF:"));
+    x.quitadas.forEach(function (y) {
+      var li = el("li", "", ""); li.appendChild(el("span", "", y.texto));
+      var b = boton("Devolver", "quitar", function () { ajustar(function (a) { a.quitar = a.quitar.filter(function (k) { return k !== y.clave; }); }, b); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    c.appendChild(ul); q.appendChild(c);
+  }
+  var s = $("lineaDia"), antes = s.value; s.textContent = "";
+  for (var d = semana; d <= finSemana; d = mas(d, 1)) opcion(s, d, diaLargo(d));
+  if (antes >= semana && antes <= finSemana) s.value = antes;
+  $("fSantisimo").hidden = !x.dias.some(function (d) { return fechaDe(d.fecha).getUTCDay() === 4; });
+  $("santisimo").value = x.ajustes.santisimo;
+  pintarEnvio("comunidades", "Comunidades"); pintarEnvio("ministros", "Ministros");
+}
+function pintarEnvio(g, id) {
+  var x = extracto.grupos[g], todo = x.envio && x.enviados >= x.total, medias = x.envio && !todo;
+  var b = $("enviar" + id);
+  b.textContent = todo ? "Enviar otra vez a " + g : medias ? "Continuar el envío a " + g : "Enviar a " + g + " (" + x.total + ")";
+  b.classList.toggle("si", !todo);
+  b.disabled = !!extracto.borrador;
+  $("nota" + id).textContent = (todo ? "Ya se envió a " + x.total + ". " : medias ? "Se envió a " + x.enviados + " de " + x.total + ". " : "") +
+    (x.sinCorreo.length ? "Sin correo: " + x.sinCorreo.join(", ") + "." : "");
+}
+function ajustar(cambiar, b) {
+  var a = JSON.parse(JSON.stringify(extracto.ajustes)), n = ++pedido, y = window.scrollY;
+  cambiar(a);
+  caja($("mensajeEnvio"), "", null);
+  ocupado(true, b, "Un momento…");
+  return servidor("svExtracto", pase(), semana, finSemana, a).then(function (x) {
+    ocupado(false, b);
+    if (n === pedido) { pintarExtracto(x); window.scrollTo(0, y); }
+    return true;
+  }).catch(function (e) { ocupado(false, b); if (n === pedido) caja($("mensajeEnvio"), "mal", error(e)); });
+}
+function bajarPdf() {
+  var b = $("bajarPdf");
+  ocupado(true, b, "Preparando…");
+  servidor("svPdf", pase(), semana, finSemana).then(function (r) {
+    ocupado(false, b); pintarEnvios();
+    var t = atob(r.pdf), u = new Uint8Array(t.length);
+    for (var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+    var a = el("a"); a.href = URL.createObjectURL(new Blob([u], { type: "application/pdf" })); a.download = r.nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    caja($("mensajeEnvio"), "bien", "El PDF quedó en sus descargas.");
+  }).catch(function (e) { ocupado(false, b); pintarEnvios(); caja($("mensajeEnvio"), "mal", error(e)); });
+}
+function pintarEnvios() { if (extracto) { pintarEnvio("comunidades", "Comunidades"); pintarEnvio("ministros", "Ministros"); } }
+function probar() {
+  var b = $("probar");
+  ocupado(true, b, "Enviando…");
+  servidor("svPrueba", pase(), semana, finSemana, "comunidades").then(function (r) {
+    ocupado(false, b); pintarEnvios();
+    caja($("mensajeEnvio"), "bien", "La prueba llegó solo a " + r.destino + ". Es el correo que recibe una comunidad.");
+  }).catch(function (e) { ocupado(false, b); pintarEnvios(); caja($("mensajeEnvio"), "mal", error(e)); });
+}
+// Dos toques: el primero pregunta, el segundo envía
+function pedirEnvioSemanal(g, id) {
+  var x = extracto.grupos[g], todo = x.envio && x.enviados >= x.total;
+  var quedan = x.envio && !todo ? x.total - x.enviados : x.total;
+  var c = caja($("mensajeEnvio"), "", ["Se enviará el extracto " + extracto.periodo + " a " + plural(quedan, g === "ministros" ? "ministro" : "comunidad", g) + "." +
+    (todo ? " Ya lo habían recibido: el asunto dirá “Actualización”." : ""), "No se puede deshacer."]);
+  var b = boton("Sí, enviar ahora", "si", function () { enviarSemanal(g, id, todo ? x.envio + 1 : x.envio || 1, quedan); });
+  c.appendChild(b); b.focus();
+}
+function enviarSemanal(g, id, envio, total) {
+  var b = $("enviar" + id), van = 0, fallos = [], huella = extracto.huella, d = semana, h = finSemana;
+  function lote() {
+    ocupado(true, b, "Enviando " + van + " de " + total + "…");
+    caja($("mensajeEnvio"), "bien", "Enviando: " + van + " de " + total + ". No cierre esta página.");
+    return servidor("svEnviar", pase(), d, h, g, envio, huella, fallos.map(function (f) { return f.nombre; })).then(function (r) {
+      van += r.enviados; fallos = fallos.concat(r.fallos);
+      ocupado(false, b);
+      return r.faltan ? lote() : null;
+    });
+  }
+  lote().then(function () { return null; }, function (e) { ocupado(false, b); return e; }).then(function (e) {
+    if (!pase()) return;
+    return servidor("svExtracto", pase(), d, h, null).then(pintarExtracto, function () { pintarEnvios(); }).then(function () {
+      var t = ["Enviado a " + plural(van, g === "ministros" ? "ministro" : "comunidad", g) + "."];
+      if (fallos.length) t.push("No se pudo enviar a: " + fallos.map(function (f) { return f.nombre; }).join(", ") + ". Revise su correo en la ficha y toque Continuar el envío.");
+      if (e) t.push(error(e), "Al tocar de nuevo el botón, sigue donde quedó.");
+      caja($("mensajeEnvio"), e || fallos.length ? "mal" : "bien", t);
+    });
+  });
+}
+
+// ----- Programar el mes siguiente -----
+function abrirProgramar(aviso) {
+  var n = ++pedido;
+  $("vista").textContent = $("cuerpoProgramar").textContent = "";
+  $("tituloProgramar").textContent = "Programar el mes siguiente";
+  caja($("mensajeProgramar"), "bien", "Revisando en qué paso va…");
+  servidor("svEstado", pase()).then(function (e) { if (n === pedido) { pintarProgramar(e); caja($("mensajeProgramar"), "bien", aviso || null); } })
+    .catch(function (e) { if (n === pedido) caja($("mensajeProgramar"), "mal", error(e)); });
+}
+function paso(numero, nombre, estado, textos) {
+  var d = el("div", "paso" + (estado === "ahora" ? " ahora" : "")), h = el("h2", "", numero + ". " + nombre);
+  if (estado === "hecho") h.appendChild(el("span", "tag", "Guardado"));
+  d.appendChild(h);
+  textos.filter(Boolean).forEach(function (t) { d.appendChild(el("p", "", t)); });
+  $("cuerpoProgramar").appendChild(d);
+  return d;
+}
+function pintarProgramar(e) {
+  var m = e.mes.nombre, c = $("cuerpoProgramar"), p, b;
+  c.textContent = $("vista").textContent = "";
+  $("tituloProgramar").textContent = "Programar " + e.mes.titulo;
+  if (e.bloqueo) { caja(c, "", e.bloqueo); return; }
+  if (e.copiar) {
+    var q = caja(c, "", mayuscula(e.anterior.nombre) + " tiene " + plural(e.copiar, "cambio", "cambios") + " que no está en el histórico. Hay que copiarlo antes de seguir, para que cuente en la asignación de " + m + ".");
+    b = boton("Copiar " + e.anterior.nombre + " al histórico", "si", function () {
+      ocupado(true, b, "Copiando…");
+      servidor("svCopiar", pase()).then(function (x) { ocupado(false, b); pintarProgramar(x); caja($("mensajeProgramar"), "bien", mayuscula(e.anterior.nombre) + " ya está al día en el histórico."); })
+        .catch(function (x) { ocupado(false, b); caja($("mensajeProgramar"), "mal", error(x)); });
+    });
+    q.appendChild(b); return;
+  }
+  if (!e.comunidades) {
+    p = paso(1, "Comunidades", "ahora", ["Revise primero que estén cargados los eventos y las misas especiales de " + m + " en EVENTOS_ESPECIALES."]);
+    if (e.eventos.length) {
+      var ul = el("ul", "lista");
+      e.eventos.forEach(function (x) {
+        var cuando = x.desde === x.hasta ? diaLargo(x.desde).toLowerCase() : diaLargo(x.desde).toLowerCase() + " al " + diaLargo(x.hasta).toLowerCase();
+        ul.appendChild(el("li", "", titulo(x.nombre) + ": " + cuando + (x.hora ? ", " + x.hora : "") + ". " +
+          (x.accion === "EXCLUIR" ? "No sirven: " : "Sirve: ") + x.comunidades.map(titulo).join(", ") + "." +
+          (x.noExisten.length ? " Ojo: no existe la comunidad " + x.noExisten.join(", ") + "." : "")));
+      });
+      p.appendChild(ul);
+    } else p.appendChild(el("p", "", "No hay eventos cargados para " + m + "."));
+    p.appendChild(b = boton("Ver propuesta de comunidades", "si", function () { proponer("comunidades", b); }));
+  } else {
+    p = paso(1, "Comunidades", "hecho", []);
+    if (!e.ministros) p.appendChild(b = boton("Hacerla de nuevo", "simple", function () { proponer("comunidades", b); }));
+  }
+  var r = e.respuestas || {}, listos = r.error ? "No se pudieron leer las respuestas: " + r.error : r.respondieron + " de " + r.total + " ministros llenaron su disponibilidad.";
+  p = paso(2, "Ministros", e.ministros ? "hecho" : e.comunidades ? "ahora" : "", [
+    e.ministros ? "" : listos, !e.ministros && r.abierto ? "Pueden llenarla hasta el " + diaLargo(r.limite).toLowerCase() + ". Conviene esperar a esa fecha." : ""]);
+  if (!e.ministros && r.faltan && r.faltan.length) p.appendChild(plegado("Quiénes faltan (" + r.faltan.length + ")", r.faltan.map(titulo).join(", ") + "."));
+  if (e.comunidades && !r.error) {
+    var bm = boton(e.ministros ? "Hacerla de nuevo" : "Ver propuesta de ministros", e.ministros ? "simple" : "si", function () { proponer("ministros", bm); });
+    p.appendChild(bm);
+  }
+  p = paso(3, "Confirmar " + m, e.ministros ? "ahora" : "", ["Al confirmar, " + m + " aparece en el portal de los ministros. No envía correos."]);
+  if (e.ministros) {
+    p.appendChild(el("p", "", "Si va a cambiar algo a mano en PROGRAMACION_SERVICIOS, hágalo antes."));
+    var bc = boton("Confirmar " + m, "si", function () {
+      var x = caja($("vista"), "", "¿Ya revisó " + m + "? Los ministros verán sus servicios en el portal, y ya no se podrá volver a generar desde aquí.");
+      var s = boton("Sí, confirmar", "si", function () { confirmarMes(s, e.mes); });
+      x.appendChild(s); s.focus();
+    });
+    p.appendChild(bc);
+  }
+}
+function plegado(t, texto) { var d = el("details"); d.appendChild(el("summary", "", t)); d.appendChild(typeof texto === "string" ? el("p", "", texto) : texto); return d; }
+
+function proponer(tipo, b) {
+  var n = ++pedido;
+  caja($("mensajeProgramar"), "", null); $("vista").textContent = "";
+  ocupado(true, b, "Calculando… puede tardar un minuto");
+  servidor("svProgramar", pase(), tipo).then(function (v) { ocupado(false, b); if (n === pedido) pintarPropuesta(tipo, v); })
+    .catch(function (e) { ocupado(false, b); if (n === pedido) caja($("vista"), "mal", error(e)); });
+}
+function pintarPropuesta(tipo, v) {
+  var d = $("vista"), com = tipo === "comunidades", m = v.mes.nombre;
+  d.textContent = "";
+  var h = el("h2", "", "Propuesta de " + tipo + " para " + m); h.tabIndex = -1; d.appendChild(h);
+  if (v.cambio) d.appendChild(aviso("", ["Los datos cambiaron mientras la revisaba, así que no se guardó nada. Esta es la propuesta nueva."]));
+  d.appendChild(aviso(v.faltan ? "mal" : "bien", [v.faltan ? plural(v.faltan, "misa quedó incompleta", "misas quedaron incompletas") + ". Están marcadas en rojo." : "Las " + v.misas.length + " misas quedaron completas."]));
+  if (v.avisos.length) { var ul = el("ul", "lista"); v.avisos.forEach(function (t) { ul.appendChild(el("li", "", t)); }); var c = el("div", "caja"); c.appendChild(el("b", "", "Para revisar:")); c.appendChild(ul); d.appendChild(c); }
+  var lista = el("ul", "conteo");
+  v.cuenta.forEach(function (x) { var li = el("li"); li.appendChild(el("span", "", titulo(x.nombre))); li.appendChild(el("b", "", x.a + " + " + x.b)); lista.appendChild(li); });
+  d.appendChild(plegado("Cuántas veces sirve cada uno (" + (com ? "servicio + acogida" : "acólito + MESC") + ")", lista));
+  var t = el("div", com ? "solo" : ""); d.appendChild(t); tablaDias(t, porDia(v.misas));
+  var pie = el("div"); d.appendChild(pie);
+  pie.appendChild(el("p", "", "Todavía no se ha guardado nada." + (v.reemplaza ? " Al guardar, reemplaza la propuesta anterior de " + m + (com ? "." : ", con los cambios hechos a mano.") : "") +
+    (com ? "" : " Los cambios a mano se hacen en la hoja, después de guardar.")));
+  var g = boton("Guardar " + tipo + " de " + m, "si", function () {
+    var n = ++pedido;
+    ocupado(true, g, "Guardando… no cierre esta página");
+    servidor("svProgramar", pase(), tipo, v.huella).then(function (r) {
+      ocupado(false, g);
+      if (n !== pedido) return;
+      if (r.cambio) return pintarPropuesta(tipo, r);
+      window.scrollTo(0, 0);
+      abrirProgramar([mayuscula(tipo) + " de " + m + ": guardado."].concat(r.avisos || []));
+    }).catch(function (e) { ocupado(false, g); if (n === pedido) caja(malo, "mal", error(e)); });
+  });
+  var malo = el("div"); malo.setAttribute("role", "alert");
+  pie.appendChild(g); pie.appendChild(malo);
+  h.scrollIntoView(); h.focus({ preventScroll: true });
+}
+function aviso(tipo, textos) { var x = el("div"); caja(x, tipo, textos); return x.firstChild; }
+function confirmarMes(b, mes) {
+  ocupado(true, b, "Confirmando…");
+  servidor("svConfirmar", pase()).then(function () {
+    ocupado(false, b);
+    pedido++;
+    $("cuerpoProgramar").textContent = $("vista").textContent = "";
+    $("tituloProgramar").textContent = mayuscula(mes.nombre) + " está confirmado";
+    caja($("mensajeProgramar"), "bien", [
+      "Ya aparece en el portal de los ministros y en el extracto semanal.",
+      "Falta enviar los correos del mes. Eso se hace como siempre, en ProgramacionMisas: antes, en CONFIG_PROGRAMACION_MENSUAL ponga mes: " + Number(mes.clave.slice(5)) + " y diasExcluidos: [].",
+      "Si cambia algo del mes que está corriendo, cámbielo en las hojas HISTORICO."]);
+    window.scrollTo(0, 0);
+  }).catch(function (e) { ocupado(false, b); caja($("mensajeProgramar"), "mal", error(e)); window.scrollTo(0, 0); });
+}
+
+document.querySelectorAll("[data-ir]").forEach(function (b) { b.onclick = function () { ir(b.dataset.ir); }; });
+document.querySelectorAll("[data-rango]").forEach(function (b) { b.onclick = function () { verRango(b.dataset.rango); }; });
+$("fFechas").onsubmit = function (e) { e.preventDefault(); verServicios(); };
+$("filtro").oninput = pintarServicios;
+$("aExtracto").onclick = function () { var d = vistos.desde, h = vistos.hasta; mostrar("vExtracto"); abrirExtracto(d, h); };
+$("semanaAntes").onclick = function () { abrirExtracto(mas(lunes(semana), -7)); };
+$("semanaDespues").onclick = function () { abrirExtracto(mas(lunes(semana), 7)); };
+$("fLinea").onsubmit = function (e) {
+  e.preventDefault();
+  var l = { fecha: $("lineaDia").value, hora: $("lineaHora").value, texto: $("lineaTexto").value.trim() };
+  if (!l.hora || !l.texto) { caja($("mensajeEnvio"), "mal", "Escriba la hora y qué se celebra."); $(l.hora ? "lineaTexto" : "lineaHora").focus(); return; }
+  ajustar(function (a) { a.lineas.push(l); }, $("agregarLinea")).then(function (ok) { if (ok) $("lineaTexto").value = $("lineaHora").value = ""; });
+};
+$("fSantisimo").onsubmit = function (e) { e.preventDefault(); var t = $("santisimo").value.trim(); ajustar(function (a) { a.santisimo = t; }, $("ponerSantisimo")); };
+$("bajarPdf").onclick = bajarPdf;
+$("probar").onclick = probar;
+$("enviarComunidades").onclick = function () { pedirEnvioSemanal("comunidades", "Comunidades"); };
+$("enviarMinistros").onclick = function () { pedirEnvioSemanal("ministros", "Ministros"); };
 
 if (pase()) empezar().catch(noAbre); else pedirEntrada();
 </script>
