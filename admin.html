@@ -72,8 +72,10 @@ main:has(#vServicios:not([hidden])),main:has(#vExtracto:not([hidden])),main:has(
 body:has(#vServicios:not([hidden])) header>div,body:has(#vExtracto:not([hidden])) header>div,body:has(#vProgramar:not([hidden])) header>div,body:has(#vEventos:not([hidden])) header>div{max-width:1040px}
 .solo th:nth-child(n+4),.solo td:nth-child(n+4){display:none!important}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
-.menu button{text-align:left;padding:20px 22px;min-height:104px;border-color:var(--linea);font-weight:500}
-.menu button:hover{border-color:var(--vino);background:var(--suave)}
+.menu a{color:inherit;text-decoration:none;box-sizing:border-box;border:2px solid;border-radius:12px;background:#fff}
+.menu a:not([hidden]){display:flex;flex-direction:column;justify-content:center}
+.menu button,.menu a{text-align:left;padding:20px 22px;min-height:104px;border-color:var(--linea);font-weight:500}
+.menu button:hover,.menu a:hover{border-color:var(--vino);background:var(--suave)}
 .menu b{display:block;font-size:20px;color:var(--vino);margin-bottom:4px}
 input[type=date],input[type=time]{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--linea);border-radius:12px;background:#fff}
 .fechas{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:12px 0}
@@ -133,7 +135,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 .dias .rezo td:nth-child(2),.dias .especial td:nth-child(2){flex:1}
 .dias td.q{margin-top:4px}
 }
-@media(max-width:560px){.menu,.envios{grid-template-columns:1fr}.menu button{min-height:0}.fechas>div{flex:1 1 130px}.fechas>.ancho{flex-basis:100%}.fechas button{width:100%}}
+@media(max-width:560px){.menu,.envios{grid-template-columns:1fr}.menu button,.menu a{min-height:0}.fechas>div{flex:1 1 130px}.fechas>.ancho{flex-basis:100%}.fechas button{width:100%}}
 </style>
 </head>
 <body>
@@ -170,6 +172,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
       <button type="button" data-ir="vHorarios"><b>Cambios de horario</b><small>Misas que cambian de hora y días con horario especial</small></button>
       <button type="button" data-ir="vRosarios"><b>Rosarios de reparación</b><small>Encargados del primer viernes y del primer sábado</small></button>
       <button type="button" data-ir="vLista"><b>Ministros</b><small>Agregar o corregir sus datos</small></button>
+      <a id="miPortal" target="_blank" rel="noopener noreferrer" hidden><b>Mis servicios</b><small>Su portal de ministro: sus servicios y su disponibilidad</small></a>
     </div>
   </section>
 
@@ -675,6 +678,12 @@ function pedirEntrada(aviso) {
 function empezar() {
   $("salir").hidden = false;
   mostrar("vInicio");
+  // Solo aparece si quien entró sirve como ministro
+  var quien = pase();
+  $("miPortal").hidden = true;
+  servidor("svMiPortal", quien).then(function (r) {
+    if (r.enlace && quien === pase()) { $("miPortal").href = r.enlace; $("miPortal").hidden = false; }
+  }).catch(function () {});
   return Promise.resolve();
 }
 function abrirMinistros() {
