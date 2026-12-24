@@ -161,6 +161,13 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 .encargado .nuevo{border-left:4px solid var(--naranja);padding-left:14px}
 .encargado .nuevo>*+*{margin-top:10px}
 @media(max-width:560px){.miembros{columns:1}.misa dl{grid-template-columns:1fr;gap:0}.misa dd{margin-bottom:6px}}
+.miembros li{display:flex;align-items:center;gap:8px}.miembros .q{flex:1}
+.miembros button{min-height:44px;padding:4px 12px;font-size:15px}
+.libres{max-height:340px;overflow:auto;border:1px solid var(--linea);border-radius:12px;margin:10px 0;padding:4px 14px}
+#fComunidad .libres .rec{margin:0;padding:6px 0;border-bottom:1px solid var(--linea)}.libres small{display:block}
+#fComunidad details{margin-top:8px}
+#cuales+.cuenta{margin-top:12px}
+#ficha .op b,#ficha .op small{display:block}
 </style>
 </head>
 <body>
@@ -199,7 +206,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
       <button type="button" data-para="admin" data-ir="vHorarios"><b>Cambios de horario</b><small>Misas que cambian de hora y días con horario especial</small></button>
       <button type="button" data-para="rosarios" data-ir="vRosarios"><b>Rosarios de reparación</b><small>Encargados del primer viernes y del primer sábado</small></button>
       <button type="button" data-para="admin" data-ir="vComunidades"><b>Comunidades</b><small>Sus representantes, coordinadores y miembros</small><span class="tag ojo" id="hayComunidades" hidden></span></button>
-      <button type="button" data-para="admin" data-ir="vLista"><b>Ministros</b><small>Agregar o corregir sus datos</small></button>
+      <button type="button" data-para="admin" data-ir="vLista"><b>Personas</b><small>Agregar, corregir, y dar permisos. Aquí están los ministros</small></button>
     </div>
   </section>
 
@@ -393,6 +400,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
       <div class="campos">
         <div class="todo"><label class="t" for="cNombre">Nombre de la comunidad</label><input type="text" id="cNombre" maxlength="60" autocomplete="off"><small class="nota" id="notaComunidad"></small></div>
       </div>
+      <fieldset><legend>Miembros</legend><div id="cMiembros"></div></fieldset>
       <fieldset><legend>Representante de liturgia</legend><div id="cResponsable" class="campos"></div></fieldset>
       <fieldset><legend>Coordinador(a)</legend><div id="cCoordinador" class="campos"></div></fieldset>
       <p class="nota">Con estos correos entran a ver los servicios de su comunidad y reciben el extracto semanal.</p>
@@ -400,18 +408,25 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
       <div id="mensajeComunidad" role="alert"></div>
       <div class="pie"><button class="si" type="submit" id="guardarComunidad">Guardar</button><button class="simple" type="button" id="borrarComunidad">Eliminar comunidad</button></div>
     </form>
-    <div id="miembrosComunidad"></div>
   </section>
 
   <div id="espera" class="cargando" role="status">Cargando la lista…</div>
 
   <section id="vLista" hidden>
     <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
-    <h1 tabindex="-1">Ministros</h1>
+    <h1 tabindex="-1">Personas</h1>
     <div class="barra">
       <input type="search" id="buscar" placeholder="Buscar por nombre o comunidad" aria-label="Buscar por nombre o comunidad">
-      <button class="si" id="nuevo">+ Agregar ministro</button>
+      <button class="si" id="nuevo" type="button">+ Agregar persona</button>
     </div>
+    <label class="t" for="cuales">Mostrar</label>
+    <select id="cuales">
+      <option value="">Todas las personas</option>
+      <option value="ministros">Ministros (MESC y acólitos)</option>
+      <option value="sin">Sin comunidad</option>
+      <option value="cargos">Representantes y coordinadores</option>
+      <option value="permisos">Con permisos en esta página</option>
+    </select>
     <p class="cuenta" id="cuenta" aria-live="polite"></p>
     <ul id="lista"></ul>
   </section>
@@ -436,29 +451,31 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
           <label class="t" for="telefono">Teléfono <small>(opcional)</small></label>
           <input type="tel" id="telefono" autocomplete="off" placeholder="7000-0000" maxlength="16">
         </div>
-        <div>
+        <div class="todo">
           <label class="t" for="comunidad">Comunidad</label>
           <select id="comunidad"></select>
+          <small class="nota" id="notaCargos"></small>
         </div>
-        <div>
-          <label class="t" for="pareja">Esposo(a), si también sirve</label>
-          <select id="pareja"></select>
-        </div>
-        <fieldset>
+        <fieldset class="todo">
+          <legend>¿Sirve en las misas?</legend>
+          <div class="op">
+            <label><input type="checkbox" id="mesc">MESC</label>
+            <label><input type="checkbox" id="acolito">Acólito</label>
+          </div>
+          <small class="nota">Si no sirve como ministro, deje las dos sin marcar.</small>
+        </fieldset>
+        <fieldset class="deMinistro">
           <legend>Es</legend>
           <div class="op">
             <label><input type="radio" name="sexo" value="F">Mujer</label>
             <label><input type="radio" name="sexo" value="M">Hombre</label>
           </div>
+          <small class="nota">El sistema solo asigna acólitos hombres.</small>
         </fieldset>
-        <fieldset>
-          <legend>Va a servir como</legend>
-          <div class="op">
-            <label><input type="checkbox" id="mesc">MESC</label>
-            <label><input type="checkbox" id="acolito">Acólito</label>
-          </div>
-          <small class="nota" id="notaAcolito">El sistema solo asigna acólitos hombres.</small>
-        </fieldset>
+        <div class="deMinistro">
+          <label class="t" for="pareja">Esposo(a), si también sirve</label>
+          <select id="pareja"></select>
+        </div>
         <fieldset class="todo" id="campoActivo">
           <legend>¿Está sirviendo actualmente?</legend>
           <div class="op">
@@ -466,11 +483,20 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
             <label><input type="radio" name="activo" value="NO">No, dejar de asignarle servicios</label>
           </div>
         </fieldset>
+        <fieldset class="todo">
+          <legend>Permisos en esta página</legend>
+          <div class="op">
+            <label><input type="checkbox" id="pRosarios"><span><b>Organiza los rosarios</b><small>Solo ve los rosarios de reparación</small></span></label>
+            <label><input type="checkbox" id="pAdmin"><span><b>Administra</b><small>Ve y cambia todo</small></span></label>
+          </div>
+          <small class="nota">Entra con su correo y un código. Los representantes y coordinadores no necesitan permiso: se anotan en Comunidades.</small>
+        </fieldset>
       </div>
       <div id="mensaje" role="alert"></div>
       <div class="pie">
         <button class="si" id="guardar" type="submit">Guardar</button>
         <button id="enviarFicha" type="button">Enviarle su enlace del portal</button>
+        <button class="simple" id="borrarPersona" type="button">Eliminar persona</button>
       </div>
     </form>
   </section>
@@ -480,9 +506,9 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
     <div id="detalleListo"></div>
     <div id="mensajeListo" role="alert"></div>
     <div class="pie">
-      <button class="si" id="enviarListo">Enviarle su enlace del portal</button>
-      <button id="otro">+ Agregar otro ministro</button>
-      <button class="simple" id="aLista">Volver a la lista</button>
+      <button class="si" id="enviarListo" type="button">Enviarle su enlace del portal</button>
+      <button id="otro" type="button">+ Agregar otra persona</button>
+      <button class="simple" id="aLista" type="button">Volver a la lista</button>
     </div>
   </section>
 </main>
@@ -562,146 +588,14 @@ function mostrar(v) {
   if (h) h.focus();
 }
 
-function cargar() {
-  return servidor("adminCargar", pase()).then(function (d) {
-    d.personas.sort(function (a, b) { return a.nombre.localeCompare(b.nombre, "es"); });
-    datos = d;
-  });
-}
-
-function pintarLista() {
-  var q = limpio($("buscar").value);
-  var ver = datos.personas.filter(function (p) { return !q || limpio(p.nombre + " " + comunidad(p.comunidad)).indexOf(q) >= 0; });
-  var sirven = datos.personas.filter(function (p) { return p.activo && ministro(p); }).length;
-  $("cuenta").textContent = q ? (ver.length === 1 ? "1 resultado" : ver.length + " resultados") : sirven + " ministros activos. Toque un nombre para ver o corregir sus datos.";
-  $("lista").textContent = "";
-  ver.forEach(function (p) {
-    var b = el("button");
-    b.type = "button";
-    var s = el("span", "q");
-    s.appendChild(el("b", "", titulo(p.nombre)));
-    s.appendChild(el("small", "", comunidad(p.comunidad)));
-    b.appendChild(s);
-    if (p.faltan.length) b.appendChild(el("span", "tag ojo", "Incompleto"));
-    if (!p.activo) b.appendChild(el("span", "tag no", "No sirve ahora"));
-    else if (!ministro(p)) b.appendChild(el("span", "tag no", "No es ministro"));
-    else b.appendChild(el("span", "tag", [p.mesc && "MESC", p.acolito && "Acólito"].filter(Boolean).join(" y ")));
-    b.onclick = function () { abrir(p); };
-    var li = el("li"); li.appendChild(b); $("lista").appendChild(li);
-  });
-}
-
 function opcion(sel, valor, texto) { var o = el("option", "", texto); o.value = valor; sel.appendChild(o); }
 function radio(nombre) { var r = document.querySelector("input[name=" + nombre + "]:checked"); return r ? r.value : ""; }
 function marcar(nombre, valor) { document.querySelectorAll("input[name=" + nombre + "]").forEach(function (r) { r.checked = r.value === valor; }); }
-
-function abrir(p) {
-  ficha = p || null;
-  confirmado = false;
-  $("tituloFicha").textContent = p ? titulo(p.nombre) : "Agregar ministro";
-  $("nombre").value = p ? p.nombre : "";
-  $("nombre").disabled = !!(p && p.nombreFijo);
-  $("correo").value = p ? p.correo : "";
-  $("telefono").value = p ? p.telefono : "";
-
-  var c = $("comunidad"); c.textContent = "";
-  if (!p) opcion(c, "", "Elija una");
-  datos.comunidades.filter(function (x) { return x.activa || (p && p.comunidad === x.id); })
-    .sort(function (a, b) { return (a.id === 99) - (b.id === 99) || a.nombre.localeCompare(b.nombre, "es"); })
-    .forEach(function (x) { opcion(c, x.id, titulo(x.nombre)); });
-  c.value = p ? p.comunidad : "";
-
-  var s = $("pareja"); s.textContent = "";
-  opcion(s, "", "Ninguno");
-  datos.personas.filter(function (x) { return p ? x.id !== p.id && (x.id === p.pareja || (x.activo && !x.pareja)) : x.activo && !x.pareja; })
-    .forEach(function (x) { opcion(s, x.id, titulo(x.nombre)); });
-  s.value = p && p.pareja ? p.pareja : "";
-
-  marcar("sexo", p ? p.sexo : "");
-  marcar("activo", !p || p.activo ? "SI" : "NO");
-  $("mesc").checked = p ? p.mesc : true;
-  $("acolito").checked = p ? p.acolito : false;
-  $("campoActivo").hidden = !p;
-  $("enviarFicha").hidden = !(p && p.activo && ministro(p) && !p.faltan.length);
-  $("enviarFicha").textContent = p && p.enviado ? "Volver a enviarle su enlace" : "Enviarle su enlace del portal";
-  $("guardar").textContent = p ? "Guardar cambios" : "Guardar ministro";
-  $("incompleto").hidden = !(p && p.faltan.length);
-  if (p && p.faltan.length) $("incompleto").textContent = "Le falta: " + p.faltan.join(", ") + ". Al guardar se completa solo.";
-  caja($("mensaje"), "", null);
-  alEscribirNombre();
-  alElegirSexo();
-  mostrar("vFicha");
-  if (!p) $("nombre").focus();
-}
-
-function alEscribirNombre() {
-  var n = $("nombre").value;
-  var otro = ficha ? null : datos.personas.find(function (p) { return limpio(p.nombre) === limpio(n); });
-  $("repetido").hidden = !otro;
-  $("repetido").textContent = "";
-  if (otro) {
-    $("repetido").appendChild(el("p", "", titulo(otro.nombre) + " ya está en la lista."));
-    var b = el("button", "", "Abrir su ficha"); b.type = "button"; b.onclick = function () { abrir(otro); };
-    $("repetido").appendChild(b);
-  }
-  $("notaNombre").textContent = $("nombre").disabled
-    ? "No se puede cambiar porque ya aparece en servicios o respuestas."
-    : "Así aparecerá en los servicios. No importa si usa mayúsculas o tildes.";
-}
-function alElegirSexo() {
-  var mujer = radio("sexo") === "F";
-  if (mujer) $("acolito").checked = false;
-  $("acolito").disabled = mujer;
-}
 
 function ocupado(si, boton, texto) {
   if (si) { boton.dataset.antes = boton.textContent; boton.textContent = texto; }
   else if (boton.dataset.antes) { boton.textContent = boton.dataset.antes; delete boton.dataset.antes; }
   document.querySelectorAll("button").forEach(function (b) { b.disabled = si; });
-}
-
-function guardar() {
-  var falta = !$("nombre").value.trim() ? ["nombre", "Escriba el nombre."] :
-    !$("correo").value.trim() ? ["correo", "Escriba el correo."] :
-    !$("comunidad").value ? ["comunidad", "Elija la comunidad."] :
-    !radio("sexo") ? [null, "Elija si es hombre o mujer."] : null;
-  if (falta) { caja($("mensaje"), "mal", falta[1]); if (falta[0]) $(falta[0]).focus(); return; }
-  var esNuevo = !ficha;
-  var envio = {
-    id: ficha ? ficha.id : 0, nombre: $("nombre").value, correo: $("correo").value, telefono: $("telefono").value,
-    comunidad: $("comunidad").value, pareja: $("pareja").value, sexo: radio("sexo"),
-    mesc: $("mesc").checked, acolito: $("acolito").checked, activo: radio("activo") !== "NO", confirmado: confirmado
-  };
-  caja($("mensaje"), "", null);
-  ocupado(true, $("guardar"), "Guardando…");
-  servidor("adminGuardar", pase(), envio).then(function (r) {
-    if (r.confirmar) {
-      ocupado(false, $("guardar"));
-      var c = caja($("mensaje"), "", r.confirmar.concat(["¿Está bien así?"]));
-      var b = el("button", "", "Sí, guardar"); b.type = "button";
-      b.onclick = function () { confirmado = true; guardar(); };
-      c.appendChild(b); b.focus();
-      return;
-    }
-    return cargar().then(function () { ocupado(false, $("guardar")); listo(persona(r.id), esNuevo, r.avisos); },
-      function () { ocupado(false, $("guardar")); caja($("mensaje"), "bien", "Se guardó. Cierre esta ventana y vuelva a abrirla para ver la lista al día."); });
-  }).catch(function (e) { ocupado(false, $("guardar")); caja($("mensaje"), "mal", error(e)); });
-}
-
-function listo(p, esNuevo, avisos) {
-  ficha = p;
-  var sirve = p.activo && ministro(p);
-  $("tituloListo").textContent = titulo(p.nombre) + (esNuevo ? " ya está en la lista" : ": cambios guardados");
-  $("detalleListo").textContent = "";
-  if (sirve && esNuevo) {
-    $("detalleListo").appendChild(el("p", "", "Ya puede llenar su disponibilidad en el portal y entrar en la próxima asignación."));
-    $("detalleListo").appendChild(el("p", "", "Si este mes también usan el formulario de Google, agregue ahí su nombre: esa lista no se actualiza sola."));
-  }
-  if (!p.activo) $("detalleListo").appendChild(el("p", "", "Ya no recibirá servicios ni recordatorios, y su enlace del portal dejó de funcionar."));
-  caja($("mensajeListo"), "", avisos && avisos.length ? avisos : null);
-  $("enviarListo").hidden = !sirve || p.enviado;
-  $("otro").hidden = !esNuevo;
-  mostrar("vListo");
 }
 
 function enviar(boton, donde) {
@@ -722,14 +616,165 @@ function pedirEnvio(boton, donde) {
   c.appendChild(b); b.focus();
 }
 
-$("buscar").oninput = pintarLista;
+// ----- Personas: una sola lista, ministros o no -----
+function ponerPersonas(d) {
+  d.personas.sort(function (a, b) { return a.nombre.localeCompare(b.nombre, "es"); });
+  datos = d;
+}
+function cargar() { return servidor("peCargar", pase()).then(ponerPersonas); }
+
+function pintarLista() {
+  var q = limpio($("buscar").value), cuales = $("cuales").value;
+  var sirve = function (p) { return p.activo && ministro(p); };
+  var ver = datos.personas.filter(function (p) {
+    if (cuales === "ministros" && !ministro(p)) return false;
+    if (cuales === "sin" && p.comunidad) return false;
+    if (cuales === "cargos" && !p.cargos.length) return false;
+    if (cuales === "permisos" && !p.admin && !p.rosarios) return false;
+    return !q || limpio([p.nombre, p.completo, comunidad(p.comunidad)].join(" ")).indexOf(q) >= 0;
+  });
+  $("cuenta").textContent = q || cuales ? plural(ver.length, "persona", "personas") + "." :
+    datos.personas.length + " personas, " + datos.personas.filter(sirve).length + " son ministros activos. Toque un nombre para ver o corregir sus datos.";
+  $("lista").textContent = "";
+  ver.forEach(function (p) {
+    var b = boton("", "", function () { abrir(p); }), s = el("span", "q"), li = el("li");
+    var tag = function (texto, clase) { b.appendChild(el("span", "tag" + (clase || ""), texto)); };
+    s.appendChild(el("b", "", p.nombre));
+    s.appendChild(el("small", "", [comunidad(p.comunidad) || "Sin comunidad"].concat(p.cargos.map(function (c) { return c.replace(/ de .*/, ""); })).join(" · ")));
+    b.appendChild(s);
+    if (p.faltan.length) tag("Incompleto", " ojo");
+    if (p.admin) tag("Administra"); else if (p.rosarios) tag("Rosarios");
+    if (!p.activo) tag("No sirve ahora", " no");
+    else if (ministro(p)) tag([p.mesc && "MESC", p.acolito && "Acólito"].filter(Boolean).join(" y "));
+    li.appendChild(b); $("lista").appendChild(li);
+  });
+}
+
+function abrir(p) {
+  ficha = p || null;
+  confirmado = false;
+  $("tituloFicha").textContent = p ? p.nombre : "Agregar persona";
+  $("nombre").value = p ? p.nombre : "";
+  $("nombre").disabled = !!(p && p.nombreFijo);
+  $("correo").value = p ? p.correo : "";
+  $("telefono").value = p ? p.telefono : "";
+
+  var c = $("comunidad"); c.textContent = "";
+  opcion(c, "0", "Sin comunidad");
+  datos.comunidades.filter(function (x) { return x.activa || (p && p.comunidad === x.id); })
+    .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, "es"); })
+    .forEach(function (x) { opcion(c, x.id, titulo(x.nombre)); });
+  c.value = p ? p.comunidad : "0";
+  $("notaCargos").textContent = p && p.cargos.length ? p.cargos.join(". ") + ". Eso se cambia en Comunidades." : p && p.antes ? "En el directorio dice " + titulo(p.antes) + ", que no está en la lista de comunidades." : "";
+
+  var s = $("pareja"); s.textContent = "";
+  opcion(s, "", "Ninguno");
+  datos.personas.filter(function (x) { return x.id && (p ? x !== p && ((p.pareja && x.id === p.pareja) || (x.activo && ministro(x) && !x.pareja)) : x.activo && ministro(x) && !x.pareja); })
+    .forEach(function (x) { opcion(s, x.id, x.nombre); });
+  s.value = p && p.pareja ? p.pareja : "";
+
+  marcar("sexo", p ? p.sexo : "");
+  marcar("activo", !p || p.activo ? "SI" : "NO");
+  $("mesc").checked = !!p && p.mesc;
+  $("acolito").checked = !!p && p.acolito;
+  $("pRosarios").checked = !!p && p.rosarios;
+  $("pAdmin").checked = !!p && p.admin;
+  $("enviarFicha").hidden = !(p && p.activo && ministro(p) && !p.faltan.length);
+  $("enviarFicha").textContent = p && p.enviado ? "Volver a enviarle su enlace" : "Enviarle su enlace del portal";
+  $("borrarPersona").hidden = !p || !!p.id;
+  $("guardar").textContent = p ? "Guardar cambios" : "Guardar persona";
+  $("incompleto").hidden = !(p && p.faltan.length);
+  if (p && p.faltan.length) $("incompleto").textContent = "Le falta: " + p.faltan.join(", ") + ". Al guardar se completa solo.";
+  caja($("mensaje"), "", null);
+  alEscribirNombre();
+  alMarcar();
+  mostrar("vFicha");
+  if (!p) $("nombre").focus();
+}
+
+function alEscribirNombre() {
+  var n = limpio($("nombre").value);
+  var otro = ficha || !n ? null : datos.personas.find(function (p) { return limpio(p.nombre) === n || limpio(p.completo) === n; });
+  $("repetido").hidden = !otro;
+  $("repetido").textContent = "";
+  if (otro) {
+    $("repetido").appendChild(el("p", "", otro.nombre + " ya está en la lista."));
+    $("repetido").appendChild(boton("Abrir su ficha", "", function () { abrir(otro); }));
+  }
+  $("notaNombre").textContent = $("nombre").disabled ? "No se puede cambiar porque ya aparece en servicios o respuestas." : "";
+}
+// Lo que solo hace falta para un ministro aparece al marcar MESC o acólito
+function alMarcar() {
+  var sirve = $("mesc").checked || $("acolito").checked;
+  document.querySelectorAll(".deMinistro").forEach(function (x) { x.hidden = !sirve; });
+  $("campoActivo").hidden = !(ficha && ficha.id && (sirve || !ficha.activo));
+  $("pRosarios").disabled = $("pAdmin").checked;
+}
+
+function guardar() {
+  var sirve = $("mesc").checked || $("acolito").checked, permiso = $("pRosarios").checked || $("pAdmin").checked;
+  var falta = !$("nombre").value.trim() ? ["nombre", "Escriba el nombre."] :
+    !$("correo").value.trim() && permiso ? ["correo", "Escriba el correo: ahí le llega el código para entrar."] :
+    !$("correo").value.trim() && (sirve || (ficha && ficha.id)) ? ["correo", "Escriba el correo."] :
+    sirve && !radio("sexo") ? [null, "Elija si es hombre o mujer."] : null;
+  if (falta) { caja($("mensaje"), "mal", falta[1]); if (falta[0]) $(falta[0]).focus(); return; }
+  var esNueva = !ficha, eraMinistro = !!ficha && ficha.activo && ministro(ficha);
+  var envio = {
+    clave: ficha ? ficha.clave : "", nombre: $("nombre").value, correo: $("correo").value, telefono: $("telefono").value,
+    comunidad: Number($("comunidad").value), pareja: sirve ? $("pareja").value : "", sexo: radio("sexo"),
+    mesc: $("mesc").checked, acolito: $("acolito").checked, activo: radio("activo") !== "NO",
+    rosarios: $("pRosarios").checked, admin: $("pAdmin").checked, confirmado: confirmado
+  };
+  caja($("mensaje"), "", null);
+  ocupado(true, $("guardar"), "Guardando…");
+  servidor("peGuardar", pase(), envio).then(function (r) {
+    ocupado(false, $("guardar"));
+    if (r.confirmar) {
+      var c = caja($("mensaje"), "", r.confirmar.concat(["¿Está bien así?"])), b = boton("Sí, guardar", "", function () { confirmado = true; guardar(); });
+      c.appendChild(b); b.focus();
+      return;
+    }
+    if (!r.datos) return empezar().catch(noAbre);   // cambió su propio correo: entra de nuevo
+    ponerPersonas(r.datos);
+    listo(datos.personas.find(function (p) { return p.clave === r.clave; }), esNueva, eraMinistro, r.avisos);
+  }).catch(function (e) { ocupado(false, $("guardar")); confirmado = false; caja($("mensaje"), "mal", error(e)); });
+}
+
+function listo(p, esNueva, eraMinistro, avisos) {
+  ficha = p;
+  var sirve = p.activo && ministro(p), z = $("detalleListo");
+  $("tituloListo").textContent = p.nombre + (esNueva ? " ya está en la lista" : ": cambios guardados");
+  z.textContent = "";
+  if (sirve && !eraMinistro) {
+    z.appendChild(el("p", "", "Ya puede llenar su disponibilidad en el portal y entrar en la próxima asignación."));
+    z.appendChild(el("p", "", "Si este mes también usan el formulario de Google, agregue ahí su nombre: esa lista no se actualiza sola."));
+  }
+  if (p.admin || p.rosarios) z.appendChild(el("p", "", (p.admin ? "Administra esta página." : "Organiza los rosarios.") + " Entra en esta misma dirección con el correo " + p.correo + "."));
+  if (!p.comunidad && !sirve) z.appendChild(el("p", "", "Está sin comunidad. Puede elegirla desde Comunidades."));
+  if (!p.activo) z.appendChild(el("p", "", "Ya no recibirá servicios ni recordatorios, y su enlace del portal dejó de funcionar."));
+  caja($("mensajeListo"), "", avisos && avisos.length ? avisos : null);
+  $("enviarListo").hidden = !sirve || p.enviado;
+  $("otro").hidden = !esNueva;
+  mostrar("vListo");
+}
+function borrarPersona() {
+  var p = ficha, c = caja($("mensaje"), "", "Se eliminará a " + p.nombre + " del directorio."), b = boton("Sí, eliminar", "", function () {
+    ocupado(true, b, "Eliminando…");
+    servidor("peBorrar", pase(), p.clave).then(function (r) { ocupado(false, b); ponerPersonas(r); pintarLista(); mostrar("vLista"); $("cuenta").textContent = p.nombre + " ya no está en la lista."; })
+      .catch(function (e) { ocupado(false, b); caja($("mensaje"), "mal", error(e)); });
+  });
+  c.appendChild(b); b.focus();
+}
+
+$("buscar").oninput = $("cuales").onchange = pintarLista;
 $("nuevo").onclick = $("otro").onclick = function () { abrir(null); };
 $("volver").onclick = $("aLista").onclick = function () { pintarLista(); mostrar("vLista"); };
-$("nombre").oninput = function () { confirmado = false; alEscribirNombre(); };
-$("correo").oninput = function () { confirmado = false; };
-document.querySelectorAll("input[name=sexo]").forEach(function (r) { r.onchange = alElegirSexo; });
-$("ficha").oninput = function () { caja($("mensaje"), "", null); };
+$("nombre").oninput = alEscribirNombre;
+$("ficha").oninput = function () { confirmado = false; caja($("mensaje"), "", null); };
+$("ficha").onchange = alMarcar;
 $("ficha").onsubmit = function (e) { e.preventDefault(); guardar(); };
+$("borrarPersona").onclick = borrarPersona;
+
 $("enviarFicha").onclick = function () { pedirEnvio(this, $("mensaje")); };
 $("enviarListo").onclick = function () { pedirEnvio(this, $("mensajeListo")); };
 
@@ -766,16 +811,16 @@ function empezar() {
       $("portales").appendChild(a);
     });
     // Si solo hay una cosa que ver, se abre de una vez
-    var una = !r.admin && !r.rosarios && !r.portales.length;
-    $("vMiComunidad").querySelector("[data-ir]").hidden = una;
-    if (una) ir("vMiComunidad"); else mostrar("vInicio");
+    var una = r.admin || r.portales.length ? "" : !r.rosarios ? "vMiComunidad" : !r.comunidades.length ? "vRosarios" : "";
+    ["vMiComunidad", "vRosarios"].forEach(function (v) { $(v).querySelector("[data-ir]").hidden = una === v; });
+    if (una) ir(una); else mostrar("vInicio");
   });
 }
-function abrirMinistros() {
+function abrirPersonas() {
   mostrarEspera();
   return cargar().then(function () {
     if ($("espera").hidden) return;   // ya fue a otra parte
-    $("buscar").value = ""; pintarLista(); mostrar("vLista");
+    $("buscar").value = $("cuales").value = ""; pintarLista(); mostrar("vLista");
   });
 }
 function mostrarEspera(texto) {
@@ -858,7 +903,7 @@ function iconoMisa(ninos) {
 
 function ir(v) {
   pedido++;
-  if (v === "vLista") return abrirMinistros().catch(noAbre);
+  if (v === "vLista") return abrirPersonas().catch(noAbre);
   mostrar(v);
   if (v === "vServicios") verRango("mes");
   if (v === "vExtracto") {
@@ -1605,20 +1650,52 @@ function pintarSolicitudes() {
   });
   z.appendChild(el("h2", "", "Todas las comunidades"));
 }
+// Miembros: los que ya están y los que se pueden agregar (personas sin comunidad)
+var gente = [], libres = [];
+function pintarMiembros(abierto) {
+  var z = $("cMiembros"), ul = el("ul", "miembros"), orden = function (a, b) { return a.nombre.localeCompare(b.nombre, "es"); };
+  z.textContent = ""; gente.sort(orden); libres.sort(orden);
+  var pasar = function (m, de, a) { de.splice(de.indexOf(m), 1); a.push(m); comuSegura = false; caja($("mensajeComunidad"), "", null); };
+  gente.forEach(function (m) {
+    var li = el("li"), t = el("span", "q", m.nombre), b = boton("Quitar", "simple", function () { pasar(m, gente, libres); pintarMiembros(true); });
+    b.setAttribute("aria-label", "Quitar a " + m.nombre); t.appendChild(el("small", "", m.correo || "Sin correo")); li.appendChild(t); li.appendChild(b); ul.appendChild(li);
+  });
+  var ya = plegado(gente.length ? plural(gente.length, "miembro", "miembros") : "Todavía no tiene miembros", ul); ya.open = !!abierto && gente.length > 0;
+  z.appendChild(ya);
+  var c = el("div"), q = el("input"), lista = el("div", "libres");
+  q.type = "search"; q.id = "buscarLibre"; q.placeholder = "Buscar por nombre"; q.setAttribute("aria-label", "Buscar entre las personas sin comunidad");
+  q.onkeydown = function (e) { if (e.key === "Enter") e.preventDefault(); };
+  libres.forEach(function (m) {
+    var l = el("label", "rec"), i = el("input"), t = el("span", "", m.nombre);
+    i.type = "checkbox"; t.appendChild(el("small", "", m.antes ? "Antes: " + titulo(m.antes) : m.correo || "Sin correo")); l.appendChild(i); l.appendChild(t); l.m = m; lista.appendChild(l);
+  });
+  q.oninput = function () { var t = limpio(q.value); lista.childNodes.forEach(function (l) { l.hidden = !!t && limpio(l.m.nombre).indexOf(t) < 0; }); };
+  var pon = boton("Agregar los marcados", "", function () {
+    [].filter.call(lista.childNodes, function (l) { return l.querySelector("input").checked; }).forEach(function (l) { pasar(l.m, libres, gente); });
+    pintarMiembros(true);
+  });
+  if (libres.length) { c.appendChild(q); c.appendChild(lista); c.appendChild(pon); }
+  c.appendChild(el("p", "nota", (libres.length ? "" : "No hay personas sin comunidad. ") + "Si falta alguien, agréguelo primero en Personas, sin comunidad."));
+  var mas = plegado("Agregar de las personas sin comunidad (" + libres.length + ")", c); mas.id = "agregarMiembros"; mas.open = !comu;
+  z.appendChild(mas);
+  ["r", "k"].forEach(llenarElegir);
+}
+function llenarElegir(pre) {
+  var s = $(pre + "Elegir"); s.textContent = "";
+  opcion(s, "", gente.length ? "Elija a una persona, o escriba sus datos abajo" : "Primero agregue a los miembros");
+  gente.forEach(function (m) { opcion(s, m.clave, m.nombre); });
+  s.disabled = !gente.length;
+}
 // Los tres datos de un representante, con una lista para elegirlo de los miembros
-function camposPersona(donde, pre, p, miembros) {
-  var z = $(donde); z.textContent = "";
-  if (miembros.length) {
-    var d = el("div", "todo"), l = el("label", "t", "Elegir de los miembros"), s = el("select");
-    s.id = pre + "Elegir"; l.htmlFor = s.id; opcion(s, "", "Elija a una persona, o escriba sus datos abajo");
-    miembros.forEach(function (m, i) { opcion(s, i, m.nombre); });
-    s.onchange = function () {
-      var m = miembros[s.value]; if (!m) return;
-      $(pre + "Nombre").value = m.nombre; $(pre + "Correo").value = m.correo; $(pre + "Telefono").value = "";
-      s.value = ""; $("fComunidad").oninput();
-    };
-    d.appendChild(l); d.appendChild(s); z.appendChild(d);
-  }
+function camposPersona(donde, pre, p) {
+  var z = $(donde), d = el("div", "todo"), l = el("label", "t", "Elegir de los miembros"), s = el("select");
+  z.textContent = ""; s.id = pre + "Elegir"; l.htmlFor = s.id;
+  s.onchange = function () {
+    var m = gente.find(function (x) { return x.clave === s.value; }); if (!m) return;
+    $(pre + "Nombre").value = m.nombre; $(pre + "Correo").value = m.correo; $(pre + "Telefono").value = m.telefono;
+    s.value = ""; $("fComunidad").oninput();
+  };
+  d.appendChild(l); d.appendChild(s); z.appendChild(d);
   campo(z, pre + "Nombre", "Nombre", "text", titulo(p.nombre), 80).parentNode.className = "todo";
   campo(z, pre + "Correo", "Correo", "email", p.correo, 120);
   campo(z, pre + "Telefono", "Teléfono", "tel", p.telefono, 14);
@@ -1630,24 +1707,23 @@ function abrirComunidad(c) {
   $("tituloComunidad").textContent = c ? titulo(c.nombre) : "Agregar comunidad";
   $("cNombre").value = titulo(x.nombre); $("cNombre").disabled = x.nombreFijo;
   $("notaComunidad").textContent = x.nombreFijo ? "No se puede cambiar porque ya aparece en la programación o en el historial." : "";
-  camposPersona("cResponsable", "r", x.responsable, x.miembros);
-  camposPersona("cCoordinador", "k", x.coordinador, x.miembros);
+  camposPersona("cResponsable", "r", x.responsable);
+  camposPersona("cCoordinador", "k", x.coordinador);
   $("cActiva").checked = x.activa;
   $("borrarComunidad").hidden = !(c && c.eliminable);
   caja($("mensajeComunidad"), "", null);
-  var z = $("miembrosComunidad"); z.textContent = "";
-  if (x.miembros.length) {
-    var ul = el("ul", "miembros");
-    x.miembros.forEach(function (m) { var li = el("li", "", m.nombre); li.appendChild(el("small", "", m.correo || "Sin correo")); ul.appendChild(li); });
-    z.appendChild(plegado("Miembros en el directorio (" + x.miembros.length + ")", ul));
-  }
+  gente = x.miembros.slice(); libres = comus.disponibles.filter(function (m) { return !gente.some(function (g) { return g.clave === m.clave; }); });
+  pintarMiembros();
   mostrar("vComunidad");
 }
 function guardarComunidad() {
-  var b = $("guardarComunidad"), nueva = !comu;
+  var b = $("guardarComunidad"), nueva = !comu, eran = comu ? comu.miembros : [];
+  var claves = function (a, sin) { return a.map(function (m) { return m.clave; }).filter(function (k) { return !sin.some(function (m) { return m.clave === k; }); }); };
+  var olvidados = document.querySelectorAll("#cMiembros .libres input:checked").length;
+  if (olvidados) { caja($("mensajeComunidad"), "mal", "Marcó a " + plural(olvidados, "persona", "personas") + " sin agregarlas. Toque “Agregar los marcados”, o quite la marca."); $("agregarMiembros").open = true; return; }
   if (!$("cNombre").value.trim()) { caja($("mensajeComunidad"), "mal", "Escriba el nombre de la comunidad."); $("cNombre").focus(); return; }
   ocupado(true, b, "Guardando…");
-  servidor("cmGuardar", pase(), { id: comu ? comu.id : 0, nombre: $("cNombre").value, activa: $("cActiva").checked, responsable: personaDe("r"), coordinador: personaDe("k"), confirmado: comuSegura }).then(function (r) {
+  servidor("cmGuardar", pase(), { id: comu ? comu.id : 0, nombre: $("cNombre").value, activa: $("cActiva").checked, responsable: personaDe("r"), coordinador: personaDe("k"), agregar: claves(gente, eran), quitar: claves(eran, gente), confirmado: comuSegura }).then(function (r) {
     ocupado(false, b);
     if (r.confirmar) {
       var c = caja($("mensajeComunidad"), "", r.confirmar.concat("¿Guardar así?")), s = boton("Sí, guardar", "", function () { comuSegura = true; guardarComunidad(); });
