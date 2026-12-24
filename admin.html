@@ -207,6 +207,9 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 .proximas .cuando{font-weight:700;color:var(--vino)}
 .proximas small,.evento .detalle{white-space:pre-line}
 .evento{overflow-wrap:anywhere}
+#marcoInvitacion iframe{width:100%;height:620px;border:2px solid var(--linea);border-radius:12px;background:#fff}
+#quienesInvitacion .lista{font-size:16px;overflow-wrap:anywhere}
+#asuntoInvitacion{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -573,7 +576,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
   <section id="vFormaciones" hidden>
     <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
     <h1 tabindex="-1">Formaciones y retiros</h1>
-    <p>Cada quien ve sus próximas fechas al entrar. No cambian la asignación de servicios y no se envía ningún correo.</p>
+    <p>Cada quien ve sus próximas fechas al entrar. No cambian la asignación de servicios. Si quiere avisar por correo, toque <b>Invitar</b> en esa fecha.</p>
     <div id="mensajeFormaciones" role="alert"></div>
     <button type="button" class="si" id="nuevaFormacion" hidden>+ Agregar fecha</button>
     <form id="fFormacion" class="ficha" novalidate hidden>
@@ -604,6 +607,24 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
       <div class="pie"><button class="si" type="submit" id="guardarFormacion">Guardar</button><button class="simple" type="button" id="cancelarFormacion">Cancelar</button></div>
     </form>
     <div id="listaFormaciones"></div>
+  </section>
+
+  <section id="vInvitacion" hidden>
+    <button class="simple" data-ir="vFormaciones" type="button">← Formaciones y retiros</button>
+    <h1 tabindex="-1">Enviar invitación</h1>
+    <div id="mensajeInvitacion" role="alert"></div>
+    <div id="cuerpoInvitacion" hidden>
+      <h2 id="nombreInvitacion"></h2>
+      <p id="datosInvitacion"></p>
+      <h2>1. Quiénes la reciben</h2>
+      <div id="quienesInvitacion"></div>
+      <h2>2. Así queda el correo</h2>
+      <p id="asuntoInvitacion"></p>
+      <div id="marcoInvitacion"></div>
+      <h2>3. Envíe</h2>
+      <div class="barra"><button type="button" id="probarInvitacion">Enviarme una prueba</button><button type="button" class="si" id="enviarInvitacion"></button></div>
+      <div id="mensajeEnvioInvitacion" role="alert"></div>
+    </div>
   </section>
 
 
@@ -723,7 +744,7 @@ var $ = function (id) { return document.getElementById(id); };
 var datos = { personas: [], comunidades: [] };
 var ficha = null;        // persona abierta, o null si es nueva
 var confirmado = false;
-var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones"];
+var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion"];
 
 // Dirección de la aplicación web de Apps Script (termina en /exec)
 var SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfUwTSMH2zSNNP4_Xfa-I_ztYiQZhYdATOypd19bPNu1R7xxdA/exec";
@@ -2465,10 +2486,12 @@ function pintarFormaciones(r) {
     s.appendChild(el("small", "", cuandoFo(x) + (x.lugar ? ". " + x.lugar : "")));
     if (x.detalle) s.appendChild(el("small", "detalle", x.detalle));
     s.appendChild(el("small", "", "Para: " + PARA_FO[x.para].toLowerCase()));
+    if (x.invitados) { var w = el("small"); w.appendChild(el("span", "tag " + (x.cambio ? "ojo" : "coo"), x.cambio ? "Cambió después de invitar" : "Invitación enviada: " + plural(x.invitados, "correo", "correos"))); s.appendChild(w); }
     c.appendChild(s);
+    if (x.hasta >= r.hoy) { var i = boton("Invitar", "quitar", function () { abrirInvitacion(x.id); }); i.setAttribute("aria-label", "Invitar a " + x.nombre); c.appendChild(i); }
     c.appendChild(boton("Cambiar", "quitar", function () { abrirFormacion(x); }));
     var b = boton("Borrar", "quitar", function () {
-      if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = "Sí, borrar"; return; }
+      if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = "Sí, borrar"; if (x.invitados && x.hasta >= r.hoy) caja($("mensajeFormaciones"), "", "Ya se envió la invitación de " + x.nombre + ". Al borrarla no se les avisa: si se canceló, avíseles usted."); return; }
       ocupado(true, b, "Borrando…");
       servidor("foBorrar", pase(), x.id).then(function (y) { ocupado(false, b); cerrarFormacion(); pintarFormaciones(y); caja($("mensajeFormaciones"), "bien", x.nombre + ": borrada. Ya no le sale a nadie."); window.scrollTo(0, 0); })
         .catch(function (e) { ocupado(false, b); caja($("mensajeFormaciones"), "mal", error(e)); });
@@ -2504,9 +2527,72 @@ function guardarFormacion() {
   ocupado(true, b, "Guardando…");
   servidor("foGuardar", pase(), x).then(function (r) {
     ocupado(false, b); cerrarFormacion(); pintarFormaciones(r);
-    caja($("mensajeFormaciones"), "bien", x.nombre + ", " + diaLargo(x.desde).toLowerCase() + ": guardada. La verán al entrar: " + PARA_FO[x.para].toLowerCase() + ".");
+    var y = r.lista.find(function (q) { return q.id === x.id; }), t = [x.nombre + ", " + diaLargo(x.desde).toLowerCase() + ": guardada. La verán al entrar: " + PARA_FO[x.para].toLowerCase() + "."];
+    if (y && y.cambio && y.hasta >= r.hoy) t.push("Ya había enviado la invitación con los datos anteriores. Para avisarles del cambio, toque Invitar en esa fecha.");
+    caja($("mensajeFormaciones"), "bien", t);
     window.scrollTo(0, 0);
   }).catch(function (e) { ocupado(false, b); caja($("mensajeFormacion"), "mal", error(e)); });
+}
+// ----- Invitación por correo -----
+var invita = null;
+function abrirInvitacion(id, listo) {
+  var n = ++pedido;
+  mostrar("vInvitacion");
+  $("cuerpoInvitacion").hidden = true;
+  caja($("mensajeInvitacion"), "bien", "Preparando la invitación…"); caja($("mensajeEnvioInvitacion"), "", null);
+  return servidor("foInvitacion", pase(), id).then(function (r) { if (n === pedido) { pintarInvitacion(r); caja($("mensajeInvitacion"), listo ? listo.tipo : "", listo ? listo.textos : null); } })
+    .catch(function (e) { if (n === pedido) caja($("mensajeInvitacion"), "mal", (listo ? listo.textos : []).concat(error(e))); });
+}
+function pintarInvitacion(r) {
+  invita = r;
+  var x = r.formacion, z = $("quienesInvitacion"), k = r.faltan.length, b = $("enviarInvitacion");
+  var nombres = function (t, l) { var ul = el("ul", "lista"); l.forEach(function (p) { ul.appendChild(el("li", "", p.nombre + " (" + p.correo + ")")); }); return plegado(t, ul); };
+  $("cuerpoInvitacion").hidden = false;
+  $("nombreInvitacion").textContent = nombreFo(x);
+  $("datosInvitacion").textContent = cuandoFo(x) + (x.lugar ? ". " + x.lugar : "") + ". Para: " + PARA_FO[x.para].toLowerCase() + ".";
+  z.textContent = "";
+  if (k) z.appendChild(nombres(r.cambio === k ? "Se les avisará del cambio: " + plural(k, "correo", "correos") : (r.ya.length || r.cambio ? "Faltan: " : "La recibirán: ") + plural(k, "correo", "correos"), r.faltan));
+  if (r.cambio) z.appendChild(el("p", "cuenta", (r.cambio === k ? "Ya tenían" : r.cambio + " ya tenían") + " la invitación con los datos anteriores: el asunto dirá “Cambio”."));
+  if (r.ya.length) z.appendChild(nombres("Ya la recibieron: " + plural(r.ya.length, "correo", "correos"), r.ya));
+  z.appendChild(el("p", "cuenta", "Un correo por dirección. Si dos personas comparten correo, va a nombre de las dos."));
+  if (r.sinCorreo.length) caja(z.appendChild(el("div")), "", "Sin correo, hay que avisarles de otra forma: " + r.sinCorreo.join(", ") + ".");
+  if (k > r.hoy) caja(z.appendChild(el("div")), "", r.hoy ? "Hoy alcanzan " + plural(r.hoy, "correo", "correos") + ", para dejar espacio a los recordatorios. Mañana puede seguir con los demás." : "Por hoy ya no quedan correos para invitaciones. Mañana puede enviarla.");
+  $("asuntoInvitacion").textContent = "Asunto: " + r.asunto;
+  var f = el("iframe"); f.title = "Vista previa del correo"; f.setAttribute("sandbox", ""); f.srcdoc = r.html;
+  $("marcoInvitacion").textContent = ""; $("marcoInvitacion").appendChild(f);
+  b.hidden = !k || !r.hoy || r.prueba;
+  b.textContent = r.cambio === k ? "Enviar el cambio (" + k + ")" : r.ya.length ? "Enviar a los que faltan (" + k + ")" : "Enviar la invitación (" + k + ")";
+  if (r.prueba) caja($("mensajeEnvioInvitacion"), "", "MODO_PRUEBA está en SI en PORTAL_CONFIG: solo se pueden enviar pruebas.");
+}
+$("probarInvitacion").onclick = function () {
+  var b = this; ocupado(true, b, "Enviando…");
+  servidor("foProbar", pase(), invita.formacion.id).then(function (r) { ocupado(false, b); caja($("mensajeEnvioInvitacion"), "bien", "Le llegó solo a usted, a " + r.destino + ". Revise también el correo no deseado."); })
+    .catch(function (e) { ocupado(false, b); caja($("mensajeEnvioInvitacion"), "mal", error(e)); });
+};
+$("enviarInvitacion").onclick = function () {
+  var k = Math.min(invita.faltan.length, invita.hoy);
+  var c = caja($("mensajeEnvioInvitacion"), "", ["Se enviará ahora “" + invita.formacion.nombre + "” a " + plural(k, "correo", "correos") + ".", "No se puede deshacer."]);
+  var b = boton("Sí, enviar ahora", "si", enviarInvitaciones);
+  c.appendChild(b); b.focus();
+};
+function enviarInvitaciones() {
+  var b = $("enviarInvitacion"), x = invita.formacion, huella = invita.huella, total = invita.faltan.length, van = 0, fallos = [];
+  function lote() {
+    ocupado(true, b, "Enviando " + van + " de " + total + "…");
+    caja($("mensajeEnvioInvitacion"), "bien", "Enviando: " + van + " de " + total + ". No cierre esta página.");
+    return servidor("foInvitar", pase(), x.id, huella, fallos.map(function (f) { return f.correo; })).then(function (r) {
+      van += r.enviados; fallos = fallos.concat(r.fallos);
+      ocupado(false, b);
+      return r.faltan ? lote() : null;
+    });
+  }
+  lote().then(function () { return null; }, function (e) { ocupado(false, b); return e; }).then(function (e) {
+    if (!pase()) return;
+    var t = ["Enviada a " + plural(van, "correo", "correos") + "."];
+    if (fallos.length) t.push("No se pudo enviar a: " + fallos.map(function (f) { return f.nombre; }).join(", ") + ". Revise su correo en Personas o en Comunidades y vuelva a intentarlo aquí.");
+    if (e) t.push(error(e), "A quien ya le llegó no se le repite.");
+    return abrirInvitacion(x.id, { tipo: e || fallos.length ? "mal" : "bien", textos: t });
+  });
 }
 $("nuevaFormacion").onclick = function () { abrirFormacion(null); };
 $("cancelarFormacion").onclick = cerrarFormacion;
