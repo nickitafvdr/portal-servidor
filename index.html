@@ -28,6 +28,8 @@ button{font:700 21px/1.25 Montserrat,Arial,sans-serif;color:inherit;cursor:point
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--naranja);outline-offset:2px}
 .si{background:var(--vino);color:#fff}
 .botones{display:grid;gap:14px;margin-top:24px}
+.boton{display:block;text-align:center;text-decoration:none;color:inherit;font:700 21px/1.25 Montserrat,Arial,sans-serif;border:2px solid var(--vino);border-radius:14px;padding:17px 18px}
+.boton small{display:block;font-size:16px;font-weight:500;margin-top:4px}
 .atras{width:auto;min-height:52px;padding:8px 18px;font-size:18px;border-color:var(--linea);margin-top:4px}
 .proximo{background:var(--suave);border-radius:18px;padding:20px;margin-top:18px}
 .proximo strong{display:block;font-size:28px;line-height:1.2;margin:4px 0}
@@ -57,6 +59,17 @@ input,textarea{font:500 20px/1.4 Montserrat,Arial,sans-serif;width:100%;padding:
 button:disabled{opacity:.6}
 .cal button:disabled{opacity:1}
 .pasado{color:var(--gris)}
+.capilla{display:flex;align-items:center;gap:8px;font-weight:bold;margin:4px 0}
+.capilla svg{color:var(--vino);flex:none}
+.fechas{border:3px solid var(--naranja);border-radius:18px;padding:18px 20px;margin-top:18px}
+.fechas h2{margin:0}
+.fecha{padding-top:14px;margin-top:14px;border-top:2px solid var(--linea);overflow-wrap:anywhere}
+.fechas h2+.fecha{border-top:0;margin-top:0}
+.fecha strong{display:block;font-size:23px;line-height:1.25}
+.fecha .nota{display:block;white-space:pre-line}
+.fechas button{margin-top:16px}
+.mes{font-size:26px;color:var(--vino);margin-top:32px}
+.mes::first-letter{text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -117,6 +130,8 @@ const paso = n => {
 const saludo = () => { const h = new Date().getHours(); return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"; };
 
 // ---------- Pantallas ----------
+const enCapilla = x => x.capilla ? `<span class="capilla"><svg viewBox="0 0 20 22" width="22" height="24" fill="currentColor" aria-hidden="true"><path d="M9 0h2v2.2h2.2v2H11v2.6l8 5.4V22h-6v-6H7v6H1v-9.8l8-5.4V4.2H6.8v-2H9z"/></svg> En la Capilla de Adoración</span>` : x.ninos ? `<span class="capilla"><svg viewBox="0 0 20 22" width="22" height="24" fill="currentColor" aria-hidden="true"><path d="M10 0a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM1.500 6.500l5.500 3.200h6l5.500-3.200l1.300 2.300l-5.800 3.500v3l3 6.200h-3l-3-4.800l-3 4.800H5l3-6.200v-3L.2 8.800z"/></svg> Misa de niños</span>` : "";
+const verFecha = x => `<div class="fecha">${x.tipo ? esc(x.tipo) + "<br>" : ""}<b>${esc(x.nombre)}</b><strong>${esc(x.fecha)}</strong>${[x.hora, x.lugar].filter(Boolean).map(esc).join("<br>")}${x.detalle ? `<span class="nota">${esc(x.detalle)}</span>` : ""}</div>`;
 const V = {
   inicio() {
     const m = D.mes;
@@ -126,16 +141,23 @@ const V = {
       : D.actual ? `<b>Ya recibimos su disponibilidad de ${m.nombre}</b><p>Puede cambiarla hasta el ${m.limite}.</p>${ir("resumen", "Ver o cambiar")}`
       : `<b>Falta su disponibilidad de ${m.nombre}</b><p>Llénela a más tardar el ${m.limite}.</p>${ir(hayAnterior() ? "anterior" : "misas0", "Llenar ahora", "si")}`;
     const s = D.servicios && D.servicios.lista.find(x => !x.pasado);
+    const f = D.formaciones || [];
     return `<h1 tabindex="-1">${saludo()}, ${primerNombre()}</h1>
       <div class="pend ${!m.abierto || D.actual ? "ok" : ""}">${caja}</div>
-      ${s ? `<div class="proximo">Su próximo servicio<strong>${esc(s.fecha)}</strong>${esc(s.hora)}, ${esc(s.rol)}</div>` : ""}
-      <div class="botones">${ir("servicios", "Ver mis servicios")}${ir("datos", "Mis datos")}</div>`;
+      ${s ? `<div class="proximo">Su próximo servicio<strong>${esc(s.fecha)}</strong>${esc(s.hora)}, ${esc(s.rol)}${enCapilla(s)}</div>` : ""}
+      ${f.length ? `<div class="fechas"><h2>Formaciones y retiros</h2>${f.slice(0, 2).map(verFecha).join("")}${f.length > 2 ? ir("formaciones", `Ver las ${f.length} fechas`) : ""}</div>` : ""}
+      <div class="botones">${ir("servicios", "Ver mis servicios")}${D.comunidad ? `<a class="boton" href="${esc(D.comunidad.enlace)}" target="_blank" rel="noopener">Servicios de mi comunidad<small>${esc(D.comunidad.nombres.join(" y "))}. Le pedirá un código que llega a su correo.</small></a>` : ""}${ir("datos", "Mis datos")}</div>`;
   },
+  formaciones: () => `${atras("inicio")}<h1 tabindex="-1">Formaciones y retiros</h1>${(D.formaciones || []).map(verFecha).join("")}`,
   servicios() {
-    const s = D.servicios;
-    return `${atras("inicio")}<h1 tabindex="-1">Mis servicios${s ? " de " + s.mes : ""}</h1>` +
-      (s && s.lista.length ? s.lista.map(x => `<div class="serv ${x.pasado ? "pasado" : ""}"><strong>${esc(x.fecha)}</strong>${esc(x.hora)}${x.pasado ? " (ya pasó)" : ""}<br>Usted sirve como <b>${esc(x.rol)}</b>${x.con.length ? `<br><span class="nota">Con ${esc(x.con.join(", "))}</span>` : ""}</div>`).join("")
-        : "<p>Por ahora no tiene servicios programados.</p>");
+    const s = D.servicios, meses = s ? s.meses || [s.mes] : [], varios = meses.length > 1;
+    const fila = x => `<div class="serv ${x.pasado ? "pasado" : ""}"><strong>${esc(x.fecha)}</strong>${esc(x.hora)}${x.pasado ? " (ya pasó)" : ""}${enCapilla(x) || "<br>"}Usted sirve como <b>${esc(x.rol)}</b>${x.con.length ? `<br><span class="nota">Con ${esc(x.con.join(", "))}</span>` : ""}</div>`;
+    const delMes = m => {
+      const l = varios ? s.lista.filter(x => x.mes === m) : s.lista;
+      return (varios ? `<h2 class="mes">${esc(m)}</h2>` : "") + (l.length ? l.map(fila).join("") : `<p>No tiene servicios programados en ${esc(m)}.</p>`);
+    };
+    return `${atras("inicio")}<h1 tabindex="-1">Mis servicios${meses.length === 1 ? " de " + esc(meses[0]) : ""}</h1>` +
+      (meses.map(delMes).join("") || "<p>Por ahora no tiene servicios programados.</p>");
   },
   datos: () => `${atras("inicio")}<h1 tabindex="-1">Mis datos</h1>
     <p>${esc(D.persona.nombre)}<br><span class="nota">Comunidad: ${esc(D.persona.comunidad || "sin comunidad")}${D.persona.pareja ? "<br>Esposo(a): " + esc(D.persona.pareja) : ""}</span></p>
