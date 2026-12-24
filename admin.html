@@ -166,8 +166,24 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 .libres{max-height:340px;overflow:auto;border:1px solid var(--linea);border-radius:12px;margin:10px 0;padding:4px 14px}
 #fComunidad .libres .rec{margin:0;padding:6px 0;border-bottom:1px solid var(--linea)}.libres small{display:block}
 #fComunidad details{margin-top:8px}
-#cuales+.cuenta{margin-top:12px}
+#filtros{margin:0 0 12px;gap:12px 20px}
+#esposo{display:flex;align-items:center;gap:12px;border:2px solid var(--vino);background:var(--suave);border-radius:12px;padding:8px 14px}
+#esposo .q{flex:1}#esposo b,#esposo small,#esposos b,#esposos small{display:block}
+#esposos button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--linea);border-radius:0;font-weight:500;padding:8px 14px}
+#esposos button:hover:enabled{background:var(--suave)}
 #ficha .op b,#ficha .op small{display:block}
+textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px solid var(--linea);border-radius:12px;background:#fff;resize:vertical}
+.recordatorio{border:2px solid var(--linea);border-radius:14px;padding:16px 18px;margin:14px 0}
+.recordatorio.on{border-color:var(--vino)}
+.recordatorio h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.recordatorio h2 .tag{font-family:Montserrat,Arial,sans-serif}
+.recordatorio p{margin:0 0 8px}
+.recordatorio .pie{margin-top:12px}
+.recordatorio .lista,#historialRecordatorios .lista{font-size:16px;overflow-wrap:anywhere}
+#fRecordatorio .cortas label{flex:0 1 210px}
+#recMarco iframe{width:100%;height:640px;border:2px solid var(--linea);border-radius:12px;background:#fff}
+#historialRecordatorios details{border-bottom:1px solid var(--linea);margin:0}
+#historialRecordatorios summary{font-weight:500}
 </style>
 </head>
 <body>
@@ -199,12 +215,13 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
     <div class="menu">
       <button type="button" id="irComunidad" data-ir="vMiComunidad" hidden><b>Servicios de mi comunidad</b><small id="deCual"></small></button>
       <div id="portales"></div>
-      <button type="button" data-para="admin" data-ir="vServicios"><b>Ver servicios</b><small>Del mes actual o entre dos fechas</small></button>
+      <button type="button" data-para="admin" data-ir="vServicios"><b>Ver servicios</b><small>De hoy, del mes o entre dos fechas</small></button>
       <button type="button" data-para="admin" data-ir="vExtracto"><b>Extracto semanal</b><small>Revisarlo y enviarlo a comunidades y ministros</small></button>
       <button type="button" data-para="admin" data-ir="vProgramar"><b>Programar el mes siguiente</b><small>Asignar comunidades y ministros</small></button>
       <button type="button" data-para="admin" data-ir="vEventos"><b>Eventos especiales</b><small>APASE, fin de semana solidario, Centro MIR, misas adicionales</small></button>
       <button type="button" data-para="admin" data-ir="vHorarios"><b>Cambios de horario</b><small>Misas que cambian de hora y días con horario especial</small></button>
       <button type="button" data-para="rosarios" data-ir="vRosarios"><b>Rosarios de reparación</b><small>Encargados del primer viernes y del primer sábado</small></button>
+      <button type="button" data-para="admin" data-ir="vRecordatorios"><b>Recordatorios</b><small>Correos automáticos: cuándo salen, qué dicen y a quién le llegaron</small></button>
       <button type="button" data-para="admin" data-ir="vComunidades"><b>Comunidades</b><small>Sus representantes, coordinadores y miembros</small><span class="tag ojo" id="hayComunidades" hidden></span></button>
       <button type="button" data-para="admin" data-ir="vLista"><b>Personas</b><small>Agregar, corregir, y dar permisos. Aquí están los ministros</small></button>
     </div>
@@ -214,6 +231,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
     <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
     <h1 tabindex="-1">Ver servicios</h1>
     <div class="barra" id="rapidos">
+      <button type="button" data-rango="hoy">Hoy</button>
       <button type="button" data-rango="mes">Este mes</button>
       <button type="button" data-rango="semana">Esta semana</button>
       <button type="button" data-rango="proxima">Próxima semana</button>
@@ -409,6 +427,62 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
       <div class="pie"><button class="si" type="submit" id="guardarComunidad">Guardar</button><button class="simple" type="button" id="borrarComunidad">Eliminar comunidad</button></div>
     </form>
   </section>
+  <section id="vRecordatorios" hidden>
+    <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
+    <h1 tabindex="-1">Recordatorios por correo</h1>
+    <div id="mensajeRecordatorios" role="alert"></div>
+    <div id="estadoRecordatorios"></div>
+    <div id="listaRecordatorios"></div>
+    <div id="historialRecordatorios"></div>
+  </section>
+
+  <section id="vRecordatorio" hidden>
+    <button class="simple" id="volverRecordatorios" type="button">← Volver a Recordatorios</button>
+    <h1 tabindex="-1" id="tituloRecordatorio" style="margin-top:16px"></h1>
+    <form id="fRecordatorio" novalidate>
+      <fieldset style="margin-top:16px">
+        <legend>¿Cuándo se envía?</legend>
+        <div class="op cortas" id="recDias"></div>
+        <small class="nota">Puede marcar más de uno.</small>
+      </fieldset>
+      <div class="campos">
+        <div>
+          <label class="t" for="recHora">Hora de envío</label>
+          <select id="recHora"></select>
+          <small class="nota">Sale durante esa hora. Es la misma para todos los recordatorios.</small>
+        </div>
+        <div class="todo" id="campoCopia">
+          <label class="rec"><input type="checkbox" id="recCopia">Enviar copia al coordinador de la comunidad</label>
+        </div>
+        <div class="todo">
+          <label class="t" for="recAsunto">Asunto</label>
+          <input type="text" id="recAsunto" autocomplete="off" maxlength="120">
+        </div>
+        <div class="todo">
+          <label class="t" for="recMensaje">Mensaje</label>
+          <textarea id="recMensaje" rows="3" maxlength="600"></textarea>
+          <small class="nota" id="notaMarcas"></small>
+        </div>
+        <div class="todo">
+          <label class="t" for="recCierre">Al final del correo <small>(opcional)</small></label>
+          <textarea id="recCierre" rows="2" maxlength="600"></textarea>
+        </div>
+      </div>
+      <button class="simple" type="button" id="recOriginal" style="margin-top:12px">Volver al texto original</button>
+      <div id="mensajeRecordatorio" role="alert"></div>
+      <div class="pie">
+        <button class="si" type="submit" id="recGuardar">Guardar cambios</button>
+        <button type="button" id="recVer">Ver cómo queda</button>
+        <button type="button" id="recProbar">Enviarme una prueba</button>
+      </div>
+    </form>
+    <div id="recVista" hidden>
+      <h2>Así queda el correo</h2>
+      <p id="recVistaAsunto"></p>
+      <div id="recMarco"></div>
+    </div>
+  </section>
+
 
   <div id="espera" class="cargando" role="status">Cargando la lista…</div>
 
@@ -419,14 +493,15 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
       <input type="search" id="buscar" placeholder="Buscar por nombre o comunidad" aria-label="Buscar por nombre o comunidad">
       <button class="si" id="nuevo" type="button">+ Agregar persona</button>
     </div>
-    <label class="t" for="cuales">Mostrar</label>
-    <select id="cuales">
+    <div class="campos" id="filtros">
+    <div><label class="t" for="deComunidad">Comunidad</label><select id="deComunidad"></select></div>
+    <div><label class="t" for="cuales">Mostrar</label><select id="cuales">
       <option value="">Todas las personas</option>
       <option value="ministros">Ministros (MESC y acólitos)</option>
-      <option value="sin">Sin comunidad</option>
       <option value="cargos">Representantes y coordinadores</option>
       <option value="permisos">Con permisos en esta página</option>
-    </select>
+    </select></div>
+    </div>
     <p class="cuenta" id="cuenta" aria-live="polite"></p>
     <ul id="lista"></ul>
   </section>
@@ -456,6 +531,13 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
           <select id="comunidad"></select>
           <small class="nota" id="notaCargos"></small>
         </div>
+        <div class="todo">
+          <label class="t" for="buscarEsposo">Esposo(a) <small>(si está en una comunidad o sirve)</small></label>
+          <div id="esposo"></div>
+          <input type="search" id="buscarEsposo" autocomplete="off" placeholder="Escriba su nombre y elíjalo de la lista">
+          <div id="esposos" aria-live="polite"></div>
+          <small class="nota">Puede ser de otra comunidad y no tiene que ser ministro.</small>
+        </div>
         <fieldset class="todo">
           <legend>¿Sirve en las misas?</legend>
           <div class="op">
@@ -464,7 +546,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
           </div>
           <small class="nota">Si no sirve como ministro, deje las dos sin marcar.</small>
         </fieldset>
-        <fieldset class="deMinistro">
+        <fieldset class="todo deMinistro">
           <legend>Es</legend>
           <div class="op">
             <label><input type="radio" name="sexo" value="F">Mujer</label>
@@ -472,10 +554,6 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
           </div>
           <small class="nota">El sistema solo asigna acólitos hombres.</small>
         </fieldset>
-        <div class="deMinistro">
-          <label class="t" for="pareja">Esposo(a), si también sirve</label>
-          <select id="pareja"></select>
-        </div>
         <fieldset class="todo" id="campoActivo">
           <legend>¿Está sirviendo actualmente?</legend>
           <div class="op">
@@ -517,7 +595,7 @@ var $ = function (id) { return document.getElementById(id); };
 var datos = { personas: [], comunidades: [] };
 var ficha = null;        // persona abierta, o null si es nueva
 var confirmado = false;
-var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad"];
+var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio"];
 
 // Dirección de la aplicación web de Apps Script (termina en /exec)
 var SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfUwTSMH2zSNNP4_Xfa-I_ztYiQZhYdATOypd19bPNu1R7xxdA/exec";
@@ -623,24 +701,41 @@ function ponerPersonas(d) {
 }
 function cargar() { return servidor("peCargar", pase()).then(ponerPersonas); }
 
+// Las comunidades para filtrar, con cuántas personas tiene cada una
+function pintarFiltro() {
+  var s = $("deComunidad"), antes = s.value, cuantas = {};
+  datos.personas.forEach(function (p) { cuantas[p.comunidad] = (cuantas[p.comunidad] || 0) + 1; });
+  s.textContent = "";
+  opcion(s, "", "Todas");
+  opcion(s, "0", "Sin comunidad (" + (cuantas[0] || 0) + ")");
+  datos.comunidades.slice().sort(function (a, b) { return b.activa - a.activa || a.nombre.localeCompare(b.nombre, "es"); })
+    .forEach(function (c) { opcion(s, c.id, titulo(c.nombre) + " (" + (cuantas[c.id] || 0) + (c.activa ? ")" : ", no activa)")); });
+  s.value = antes;
+  if (s.selectedIndex < 0) s.value = "";
+}
 function pintarLista() {
-  var q = limpio($("buscar").value), cuales = $("cuales").value;
+  pintarFiltro();
+  var q = limpio($("buscar").value), cuales = $("cuales").value, com = $("deComunidad").value;
   var sirve = function (p) { return p.activo && ministro(p); };
   var ver = datos.personas.filter(function (p) {
     if (cuales === "ministros" && !ministro(p)) return false;
-    if (cuales === "sin" && p.comunidad) return false;
+    if (com && p.comunidad !== Number(com)) return false;
     if (cuales === "cargos" && !p.cargos.length) return false;
     if (cuales === "permisos" && !p.admin && !p.rosarios) return false;
     return !q || limpio([p.nombre, p.completo, comunidad(p.comunidad)].join(" ")).indexOf(q) >= 0;
   });
-  $("cuenta").textContent = q || cuales ? plural(ver.length, "persona", "personas") + "." :
+  $("cuenta").textContent = q || cuales || com ? plural(ver.length, "persona", "personas") + (!com ? "" : com === "0" ? " sin comunidad" : " en " + comunidad(Number(com))) + "." :
     datos.personas.length + " personas, " + datos.personas.filter(sirve).length + " son ministros activos. Toque un nombre para ver o corregir sus datos.";
   $("lista").textContent = "";
   ver.forEach(function (p) {
     var b = boton("", "", function () { abrir(p); }), s = el("span", "q"), li = el("li");
     var tag = function (texto, clase) { b.appendChild(el("span", "tag" + (clase || ""), texto)); };
     s.appendChild(el("b", "", p.nombre));
-    s.appendChild(el("small", "", [comunidad(p.comunidad) || "Sin comunidad"].concat(p.cargos.map(function (c) { return c.replace(/ de .*/, ""); })).join(" · ")));
+    s.appendChild(el("small", "", [comunidad(p.comunidad) || "Sin comunidad"].concat(p.cargos.map(function (c) {
+      // Si representa a otra comunidad, se dice a cuál
+      var m = c.match(/^(.+?) de (.+)$/);
+      return m[2] === comunidad(p.comunidad) ? m[1] : c;
+    })).join(" · ")));
     b.appendChild(s);
     if (p.faltan.length) tag("Incompleto", " ojo");
     if (p.admin) tag("Administra"); else if (p.rosarios) tag("Rosarios");
@@ -667,11 +762,7 @@ function abrir(p) {
   c.value = p ? p.comunidad : "0";
   $("notaCargos").textContent = p && p.cargos.length ? p.cargos.join(". ") + ". Eso se cambia en Comunidades." : p && p.antes ? "En el directorio dice " + titulo(p.antes) + ", que no está en la lista de comunidades." : "";
 
-  var s = $("pareja"); s.textContent = "";
-  opcion(s, "", "Ninguno");
-  datos.personas.filter(function (x) { return x.id && (p ? x !== p && ((p.pareja && x.id === p.pareja) || (x.activo && ministro(x) && !x.pareja)) : x.activo && ministro(x) && !x.pareja); })
-    .forEach(function (x) { opcion(s, x.id, x.nombre); });
-  s.value = p && p.pareja ? p.pareja : "";
+  elegirEsposo(p && datos.personas.find(function (x) { return x.clave === p.esposo; }) || null);
 
   marcar("sexo", p ? p.sexo : "");
   marcar("activo", !p || p.activo ? "SI" : "NO");
@@ -690,6 +781,38 @@ function abrir(p) {
   alMarcar();
   mostrar("vFicha");
   if (!p) $("nombre").focus();
+}
+
+var esposo = null;
+function elegirEsposo(p) {
+  esposo = p;
+  var z = $("esposo");
+  z.textContent = ""; $("esposos").textContent = ""; $("buscarEsposo").value = "";
+  z.hidden = !p; $("buscarEsposo").hidden = !!p;
+  if (!p) return;
+  var t = el("span", "q");
+  t.appendChild(el("b", "", p.nombre)); t.appendChild(el("small", "", deDonde(p)));
+  var b = boton("Quitar", "simple", function () { elegirEsposo(null); $("ficha").oninput(); $("buscarEsposo").focus(); });
+  b.setAttribute("aria-label", "Quitar a " + p.nombre + " como esposo(a)");
+  z.appendChild(t); z.appendChild(b);
+}
+function deDonde(p) { return [comunidad(p.comunidad) || "Sin comunidad", p.mesc && "MESC", p.acolito && "Acólito"].filter(Boolean).join(" · "); }
+function buscarEsposo() {
+  var q = limpio($("buscarEsposo").value), z = $("esposos");
+  z.textContent = "";
+  if (q.length < 2) return;
+  var hay = datos.personas.filter(function (p) {
+    var n = limpio(p.nombre + " " + p.completo);
+    return p !== ficha && q.split(" ").every(function (x) { return n.indexOf(x) >= 0; });
+  });
+  hay.slice(0, 8).forEach(function (p) {
+    var otro = p.esposo && !(ficha && p.esposo === ficha.clave) ? datos.personas.find(function (x) { return x.clave === p.esposo; }) : null;
+    var b = boton("", "", function () { elegirEsposo(p); $("ficha").oninput(); $("mesc").focus(); });
+    b.appendChild(el("b", "", p.nombre)); b.appendChild(el("small", "", otro ? "Ya es esposo(a) de " + otro.nombre : deDonde(p)));
+    b.disabled = !!otro; z.appendChild(b);
+  });
+  if (hay.length > 8) z.appendChild(el("small", "nota", "Hay " + (hay.length - 8) + " más. Escriba también el apellido."));
+  if (!hay.length) z.appendChild(el("small", "nota", "No está en la lista. Primero agréguelo como persona."));
 }
 
 function alEscribirNombre() {
@@ -716,12 +839,13 @@ function guardar() {
   var falta = !$("nombre").value.trim() ? ["nombre", "Escriba el nombre."] :
     !$("correo").value.trim() && permiso ? ["correo", "Escriba el correo: ahí le llega el código para entrar."] :
     !$("correo").value.trim() && (sirve || (ficha && ficha.id)) ? ["correo", "Escriba el correo."] :
+    $("buscarEsposo").value.trim() ? ["buscarEsposo", "Toque el nombre del esposo(a) en la lista, o borre lo que escribió."] :
     sirve && !radio("sexo") ? [null, "Elija si es hombre o mujer."] : null;
   if (falta) { caja($("mensaje"), "mal", falta[1]); if (falta[0]) $(falta[0]).focus(); return; }
   var esNueva = !ficha, eraMinistro = !!ficha && ficha.activo && ministro(ficha);
   var envio = {
     clave: ficha ? ficha.clave : "", nombre: $("nombre").value, correo: $("correo").value, telefono: $("telefono").value,
-    comunidad: Number($("comunidad").value), pareja: sirve ? $("pareja").value : "", sexo: radio("sexo"),
+    comunidad: Number($("comunidad").value), esposo: esposo ? esposo.clave : "", sexo: radio("sexo"),
     mesc: $("mesc").checked, acolito: $("acolito").checked, activo: radio("activo") !== "NO",
     rosarios: $("pRosarios").checked, admin: $("pAdmin").checked, confirmado: confirmado
   };
@@ -766,7 +890,9 @@ function borrarPersona() {
   c.appendChild(b); b.focus();
 }
 
-$("buscar").oninput = $("cuales").onchange = pintarLista;
+$("buscar").oninput = $("cuales").onchange = $("deComunidad").onchange = pintarLista;
+$("buscarEsposo").oninput = buscarEsposo;
+$("buscarEsposo").onkeydown = function (e) { if (e.key === "Enter") e.preventDefault(); };
 $("nuevo").onclick = $("otro").onclick = function () { abrir(null); };
 $("volver").onclick = $("aLista").onclick = function () { pintarLista(); mostrar("vLista"); };
 $("nombre").oninput = alEscribirNombre;
@@ -820,7 +946,7 @@ function abrirPersonas() {
   mostrarEspera();
   return cargar().then(function () {
     if ($("espera").hidden) return;   // ya fue a otra parte
-    $("buscar").value = $("cuales").value = ""; pintarLista(); mostrar("vLista");
+    $("buscar").value = $("cuales").value = $("deComunidad").value = ""; pintarLista(); mostrar("vLista");
   });
 }
 function mostrarEspera(texto) {
@@ -915,6 +1041,7 @@ function ir(v) {
   if (v === "vRosarios") abrirRosarios();
   if (v === "vEventos") abrirEspeciales();
   if (v === "vHorarios") abrirHorarios();
+  if (v === "vRecordatorios") abrirRecordatorios();
   if (v === "vComunidades") abrirComunidades();
   if (v === "vMiComunidad") abrirMiComunidad();
 }
@@ -960,8 +1087,8 @@ function porDia(misas) {
 // ----- Ver servicios -----
 function verRango(r) {
   var h = hoy(), l = lunes(h);
-  $("desde").value = r === "mes" ? h.slice(0, 8) + "01" : r === "semana" ? l : mas(l, 7);
-  $("hasta").value = r === "mes" ? finDeMes(h) : r === "semana" ? mas(l, 6) : mas(l, 13);
+  $("desde").value = r === "hoy" ? h : r === "mes" ? h.slice(0, 8) + "01" : r === "semana" ? l : mas(l, 7);
+  $("hasta").value = r === "hoy" ? h : r === "mes" ? finDeMes(h) : r === "semana" ? mas(l, 6) : mas(l, 13);
   $("filtro").value = "";
   verServicios(r);
 }
@@ -983,9 +1110,9 @@ function pintarServicios() {
   var ver = vistos.filter(function (m) { return !q || limpio([m.servicio, m.acogida, m.responsable, m.acolito, m.mesc1, m.mesc2].join("|")).indexOf(q) >= 0; });
   $("cuentaServicios").textContent = !vistos.length ? "No hay servicios en esas fechas." :
     (q ? plural(ver.length, "misa", "misas") + " con “" + $("filtro").value.trim() + "”" : plural(ver.length, "misa", "misas")) +
-    ", del " + diaLargo(vistos.desde).toLowerCase() + " al " + diaLargo(vistos.hasta).toLowerCase() + "." +
+    (vistos.desde === vistos.hasta ? ", " + diaLargo(vistos.desde).toLowerCase() : ", del " + diaLargo(vistos.desde).toLowerCase() + " al " + diaLargo(vistos.hasta).toLowerCase()) + "." +
     (vistos.some(function (m) { return m.borrador; }) ? " Hay un mes que todavía no se ha confirmado." : "");
-  $("aExtracto").hidden = !vistos.length || mas(vistos.desde, 7) <= vistos.hasta;
+  $("aExtracto").hidden = !vistos.length || vistos.desde === vistos.hasta || mas(vistos.desde, 7) <= vistos.hasta;
   tablaDias($("tablaServicios"), porDia(ver));
 }
 
@@ -1836,6 +1963,169 @@ function abrirRosarios() {
     });
   }).catch(function (e) { if (n === pedido) caja($("mensajeRosarios"), "mal", error(e)); });
 }
+
+// ----- Recordatorios por correo -----
+var recs = null, recAbierto = "";
+var REC = {
+  ministros: ["Ministros", "A quien sirve como acólito, MESC o responsable de la misa."],
+  comunidades: ["Comunidades", "Al representante de liturgia, cuando su comunidad tiene servicio o acogida."],
+  disponibilidad: ["Disponibilidad del mes", "A los ministros que todavía no la han llenado, con el botón de su portal."]
+};
+function abrirRecordatorios(texto) {
+  var n = ++pedido;
+  ["estadoRecordatorios", "listaRecordatorios", "historialRecordatorios"].forEach(function (x) { $(x).textContent = ""; });
+  caja($("mensajeRecordatorios"), "bien", "Cargando…");
+  servidor("recCargar", pase()).then(function (r) { if (n === pedido) { recs = r; pintarRecordatorios(); caja($("mensajeRecordatorios"), "bien", texto || null); } })
+    .catch(function (e) { if (n === pedido) caja($("mensajeRecordatorios"), "mal", /Pedido no válido/.test(error(e)) ? "Falta instalar Recordatorios en Apps Script: el archivo nuevo y una Nueva versión." : error(e)); });
+}
+// Hace el pedido, vuelve a pintar todo y cuenta lo que pasó
+function recPedir(b, espera, fn, args, bien) {
+  ocupado(true, b, espera);
+  return servidor.apply(null, [fn, pase()].concat(args)).then(function (r) {
+    ocupado(false, b); recs = r.datos || r; pintarRecordatorios();
+    caja($("mensajeRecordatorios"), r.avisos && r.avisos.length ? "mal" : "bien", [].concat(typeof bien === "function" ? bien(r) : bien, r.avisos || [])); window.scrollTo(0, 0);
+  }).catch(function (e) { ocupado(false, b); caja($("mensajeRecordatorios"), "mal", error(e)); window.scrollTo(0, 0); });
+}
+function recNombres(titulo, nombres) {
+  var d = el("details"), u = el("ul", "lista");
+  d.appendChild(el("summary", "", titulo));
+  nombres.forEach(function (n) { u.appendChild(el("li", "", n)); });
+  d.appendChild(u); return d;
+}
+function recCuando(tipo, dias) {
+  var t = dias.map(function (n) { return n ? plural(n, "día antes", "días antes") : "el mismo día"; });
+  return (t.length > 1 ? t.slice(0, -1).join(", ") + " y " + t[t.length - 1] : t[0]) + (tipo === "disponibilidad" ? " de la fecha límite" : " del servicio");
+}
+function recDia(c) { return diaLargo(c).toLowerCase(); }
+function recHoraTxt(h) { return hora12(("0" + h).slice(-2) + ":00").replace(":00", ""); }
+function pintarRecordatorios() {
+  var z = $("estadoRecordatorios"), l = $("listaRecordatorios"), p;
+  $("mensajeRecordatorios").textContent = z.textContent = l.textContent = "";
+  var vivo = recs.minutos !== null && recs.minutos <= 180;
+  if (recs.prueba) caja(z, "mal", "MODO_PRUEBA está en SI en PORTAL_CONFIG: no sale ningún recordatorio.");
+  else if (!vivo) caja(z, recs.cambio ? "mal" : "", recs.minutos === null
+    ? ["Falta un paso de la instalación: el activador de enviarRecordatorios.", "Mientras tanto no cambia nada: los correos los sigue enviando el sistema anterior."]
+    : ["El envío automático dejó de funcionar: su última revisión fue hace " + (recs.minutos < 2880 ? Math.round(recs.minutos / 60) + " horas" : Math.round(recs.minutos / 1440) + " días") + ".", "Revise el activador de enviarRecordatorios en Apps Script."]);
+  else if (!recs.cambio) {
+    p = caja(z, "", ["Hoy los recordatorios de servicio los envía el sistema anterior. Ya se pueden pasar a esta página.",
+      "Antes, en ProgramacionMisas, borre el activador de enviarRecordatoriosDelDia. Si quedan los dos, cada correo llega dos veces."]);
+    var c = el("label", "rec"), k = el("input"), b = boton("Pasarlos a esta página", "si", function () {
+      recPedir(b, "Pasando…", "recCambio", [k.checked], "Listo. Los recordatorios a ministros y a comunidades ya salen desde aquí.");
+    });
+    k.type = "checkbox"; k.id = "recBorrado"; b.disabled = true; k.onchange = function () { b.disabled = !k.checked; };
+    c.appendChild(k); c.appendChild(document.createTextNode("Ya borré el activador anterior")); p.appendChild(c); p.appendChild(b);
+  }
+  if (recs.problemas.length) caja(z.appendChild(el("div")), "mal", ["Hoy hubo un problema:"].concat(recs.problemas));
+  if (recs.cambio && recs.hoy < "2026-12-31") z.appendChild(el("p", "cuenta", "Los servicios de diciembre los sigue recordando el sistema anterior. Desde aquí salen los del 1 de enero en adelante."));
+  Object.keys(REC).forEach(function (tipo) { l.appendChild(recTarjeta(tipo, vivo)); });
+  recHistorial();
+}
+function recTarjeta(tipo, vivo) {
+  var t = recs.tipos[tipo], d = el("div", "recordatorio" + (t.activo ? " on" : "")), h = el("h2", "", REC[tipo][0]), x = t.proximo, pie = el("div", "pie");
+  var servicio = tipo !== "disponibilidad", antes = servicio && !recs.cambio;
+  h.appendChild(el("span", "tag" + (t.activo ? "" : " no"), t.activo ? "Encendido" : antes ? "Sistema anterior" : "Apagado")); d.appendChild(h);
+  d.appendChild(el("p", "", REC[tipo][1]));
+  d.appendChild(el("p", "", "Sale " + recCuando(tipo, t.dias) + ", a las " + recHoraTxt(recs.hora) + "."));
+  if (t.error) caja(d.appendChild(el("div")), "mal", t.error);
+  else if (x.motivo) d.appendChild(el("p", "cuenta", x.motivo));
+  else {
+    var cual = (t.activo ? "Próximo envío: " : "Si está encendido, el próximo sería: ") + (x.dia === recs.hoy ? "hoy" : recDia(x.dia)) + ", " + plural(x.nombres.length, "correo", "correos") +
+      (servicio ? " por los servicios del " + x.fechas.map(recDia).join(" y del ") : ", para " + x.mes);
+    d.appendChild(el("p", "", cual + "."));
+    if (x.nombres.length) d.appendChild(recNombres("Ver a quiénes", x.nombres));
+    if (x.sinCorreo.length) d.appendChild(recNombres("Sin correo válido: " + x.sinCorreo.length, x.sinCorreo));
+  }
+  pie.appendChild(boton("Cambiar o probar", "", function () { abrirRecordatorio(tipo); }));
+  if (t.activo) {
+    var faltan = boton("Enviar los que falten", "", function () { recFaltan(tipo, faltan, aqui); }); pie.appendChild(faltan);
+    pie.appendChild(boton("Apagar", "simple", function () {
+      var c = caja(aqui, "", "Ya no saldrá ningún recordatorio de " + REC[tipo][0].toLowerCase() + " hasta que lo encienda otra vez."), b = boton("Sí, apagar", "", function () {
+        recPedir(b, "Apagando…", "recEncender", [tipo, false], REC[tipo][0] + ": recordatorio apagado.");
+      });
+      c.appendChild(b); b.focus();
+    }));
+  } else if (!antes && vivo && !recs.prueba) {
+    var on = boton("Encender", "si", function () { recPedir(on, "Encendiendo…", "recEncender", [tipo, true], REC[tipo][0] + ": recordatorio encendido."); });
+    pie.appendChild(on);
+  }
+  d.appendChild(pie);
+  var aqui = d.appendChild(el("div")); aqui.setAttribute("role", "alert");
+  return d;
+}
+function recFaltan(tipo, b, donde) {
+  ocupado(true, b, "Revisando…");
+  servidor("recFaltantes", pase(), tipo, "").then(function (r) {
+    ocupado(false, b);
+    if (!r.nombres.length) return caja(donde, "bien", (r.motivo ? [r.motivo] : (r.avisos || []).length ? r.avisos : ["No falta nadie" + (tipo === "disponibilidad" ? "." : " para el " + recDia(r.fecha) + ".")]));
+    var c = caja(donde, "", tipo === "disponibilidad" ? "Se escribirá ahora a " + plural(r.nombres.length, "ministro que no ha llenado", "ministros que no han llenado") + " su disponibilidad."
+      : "Se escribirá ahora a " + r.nombres.length + ", por los servicios de mañana, " + recDia(r.fecha) + ". A quien ya se le escribió desde esta página no se le repite.");
+    c.appendChild(recNombres("Ver a quiénes", r.nombres));
+    var s = boton("Sí, enviar " + plural(r.nombres.length, "correo", "correos"), "si", function () {
+      recPedir(s, "Enviando… no cierre la página", "recFaltantes", [tipo, r.huella], function (q) { return "Enviados: " + q.enviados + "."; });
+    });
+    c.appendChild(s); s.focus();
+  }).catch(function (e) { ocupado(false, b); caja(donde, "mal", error(e)); });
+}
+function recHistorial() {
+  var z = $("historialRecordatorios"); z.textContent = "";
+  z.appendChild(el("h2", "", "Lo que ya salió"));
+  if (!recs.historial.length) z.appendChild(el("p", "cuenta", "Todavía no ha salido ningún recordatorio desde esta página."));
+  recs.historial.forEach(function (g) {
+    var d = recNombres(mayuscula(diaLargo(g.dia)) + ", " + hora12(g.hora) + ": " + REC[g.tipo][0] + ", " + plural(g.enviados.length, "correo", "correos") +
+      (g.tipo === "disponibilidad" ? "" : " para el " + recDia(g.fecha)), g.enviados);
+    if (g.fallos.length) {
+      d.firstChild.appendChild(el("span", "tag ojo", "No salieron: " + g.fallos.length));
+      g.fallos.forEach(function (f) { d.lastChild.appendChild(el("li", "", "No salió: " + f.nombre + " (" + f.detalle + ")")); });
+    }
+    z.appendChild(d);
+  });
+}
+
+function abrirRecordatorio(tipo) {
+  var t = recs.tipos[tipo], z = $("recDias"), s = $("recHora");
+  recAbierto = tipo;
+  $("tituloRecordatorio").textContent = "Recordatorio: " + REC[tipo][0];
+  z.textContent = s.textContent = "";
+  t.opciones.forEach(function (n) {
+    var l = el("label"), i = el("input"); i.type = "checkbox"; i.name = "recDia"; i.value = n; i.checked = t.dias.indexOf(n) >= 0;
+    l.appendChild(i); l.appendChild(document.createTextNode(n ? plural(n, "día antes", "días antes") : "El mismo día")); z.appendChild(l);
+  });
+  for (var h = 6; h <= 18; h++) opcion(s, h, recHoraTxt(h));
+  s.value = recs.hora;
+  $("campoCopia").hidden = tipo !== "comunidades"; $("recCopia").checked = t.copia;
+  recTextos(t);
+  $("notaMarcas").textContent = "Lo que va entre llaves se llena solo: " + t.marcas.map(function (m) { return "{" + m + "}"; }).join(", ") + ".";
+  $("recVista").hidden = true;
+  caja($("mensajeRecordatorio"), "", null);
+  mostrar("vRecordatorio");
+}
+function recTextos(t) { $("recAsunto").value = t.asunto; $("recMensaje").value = t.mensaje; $("recCierre").value = t.cierre; }
+function recDatos() {
+  return {
+    dias: [].map.call(document.querySelectorAll("input[name=recDia]:checked"), function (i) { return Number(i.value); }), hora: Number($("recHora").value),
+    copia: $("recCopia").checked, asunto: $("recAsunto").value, mensaje: $("recMensaje").value, cierre: $("recCierre").value
+  };
+}
+function recHacer(b, espera, fn, bien) {
+  caja($("mensajeRecordatorio"), "", null);
+  ocupado(true, b, espera);
+  servidor(fn, pase(), recAbierto, recDatos()).then(function (r) { ocupado(false, b); bien(r); })
+    .catch(function (e) { ocupado(false, b); caja($("mensajeRecordatorio"), "mal", error(e)); });
+}
+$("volverRecordatorios").onclick = function () { pintarRecordatorios(); mostrar("vRecordatorios"); };
+$("recOriginal").onclick = function () { recTextos(recs.tipos[recAbierto].original); $("recVista").hidden = true; caja($("mensajeRecordatorio"), "", "Este es el texto original. Falta guardarlo."); };
+$("fRecordatorio").oninput = function () { $("recVista").hidden = true; };
+$("fRecordatorio").onsubmit = function (e) {
+  e.preventDefault();
+  recHacer($("recGuardar"), "Guardando…", "recGuardar", function (r) { recs = r; pintarRecordatorios(); mostrar("vRecordatorios"); caja($("mensajeRecordatorios"), "bien", REC[recAbierto][0] + ": cambios guardados."); });
+};
+$("recVer").onclick = function () {
+  recHacer(this, "Preparando…", "recVista", function (r) {
+    $("recVistaAsunto").textContent = "Asunto: " + r.asunto; var f = el("iframe"); f.title = "Vista previa del correo"; f.setAttribute("sandbox", ""); f.srcdoc = r.html;
+    $("recMarco").textContent = ""; $("recMarco").appendChild(f); $("recVista").hidden = false; $("recVista").scrollIntoView({ block: "start" });
+  });
+};
+$("recProbar").onclick = function () { recHacer(this, "Enviando…", "recPrueba", function (r) { caja($("mensajeRecordatorio"), "bien", "Le llegó solo a usted, a " + r.destino + ". Revise también el correo no deseado."); }); };
 
 if (pase()) empezar().catch(noAbre); else pedirEntrada();
 </script>
