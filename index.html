@@ -70,6 +70,10 @@ button:disabled{opacity:.6}
 .viene.forma .nota{color:#4a4440}
 .viene .debe{display:block;font-weight:700;margin-top:10px}
 .viene button{margin-top:14px}
+/* Servicio, acogida y formación se distinguen por la palabra y por el color */
+.viene .flag{display:inline-block;font-weight:700;background:var(--vino);color:#fff;border-radius:10px;padding:4px 14px;margin:0 8px 8px 0}
+.viene .flag.aco{background:#1b4a80}
+.viene.acogida{background:#e2ecf8;border-color:#1b4a80}
 .vermas{margin-top:18px}
 select{font:500 20px/1.4 Montserrat,Arial,sans-serif;width:100%;padding:14px;border:2px solid var(--gris);border-radius:12px;color:inherit;background:#fff;margin-top:6px}
 select:focus-visible{outline:4px solid var(--naranja);outline-offset:2px}
@@ -92,6 +96,8 @@ addEventListener("hashchange", () => location.reload());
 const PREF = ["Prefiero servir junto a mi esposo(a)", "Puedo servir sin mi esposo(a)"];
 const GRUPOS = ["Misas de la mañana", "Misas de la tarde", "Misas de sábado y domingo"];
 const app = document.getElementById("app");
+let clave = CLAVE;           // cambia si es de su esposo(a) y comparten correo
+let elegida = false;         // ya dijo quién es
 let D = null;                 // datos que manda el servidor
 let e = { v: "inicio" };      // lo que la persona va marcando
 
@@ -118,6 +124,9 @@ const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"
 const ir = (v, t, c = "") => `<button class="${c}" data-ir="${v}">${t}</button>`;
 const atras = v => ir(v, "← Atrás", "atras");
 const primerNombre = () => esc(D.persona.nombre.split(" ")[0]);
+const comparte = () => (D.mismoCorreo || []).length > 0;
+// Lo que se envía queda a ese nombre
+const aNombre = () => comparte() ? `<p>A nombre de <b>${esc(D.persona.nombre)}</b></p>` : "";
 const lista = ids => ids.length
   ? `<ul>${D.misas.filter(m => ids.includes(m.id)).map(m => `<li>${esc(m.dia)}, ${esc(m.hora)}</li>`).join("")}</ul>`
   : "<p>Ningún horario.</p>";
@@ -137,8 +146,9 @@ const saludo = () => { const h = new Date().getHours(); return h < 12 ? "Buenos 
 // ---------- Pantallas ----------
 const enCapilla = x => x.capilla ? `<span class="capilla"><svg viewBox="0 0 20 22" width="22" height="24" fill="currentColor" aria-hidden="true"><path d="M9 0h2v2.2h2.2v2H11v2.6l8 5.4V22h-6v-6H7v6H1v-9.8l8-5.4V4.2H6.8v-2H9z"/></svg> En la Capilla de Adoración</span>` : x.ninos ? `<span class="capilla"><svg viewBox="0 0 20 22" width="22" height="24" fill="currentColor" aria-hidden="true"><path d="M10 0a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM1.500 6.500l5.500 3.200h6l5.500-3.200l1.300 2.300l-5.800 3.500v3l3 6.200h-3l-3-4.800l-3 4.800H5l3-6.200v-3L.2 8.800z"/></svg> Misa de niños</span>` : "";
 // Una sola lista en orden de fecha: servicios, acogidas de su comunidad y formaciones
+const daAcogida = x => x.titulo === "Acogida" || x.lineas.some(l => /acogida/.test(l[1]));
 const verViene = x => x.clase === "MISA"
-  ? `<div class="viene"><span class="que">${esc(x.titulo)}</span><strong>${esc(x.fecha)}</strong>${esc(x.hora)}${enCapilla(x)}${x.lineas.map(l => `<br>${esc(l[0])} <b>${esc(l[1])}</b>`).join("").replace(/^<br>/, enCapilla(x) ? "" : "<br>")}</div>`
+  ? `<div class="viene ${x.titulo === "Acogida" ? "acogida" : ""}">${x.titulo === "Acogida" ? "" : `<span class="flag">${esc(x.titulo)}</span>`}${daAcogida(x) ? '<span class="flag aco">Acogida</span>' : ""}<strong>${esc(x.fecha)}</strong>${esc(x.hora)}${enCapilla(x)}${x.lineas.map(l => `<br>${esc(l[0])} <b>${esc(l[1])}</b>`).join("").replace(/^<br>/, enCapilla(x) ? "" : "<br>")}</div>`
   : `<div class="viene forma"><span class="que">${esc(x.titulo)}</span><strong>${esc(x.fecha)}</strong>${x.hora ? esc(x.hora) + "<br>" : ""}<b>${esc(x.nombre)}</b>${x.lugar ? `<br>Lugar: ${esc(x.lugar)}` : ""}${x.detalle ? `<span class="nota">${esc(x.detalle)}</span>` : ""}${verExcusa(x)}</div>`;
 const verExcusa = x => {
   if (!x.obligatoria) return "";
@@ -158,6 +168,9 @@ const OTRA = "OTRA", NADIE = "NADIE";
 const enLugar = c => { const l = e.exc.lugar[c.id] || {}; return l.sel === OTRA ? (l.nombre || "").trim() : l.sel === NADIE ? "" : l.sel || ""; };
 const datosExcusa = x => `<div class="viene forma"><span class="que">${esc(x.titulo)}</span><strong>${esc(x.fecha)}</strong>${x.hora ? esc(x.hora) + "<br>" : ""}<b>${esc(x.nombre)}</b></div>`;
 const V = {
+  quien: () => `<h1 tabindex="-1">¿Quién es usted?</h1><p>Dos personas usan este correo. Toque su nombre.</p>
+    <div class="botones">${[{ nombre: D.persona.nombre, clave }].concat(D.mismoCorreo).sort((a, b) => a.nombre < b.nombre ? -1 : 1)
+      .map(p => `<button data-soy="${esc(p.clave)}">${esc(p.nombre)}</button>`).join("")}</div>`,
   inicio() {
     const m = D.mes;
     const caja = !m.abierto
@@ -167,6 +180,7 @@ const V = {
       : `<b>Falta su disponibilidad de ${m.nombre}</b><p>Llénela a más tardar el ${m.limite}.</p>${ir(hayAnterior() ? "anterior" : "misas0", "Llenar ahora", "si")}`;
     const l = agenda(), resto = l.length - PRIMEROS;
     return `<h1 tabindex="-1">${saludo()}, ${primerNombre()}</h1>
+      ${comparte() ? `<p>Está como <b>${esc(D.persona.nombre)}</b>.</p>${ir("quien", `No soy ${primerNombre()}`, "atras")}` : ""}
       <div class="pend ${!m.abierto || D.actual ? "ok" : ""}">${caja}</div>
       ${l.length ? `<h2>Sus próximas fechas</h2>${(e.mas ? l : l.slice(0, PRIMEROS)).map(verViene).join("")}${resto > 0 ? `<button class="vermas" id="vermas" data-mas="1">${e.mas ? "Ver menos" : `Ver más (${resto})`}</button>` : ""}` : ""}
       <div class="botones">${ir("servicios", "Ver mis servicios")}${D.comunidad ? `<a class="boton" href="${esc(D.comunidad.enlace)}" target="_blank" rel="noopener">Servicios de mi comunidad<small>${esc(D.comunidad.nombres.join(" y "))}. Le pedirá un código que llega a su correo.</small></a>` : ""}${ir("datos", "Mis datos")}</div>`;
@@ -188,7 +202,7 @@ const V = {
   excusaRevisar() {
     const r = laExcusa();
     if (!r || r.p.excusa) return V.excusaLista();
-    return `${atras("excusa")}<h1 tabindex="-1">Revise y envíe</h1>${datosExcusa(r.x)}
+    return `${atras("excusa")}<h1 tabindex="-1">Revise y envíe</h1>${aNombre()}${datosExcusa(r.x)}
       <h2>Usted no asistirá porque</h2><p>${esc(e.exc.motivo)}</p>
       ${r.cs.map(c => `<h2>Irá en su lugar por ${esc(c.nombre)}</h2><p>${esc(enLugar(c) || "Nadie puede ir")}</p>`).join("")}
       <p>Se enviará un correo al Ministerio de Liturgia, con copia al padre.</p>
@@ -250,7 +264,7 @@ const V = {
   resumen() {
     const fin = D.actual && !e.edita, q = noPuede();
     return `${atras(fin ? "inicio" : "pareja")}${fin ? "" : paso(-1)}
-      <h1 tabindex="-1">${fin ? "Su disponibilidad de " + D.mes.nombre : "Revise y envíe"}</h1>
+      <h1 tabindex="-1">${fin ? "Su disponibilidad de " + D.mes.nombre : "Revise y envíe"}</h1>${aNombre()}
       <h2>Puede servir</h2>${lista(e.misas)}
       <h2>Días que no puede</h2><p>${q.length ? q.join(", ") + " de " + D.mes.nombre : "Ninguno"}</p>
       ${D.persona.pareja ? `<h2>Con su esposo(a)</h2><p>${PREF[e.juntos ? 0 : 1]}</p>` : ""}
@@ -307,7 +321,7 @@ const ACCIONES = {
   cambiar() { e.cambio = true; e.edita = true; pasarA("misas0"); },
   async enviar() {
     const datos = { misas: e.misas, dias: noPuede(), juntos: e.juntos, nota: e.nota };
-    const r = await servidor("portalGuardar", CLAVE, datos);
+    const r = await servidor("portalGuardar", clave, datos);
     D.actual = datos;
     e.edita = false;
     e.correoEnviado = r.correo;
@@ -325,12 +339,12 @@ const ACCIONES = {
   },
   async enviarExcusa() {
     const r = laExcusa();
-    const s = await servidor("portalExcusar", CLAVE, { id: r.x.id, motivo: e.exc.motivo, lugar: r.cs.map(c => ({ comunidad: c.id, nombre: enLugar(c) })) });
+    const s = await servidor("portalExcusar", clave, { id: r.x.id, motivo: e.exc.motivo, lugar: r.cs.map(c => ({ comunidad: c.id, nombre: enLugar(c) })) });
     r.p.excusa = { lugar: s.lugar };
     pasarA("excusaLista");
   },
   async datos() {
-    const r = await servidor("portalGuardarDatos", CLAVE, e.correo, e.tel);
+    const r = await servidor("portalGuardarDatos", clave, e.correo, e.tel);
     D.persona.correo = e.correo = r.correo;
     D.persona.telefono = e.tel = r.telefono;
     e.datosOk = true;
@@ -351,6 +365,14 @@ app.addEventListener("click", async ev => {
     ver();
     document.getElementById(id).focus({ preventScroll: true });
     return;
+  }
+  if (d.soy) {
+    elegida = true;
+    if (d.soy === clave) { reiniciar(); return pasarA("inicio"); }
+    clave = d.soy;
+    b.textContent = "Un momento...";
+    app.querySelectorAll("button").forEach(x => { x.disabled = true; });
+    return cargar();
   }
   if (d.mas) {
     e.mas = !e.mas;
@@ -385,15 +407,19 @@ app.addEventListener("change", ev => {
 });
 
 // ---------- Inicio ----------
+let cargada = false;
 async function cargar() {
   if (!CLAVE) { e.v = "sinEnlace"; return ver(); }
   try {
-    const r = await servidor("portalCargar", CLAVE);
+    const r = await servidor("portalCargar", clave);
     if (!r || !r.ok) { e.v = "sinEnlace"; return ver(); }
     D = r;
     document.getElementById("aviso").hidden = !D.prueba;
     reiniciar();
-    ver();
+    if (comparte() && !elegida) e.v = "quien";
+    ver(elegida);
+    if (cargada) return;
+    cargada = true;
     try {
       history.replaceState({ v: "inicio" }, "");
       addEventListener("popstate", x => {

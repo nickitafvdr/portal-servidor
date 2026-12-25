@@ -152,8 +152,6 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 .miembros small{display:block}
 .misa{border:2px solid var(--linea);border-radius:14px;padding:14px 18px;margin:12px 0}
 .misa h3{font-size:19px;line-height:1.3;margin:0 0 8px}
-.misa .hace{display:inline-block;font-weight:700;border-radius:8px;padding:4px 12px;background:var(--vino);color:#fff}
-.misa .hace.acoge{background:var(--naranja);color:var(--tinta)}
 .misa dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0;font-size:16px}
 .misa dt{color:var(--gris)}.misa dd{margin:0}
 .encargado>*+*{margin-top:10px}
@@ -175,6 +173,9 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 @media(max-width:560px){.tags{flex-direction:column;align-items:flex-end;max-width:45%}}
 #comoQuien{position:sticky;top:0;z-index:5;background:var(--naranja);color:var(--tinta)}
 #comoQuien>div{max-width:760px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+#soyQuien{background:var(--suave)}
+#soyQuien>div{max-width:760px;margin:auto;padding:8px 20px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+#soyQuien span{flex:1 1 200px}#soyQuien button{min-height:44px;padding:6px 16px}
 #comoQuien span{flex:1 1 240px}
 #comoQuien button{min-height:44px;padding:6px 16px;border-color:var(--tinta)}
 #comoRoles button{flex:1 1 200px}
@@ -201,13 +202,17 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 .proximas{margin:18px 0 28px}
 .viene{border:2px solid var(--linea);border-radius:14px;padding:14px 18px;margin:12px 0;overflow-wrap:anywhere}
 .viene h3{font-size:21px;line-height:1.3;margin:0}
-.viene>span,.viene>b,.viene>small{display:block}
+.viene>span:not(.hace),.viene>b,.viene>small{display:block}
 .viene .que{font-weight:700;color:var(--vino)}
 .viene.forma{background:#fdeccb;border-color:var(--naranja)}
 .viene.forma .que{color:var(--tinta)}.viene.forma small{color:#4a4440}
+.viene .hace,.misa .hace{display:inline-block;font-weight:700;border-radius:8px;padding:4px 12px;margin:0 8px 6px 0;background:var(--vino);color:#fff}
+.viene .hace.acoge,.misa .hace.acoge{background:#1b4a80;color:#fff}
+.viene.acogida,.misa.acogida{background:#e2ecf8;border-color:#1b4a80}
+.misa.acogida dt{color:#4a4440}
 .viene .debe{font-weight:700;margin-top:8px}
 .viene button{margin-top:10px}
-.viene .capilla{display:flex}
+.viene>span.capilla.capilla{display:flex;align-items:center;gap:6px}
 .vermas{width:100%;margin-top:8px}
 #fExcusa textarea,#fExcusa select,#fExcusa input[type=text]{width:100%}
 .viene small,.evento .detalle{white-space:pre-line}
@@ -223,6 +228,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 <body>
 <header><div><b id="cabecera">Ministerio de Liturgia</b><button id="salir" type="button" hidden>Salir</button></div></header>
 <div id="comoQuien" hidden><div><span>Está viendo la página como <b id="comoNombre"></b>. Es una prueba: nada se guarda.</span><button id="volverAMi" type="button">Volver a mi cuenta</button></div></div>
+<div id="soyQuien" hidden><div><span>Está como <b id="soyNombre"></b></span><button id="noSoy" type="button">No soy yo</button></div></div>
 <main>
   <section id="vEntrar" hidden>
     <h1 tabindex="-1">Entrar</h1>
@@ -618,6 +624,12 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
     <div id="deExcusas"></div>
   </section>
 
+  <section id="vQuien" hidden>
+    <h1 tabindex="-1">¿Quién es usted?</h1>
+    <p>Dos personas usan este correo. Toque su nombre.</p>
+    <div class="menu" id="quienes"></div>
+  </section>
+
   <section id="vExcusa" hidden>
     <button class="simple" type="button" id="dejarExcusa">← Atrás</button>
     <h1 tabindex="-1">No asistiré</h1>
@@ -766,7 +778,7 @@ var $ = function (id) { return document.getElementById(id); };
 var datos = { personas: [], comunidades: [] };
 var ficha = null;        // persona abierta, o null si es nueva
 var confirmado = false;
-var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion", "vExcusa"];
+var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion", "vExcusa", "vQuien"];
 
 // Dirección de la aplicación web de Apps Script (termina en /exec)
 var SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfUwTSMH2zSNNP4_Xfa-I_ztYiQZhYdATOypd19bPNu1R7xxdA/exec";
@@ -1089,6 +1101,7 @@ $("enviarListo").onclick = function () { pedirEnvio(this, $("mensajeListo")); };
 
 function pedirEntrada(aviso) {
   if (como) return salirComo();
+  $("soyQuien").hidden = true;
   $("salir").hidden = true;
   $("cabecera").textContent = "Ministerio de Liturgia";
   $("fCorreo").hidden = false;
@@ -1099,13 +1112,27 @@ function pedirEntrada(aviso) {
   $("miCorreo").focus();
 }
 var yo = { admin: false, rosarios: false, eventos: [], comunidades: [], portales: [] };
+// Si dos personas comparten el correo, como algunos esposos, cada quien dice quién es
+var soy = { pase: "", nombre: "" };
+function preguntarQuien(nombres) {
+  $("quienes").textContent = "";
+  nombres.forEach(function (n) {
+    var b = boton("", "", function () { soy = { pase: pase(), nombre: n }; empezar().catch(noAbre); });
+    b.appendChild(el("b", "", n)); $("quienes").appendChild(b);
+  });
+  mostrar("vQuien");
+}
 // Cada quien ve solo lo que le corresponde. El servidor lo vuelve a revisar en cada pedido.
 function empezar() {
   var quien = pase();
   mostrarEspera("Cargando…");
   $("salir").hidden = !!como;
-  return servidor("cmInicio", quien).then(function (r) {
+  if (soy.pase !== quien) soy = { pase: quien, nombre: "" };
+  $("soyQuien").hidden = true;
+  return servidor("cmInicio", quien, soy.nombre).then(function (r) {
     if (quien !== pase()) return;
+    if (r.quienes && r.quienes.length && !r.soy) return preguntarQuien(r.quienes);
+    $("soyNombre").textContent = r.soy; $("soyQuien").hidden = !r.soy;
     yo = r;
     $("cabecera").textContent = r.admin ? "Administración de Liturgia" : "Ministerio de Liturgia";
     document.querySelectorAll("[data-para]").forEach(function (b) { b.hidden = !(r.admin || (b.dataset.para === "rosarios" && r.rosarios) || (b.dataset.para === "eventos" && r.eventos.length)); });
@@ -1870,11 +1897,11 @@ $("enviarMinistros").onclick = function () { pedirEnvioSemanal("ministros", "Min
 
 // ----- Servicios de mi comunidad (representantes y coordinadores) -----
 function tarjetaMisa(m, comunidad) {
-  var c = el("div", "misa"), d = el("dl");
+  var c = el("div", "misa" + (m.sirve ? "" : " acogida")), d = el("dl");
   if (comunidad) c.appendChild(el("b", "", comunidad));
   c.appendChild(el("h3", "", diaLargo(m.fecha) + ", " + hora12(m.hora).replace(" ", "\u00a0")));
-  if (m.sirve) c.appendChild(el("span", "hace", m.acoge ? "Servicio y acogida" : "Servicio"));
-  else c.appendChild(el("span", "hace acoge", "Acogida"));
+  if (m.sirve) c.appendChild(el("span", "hace", "Servicio"));
+  if (m.acoge) c.appendChild(el("span", "hace acoge", "Acogida"));
   if (m.capilla || m.ninos) c.appendChild(iconoMisa(m.ninos));
   [["Acogida", m.sirve && !m.acoge && m.acogida && titulo(m.acogida)], ["Servicio", !m.sirve && m.servicio && titulo(m.servicio)],
     ["Acólito", titulo(m.acolito)], ["MESC", [m.mesc1, m.mesc2].filter(Boolean).map(titulo).join(" y ")]].forEach(function (x) {
@@ -1888,7 +1915,7 @@ function abrirMiComunidad() {
   var n = ++pedido;
   miComunidad = null; $("misMisas").textContent = "";
   caja($("mensajeMiComunidad"), "bien", "Cargando…");
-  servidor("cmServicios", pase()).then(function (r) {
+  servidor("cmServicios", pase(), soy.nombre).then(function (r) {
     if (n !== pedido) return;
     caja($("mensajeMiComunidad"), "", null);
     miComunidad = r; pintarMiComunidad();
@@ -2525,7 +2552,11 @@ function resumenFo(x) {
 function tarjetaViene(x) {
   var c;
   if (x.clase === "MISA") {
-    c = el("div", "viene"); c.appendChild(el("span", "que", x.titulo)); c.appendChild(el("h3", "", x.fecha + ", " + horaCorta(x.hora)));
+    var sola = x.titulo === "Acogida";
+    c = el("div", "viene" + (sola ? " acogida" : ""));
+    if (!sola) c.appendChild(el("span", "hace", x.titulo));
+    if (sola || x.lineas.some(function (l) { return /acogida/.test(l[1]); })) c.appendChild(el("span", "hace acoge", "Acogida"));
+    c.appendChild(el("h3", "", x.fecha + ", " + horaCorta(x.hora)));
     if (x.capilla || x.ninos) c.appendChild(iconoMisa(x.ninos));
     x.lineas.forEach(function (l) { var s = el("span", "", l[0] + " "); s.appendChild(el("strong", "", l[1])); c.appendChild(s); });
     return c;
@@ -2762,6 +2793,7 @@ $("cancelarFormacion").onclick = cerrarFormacion;
 $("fFormacion").oninput = function () { caja($("mensajeFormacion"), "", null); };
 $("foVarios").onchange = function () { $("cajaFoHasta").hidden = !this.checked; };
 $("fFormacion").onsubmit = function (e) { e.preventDefault(); guardarFormacion(); };
+$("noSoy").onclick = function () { pedido++; soy.nombre = ""; empezar().catch(noAbre); };
 
 if (pase()) empezar().catch(noAbre); else pedirEntrada();
 </script>
