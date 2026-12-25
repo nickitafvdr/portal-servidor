@@ -230,6 +230,25 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 .catalogo .ficha textarea{width:100%}
 .catalogo h2{font-size:18px}
 .catalogo .ficha .rec small{display:block}
+.catalogo .nueva{border-top:1px solid var(--linea);margin-top:14px;padding-top:14px}
+.catalogo .ficha .campos .campos{margin-top:0}
+.catalogo .ficha .campos .quitar{margin-top:10px}
+.santo{border:2px solid var(--naranja);border-radius:14px;padding:16px 18px;margin:14px 0}
+.santo h3{font-size:19px;line-height:1.3;margin:0 0 4px}
+.santo p{margin:8px 0}
+.santo fieldset{margin:12px 0}
+.santo .op label{flex:1 1 200px}
+.santo .op .no{opacity:.6}
+.santo .op small,.elige small,#vSantos .evento small{display:block}
+.santo>button{margin-top:8px}
+.santo .pie{margin-top:10px}
+.elige .hallados button{display:block;width:100%;text-align:left;font-weight:500;border:0;border-bottom:1px solid var(--linea);border-radius:0;padding:10px 8px}
+.elige .hallados button:hover{background:var(--suave)}
+.elige .hallados{margin:8px 0}
+#vSantos .evento>.ficha,#vSantos .evento>.dentro{flex:1 1 100%;margin:6px 0 4px}
+#vSantos .evento .tag{display:inline-block;margin:4px 6px 0 0;white-space:normal}
+#vSantos .evento{align-items:flex-start}
+.santo .elige{margin-top:12px}
 </style>
 </head>
 <body>
@@ -267,11 +286,12 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
       <button type="button" data-para="admin" data-ir="vExtracto"><b>Extracto semanal</b><small>Revisarlo y enviarlo a comunidades y ministros</small></button>
       <button type="button" data-para="admin" data-ir="vProgramar"><b>Programar el mes siguiente</b><small>Asignar comunidades y ministros</small></button>
       <button type="button" data-para="eventos" data-ir="vEventos"><b>Eventos especiales</b><small id="cualesEventos"></small></button>
-      <button type="button" data-para="admin" data-ir="vHorarios"><b>Cambios de horario</b><small>Misas que cambian de hora y días con horario especial</small></button>
+      <button type="button" data-para="admin" data-ir="vHorarios"><b>Solemnidades y cambios de horario</b><small>Días como Navidad, con otras misas, y misas que cambian de hora</small></button>
       <button type="button" data-para="rosarios" data-ir="vRosarios"><b>Rosarios de reparación</b><small>Encargados del primer viernes y del primer sábado</small></button>
       <button type="button" data-para="admin" data-ir="vFormaciones"><b>Formaciones y retiros</b><small>Fechas para ministros, representantes o ambos</small><span class="tag ojo" id="hayFormaciones" hidden></span></button>
       <button type="button" data-para="admin" data-ir="vRecordatorios"><b>Recordatorios</b><small>Correos automáticos: cuándo salen, qué dicen y a quién le llegaron</small></button>
       <button type="button" data-para="admin" data-ir="vComunidades"><b>Comunidades</b><small>Sus representantes, coordinadores y miembros</small><span class="tag ojo" id="hayComunidades" hidden></span></button>
+      <button type="button" data-para="admin" data-ir="vSantos"><b>Santos patronos</b><small>El santo de cada comunidad y la misa de ese día</small><span class="tag ojo" id="haySantos" hidden></span></button>
       <button type="button" data-para="admin" data-ir="vLista"><b>Personas</b><small>Agregar, corregir, y dar permisos. Aquí están los ministros</small></button>
       <button type="button" data-para="admin" data-ir="vCatalogos"><b>Catálogos</b><small>Misas, responsables, tipos de evento, fechas y ajustes del portal</small></button>
       <button type="button" data-para="admin" data-ir="vComo"><b>Ver como otra persona</b><small>Probar lo que ve cada quien, sin guardar nada</small></button>
@@ -405,12 +425,12 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 
   <section id="vHorarios" hidden>
     <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
-    <h1 tabindex="-1">Cambios de horario</h1>
+    <h1 tabindex="-1">Solemnidades y cambios de horario</h1>
     <div id="mensajeHorarios" role="alert"></div>
     <div id="listaHorarios"></div>
     <div class="barra" id="nuevosHorarios" hidden>
       <button type="button" class="si" id="nuevoMover">Cambiar la hora de una misa</button>
-      <button type="button" class="si" id="nuevoDia">Día con horario especial</button>
+      <button type="button" class="si" id="nuevoDia">+ Día de solemnidad</button>
     </div>
     <form id="fMover" class="ficha" novalidate hidden>
       <h2 tabindex="-1">Cambiar la hora de una misa</h2>
@@ -426,8 +446,8 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
       <div class="pie"><button class="si" type="submit" id="verMover">Ver qué misas cambian</button><button class="simple" type="button" data-cerrar="fMover">Cancelar</button></div>
     </form>
     <form id="fDia" class="ficha" novalidate hidden>
-      <h2 tabindex="-1">Día con horario especial</h2>
-      <p>Ese día no habrá misas de siempre, solo las que anote aquí. Al programar el mes, el sistema les asigna comunidades.</p>
+      <h2 tabindex="-1">Día de solemnidad</h2>
+      <p>Por ejemplo, Navidad. Ese día se quitan las misas de siempre y sus responsables, y solo hay las que anote aquí. Al programar el mes, el sistema les asigna comunidades de servicio y de acogida.</p>
       <div class="fechas">
         <div class="ancho"><label class="t" for="dMotivo">Motivo</label><input type="text" id="dMotivo" maxlength="80" placeholder="Año Nuevo"></div>
         <div><label class="t" for="dFecha">Fecha</label><input type="date" id="dFecha"></div>
@@ -688,6 +708,25 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
     <div id="listaCatalogo"></div>
   </section>
 
+  <section id="vSantos" hidden>
+    <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
+    <h1 tabindex="-1">Santos patronos</h1>
+    <p>Cada comunidad puede pedir una misa el día de su santo, si ese año la liturgia lo celebra. La fecha de cierre es la misma del formulario de disponibilidad de los ministros.</p>
+    <div id="mensajeSantos" role="alert"></div>
+    <div id="cuerpoSantos" hidden>
+      <div id="santosPorAprobar"></div>
+      <h2>Comunidades</h2>
+      <p class="cuenta" id="cuentaSantos"></p>
+      <div id="santosComunidades"></div>
+      <h2>Lista de santos</h2>
+      <p>Aquí se corrige la fecha de un santo, cómo se celebra, o si un año cae en otro día.</p>
+      <div class="barra"><input type="search" id="buscarSanto" placeholder="Buscar santo" aria-label="Buscar santo"><button type="button" class="si" id="nuevoSanto">+ Agregar santo</button></div>
+      <div id="fichaSanto"></div>
+      <p class="cuenta" id="cuentaLista" aria-live="polite"></p>
+      <div id="listaSantos"></div>
+    </div>
+  </section>
+
   <div id="espera" class="cargando" role="status">Cargando la lista…</div>
 
   <section id="vLista" hidden>
@@ -804,7 +843,7 @@ var $ = function (id) { return document.getElementById(id); };
 var datos = { personas: [], comunidades: [] };
 var ficha = null;        // persona abierta, o null si es nueva
 var confirmado = false;
-var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion", "vExcusa", "vQuien", "vCatalogos", "vCatalogo"];
+var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion", "vExcusa", "vQuien", "vCatalogos", "vCatalogo", "vSantos"];
 
 // Dirección de la aplicación web de Apps Script (termina en /exec)
 var SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfUwTSMH2zSNNP4_Xfa-I_ztYiQZhYdATOypd19bPNu1R7xxdA/exec";
@@ -1175,6 +1214,7 @@ function empezar() {
       a.appendChild(el("small", "", x.enlace ? "Su portal: sus servicios y su disponibilidad" : "Su portal de ministro. En la prueba no se abre"));
       $("portales").appendChild(a);
     });
+    $("haySantos").textContent = r.santos ? plural(r.santos, "solicitud", "solicitudes") + " por aprobar" : ""; $("haySantos").hidden = !r.santos;
     contarFormaciones(r.cuantasFormaciones);
     // Si solo hay una cosa que ver, se abre de una vez
     var puede = [r.comunidades.length && "vMiComunidad", r.rosarios && "vRosarios", r.eventos.length && "vEventos"].filter(Boolean);
@@ -1288,6 +1328,7 @@ function ir(v) {
   if (v === "vRecordatorios") abrirRecordatorios();
   if (v === "vFormaciones") abrirFormaciones();
   if (v === "vCatalogos") abrirCatalogos();
+  if (v === "vSantos") abrirSantos();
   if (v === "vComunidades") abrirComunidades();
   if (v === "vMiComunidad") abrirMiComunidad();
 }
@@ -1602,6 +1643,7 @@ function pintarProgramar(e) {
       p.appendChild(el("p", "", "Cambios de horario:"));
       var uh = el("ul", "lista"); e.horarios.forEach(function (x) { uh.appendChild(el("li", "", textoHorario(x))); }); p.appendChild(uh);
     }
+    santosDelMes(p, e.santos || []);
     p.appendChild(boton("Agregar o cambiar eventos", "", function () { ir("vEventos"); })).style.marginRight = "12px";
     p.appendChild(b = boton("Ver propuesta de comunidades", "si", function () { proponer("comunidades", b); }));
   } else {
@@ -1959,6 +2001,7 @@ function pintarMiComunidad() {
     if (!varias) donde.appendChild(el("p", "cuenta", c.cargos.join(" y ") + "."));
     c.misas.forEach(function (m) { misas.push({ orden: m.fecha + " " + m.hora, fecha: m.fecha, hacer: function () { return tarjetaMisa(m, varias && titulo(c.nombre)); } }); });
   });
+  donde.appendChild(cajaSanto());
   donde.appendChild(el("p", "cuenta", "Programación publicada hasta " + r.hasta + "."));
   vienen = misas.filter(function (m) { return m.fecha >= r.hoy; }); pasaron = misas.filter(function (m) { return m.fecha < r.hoy; });
   if (pantallaUnica === "vMiComunidad") laAgenda().forEach(function (x) { vienen.push({ orden: x.orden, hacer: function () { return tarjetaViene(x); } }); });
@@ -2831,6 +2874,7 @@ function misaCat(s) { return diaCat(s.dia) + " " + hora12(s.hora); }
 function porMisa(a, b) { return DIAS_CAT.indexOf(a.dia) - DIAS_CAT.indexOf(b.dia) || (a.hora < b.hora ? -1 : 1); }
 function pares(l, f) { return l.map(function (x) { return [x, f ? f(x) : x]; }); }
 function textoEn(k, r, v, mas) { return Object.assign({ k: k, r: r, v: v, t: "text" }, mas || {}); }
+function campoPersona(r, solo) { return { k: "persona", r: "Responsable", t: "persona", v: r ? r.clave : "", solo: solo }; }
 // Cada catálogo: sus filas (titulo, detalle, etiquetas) y los campos de su ficha
 var CATALOGOS = {
   ajustes: { titulo: "Ajustes del portal", hoja: "PORTAL_CONFIG", que: "Modo de prueba, mes publicado, dirección y correos",
@@ -2850,25 +2894,26 @@ var CATALOGOS = {
         etiquetas: [p.cerrado ? ["Cerrado: ya pasó la fecha", "no"] : p.coincide ? ["Abierto", ""] : null, p.coincide ? null : ["El formulario de Google pregunta por " + (p.formulario || "otro mes") + ": el portal no recibe respuestas", "ojo"]],
         campos: [{ k: "mes", r: "Mes que van a llenar", t: "sel", v: p.mes, op: p.mes ? m : [["", "Elija uno"]].concat(m) }, { k: "limite", r: "Fecha límite", t: "date", v: p.limite }] }]; } },
   servicios: { titulo: "Misas de siempre", hoja: "CONFIG_SERVICIOS", que: "Horarios, y qué servidores necesita cada una", nuevo: "+ Agregar misa", borra: "Borrar misa",
-    nota: "Lo que cambie vale desde el próximo mes que programe. Un cambio de pocos días se anota en Cambios de horario.", otro: ["Cambios de horario", "vHorarios"],
-    vacia: function () { return { dia: "", hora: "", mesc: 1, comunidad: false, acolito: true, acogida: false, fija: "", lugar: cat.lugares[0] }; },
+    nota: "Son las que se celebran todas las semanas. Lo que cambie vale desde el próximo mes que programe. Si es solo un día, como Navidad, o unos días de vacación, no las cambie aquí: anótelo en Solemnidades y cambios de horario.", otro: ["Solemnidades y cambios de horario", "vHorarios"],
+    vacia: function () { return { dia: "", hora: "", mesc: 1, comunidad: null, acolito: true, acogida: true, fija: "", lugar: cat.lugares[0] }; },
     filas: function () { return cat.servicios.slice().sort(porMisa).map(function (s) {
+      var quien = cat.responsables.filter(function (r) { return r.id === s.id; })[0];
       var pide = [s.mesc ? s.mesc + " MESC" : "", s.acolito ? "acólito" : "", s.comunidad ? "comunidad de servicio" : "", s.acogida ? "comunidad de acogida" : ""].filter(Boolean).join(", ");
-      return { titulo: misaCat(s), grupo: diaCat(s.dia), detalle: [pide ? mayuscula(pide) + "." : "Sin servidores.", s.fija ? "Siempre sirve " + nombreCom(s.fija) + "." : ""], etiquetas: [s.lugar !== cat.lugares[0] ? [s.lugar, ""] : null, s.sinFormulario ? ["El formulario de disponibilidad no pregunta por esta hora", "ojo"] : null], fijo: { id: s.id }, borrable: true, campos: CATALOGOS.servicios.campos(s) };
+      return { titulo: misaCat(s), grupo: diaCat(s.dia), detalle: [s.comunidad ? "Dominical o de comunidad" : "Diaria. Responsable: " + (quien && quien.nombre ? titulo(quien.nombre) : "falta"), pide ? mayuscula(pide) + "." : "Sin servidores.", s.fija ? "Siempre sirve " + nombreCom(s.fija) + "." : ""], etiquetas: [s.lugar !== cat.lugares[0] ? [s.lugar, ""] : null, s.sinFormulario ? ["El formulario de disponibilidad no pregunta por esta hora", "ojo"] : null], fijo: { id: s.id }, borrable: true, campos: CATALOGOS.servicios.campos(s) };
     }); },
     campos: function (s) {
       var fijas = cat.comunidades.slice(); if (s.fija && fijas.indexOf(s.fija) < 0) fijas.unshift(s.fija);
       return [{ k: "dia", r: "Día", t: "sel", v: s.dia, op: (s.dia ? [] : [["", "Elija uno"]]).concat(pares(DIAS_CAT, diaCat)) }, { k: "hora", r: "Hora", t: "time", v: s.hora },
         { k: "mesc", r: "MESC", t: "sel", v: String(s.mesc), op: [["0", "Ninguno"], ["1", "1"], ["2", "2 (titular y auxiliar)"]] }, { k: "lugar", r: "Lugar", t: "sel", v: s.lugar, op: pares(cat.lugares) },
-        { k: "acolito", r: "Necesita acólito", t: "si", v: s.acolito }, { k: "comunidad", r: "Sirve una comunidad", t: "si", v: s.comunidad }, { k: "acogida", r: "Otra comunidad hace la acogida", t: "si", v: s.acogida },
-        { k: "fija", r: "¿Siempre sirve la misma comunidad?", t: "sel", v: s.fija, op: [["", "No, la asigna el sistema"]].concat(pares(fijas, nombreCom)) }]; } },
-  responsables: { titulo: "Responsables de misas", hoja: "CONFIG_RESPONSABLES", que: "Quién está a cargo de cada misa",
-    nota: "Son las misas en las que no sirve una comunidad. Lo que cambie vale desde el próximo mes que programe.",
+        { k: "acolito", r: "Necesita acólito", t: "si", v: s.acolito },
+        { k: "clase", r: "¿Qué clase de misa es?", t: "radio", v: s.comunidad === null ? "" : s.comunidad ? "COMUNIDAD" : "DIARIA", op: [["DIARIA", "Diaria: la atiende una persona responsable"], ["COMUNIDAD", "Dominical o de comunidad: sirve una comunidad"]] },
+        campoPersona(cat.responsables.filter(function (r) { return r.id === s.id; })[0], "DIARIA"), { k: "acogida", r: "Otra comunidad hace la acogida", t: "si", v: s.acogida, solo: "COMUNIDAD" },
+        { k: "fija", r: "¿Siempre sirve la misma comunidad?", solo: "COMUNIDAD", t: "sel", v: s.fija, op: [["", "No, la asigna el sistema"]].concat(pares(fijas, nombreCom)) }]; } },
+  responsables: { titulo: "Responsables de misas diarias", hoja: "CONFIG_RESPONSABLES", que: "Quién está a cargo de cada una",
+    nota: "En las dominicales sirve una comunidad y no llevan responsable. Lo que cambie vale desde el próximo mes que programe.",
     filas: function () { return cat.responsables.slice().sort(porMisa).map(function (x) {
-      var op = pares(cat.personas, titulo), esta = cat.personas.indexOf(x.nombre) >= 0;
-      if (x.nombre && !esta) op.unshift([x.nombre, titulo(x.nombre)]);
-      return { titulo: misaCat(x), detalle: [x.nombre ? titulo(x.nombre) : ""], etiquetas: [x.nombre ? null : ["Sin responsable", "ojo"], x.sinCorreo ? ["No recibe recordatorios: no está en Personas como ministro o con permiso", "ojo"] : null], fijo: { id: x.id },
-        campos: [{ k: "nombre", r: "Responsable", t: "sel", v: x.nombre, op: [["", "Nadie"]].concat(op), otra: "Otra persona que no está aquí" }] };
+      return { titulo: misaCat(x), detalle: [x.nombre ? titulo(x.nombre) : ""], etiquetas: [x.nombre ? null : ["Sin responsable", "ojo"], x.sinCorreo ? ["No recibe recordatorios: " + (x.clave ? "no tiene correo" : "no está en Personas con ese nombre"), "ojo"] : null], fijo: { id: x.id },
+        campos: [campoPersona(x)] };
     }); } },
   eventos: { titulo: "Tipos de evento", hoja: "CONFIG_EVENTOS", que: "APASE, fin de semana solidario y los que agregue", nuevo: "+ Agregar tipo de evento", borra: "Borrar tipo", otro: ["Ir a Eventos especiales", "vEventos"],
     nota: "Un tipo nuevo se puede usar de una vez: sus fechas, y qué comunidades sirven o no, se anotan en Eventos especiales. Los tipos nuevos los manejan solo los administradores.",
@@ -2942,14 +2987,73 @@ function pintarCatalogo() {
 function cerrarFichaCat() {
   document.querySelectorAll("#vCatalogo .ficha").forEach(function (f) { var b = f.parentNode.querySelector(".quitar"); if (b) b.hidden = false; f.remove(); });
 }
+// Elegir entre todo el directorio, por comunidad, o agregar a quien falte. Devuelve cómo leer lo elegido
+function elegirPersona(d, c, malo) {
+  var caj = el("div", "campos"), a = el("div"), b = el("div"), lc = el("label", "t", "Comunidad"), lp = el("label", "t", c.r), sc = el("select"), sp = el("select"), n = el("div", "nueva");
+  sc.id = "cat_comunidad"; lc.htmlFor = sc.id; sp.id = "cat_persona"; lp.htmlFor = sp.id; n.hidden = true;
+  a.appendChild(lc); a.appendChild(sc); b.appendChild(lp); b.appendChild(sp); caj.appendChild(a); caj.appendChild(b); d.appendChild(caj);
+  function busca(clave) { return cat.personas.filter(function (p) { return p.clave === clave; })[0]; }
+  function comunidades(elegida) {
+    var cuantas = {}; cat.personas.forEach(function (p) { cuantas[p.com] = (cuantas[p.com] || 0) + 1; });
+    sc.textContent = ""; opcion(sc, "", "Todas (" + cat.personas.length + ")");
+    cat.coms.slice().sort(function (x, y) { return x.nombre.localeCompare(y.nombre, "es"); }).forEach(function (x) { opcion(sc, x.id, titulo(x.nombre) + " (" + (cuantas[x.id] || 0) + ")"); });
+    opcion(sc, "0", "Sin comunidad (" + (cuantas[0] || 0) + ")");
+    sc.value = elegida; if (sc.selectedIndex < 0) sc.value = "";
+  }
+  function personas(clave) {
+    sp.textContent = ""; opcion(sp, "", "Elija a una persona");
+    cat.personas.filter(function (p) { return sc.value === "" || String(p.com) === sc.value; }).sort(function (x, y) { return x.nombre.localeCompare(y.nombre, "es"); })
+      .forEach(function (p) { opcion(sp, p.clave, p.nombre + (p.correo ? "" : " (sin correo)")); });
+    sp.value = clave; if (sp.selectedIndex < 0) sp.value = "";
+  }
+  var es = busca(c.v); comunidades(es ? String(es.com) : ""); personas(c.v);
+  sc.onchange = function () { personas(sp.value); };
+  var abrir = boton("No aparece: agregarla", "quitar", function () { n.hidden = false; abrir.hidden = true; de.value = sc.value === "0" ? "" : sc.value; campos.nombre.focus(); });
+  d.appendChild(abrir); d.appendChild(n);
+  var campos = {}, z = el("div", "campos"), de = el("select");
+  n.appendChild(el("h2", "", "Agregar persona"));
+  [["nombre", "Nombre y apellido", "text", 80], ["correo", "Correo", "email", 120], ["telefono", "Teléfono (opcional)", "tel", 16]].forEach(function (x) {
+    var g = el("div"), l = el("label", "t", x[1]), i = campos[x[0]] = el("input"); i.type = x[2]; i.maxLength = x[3]; i.autocomplete = "off"; i.id = "cat_n_" + x[0]; l.htmlFor = i.id; g.appendChild(l); g.appendChild(i); z.appendChild(g);
+    i.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); ya.click(); } };
+  });
+  var g = el("div"), l = el("label", "t", "Comunidad"); de.id = "cat_n_comunidad"; l.htmlFor = de.id; opcion(de, "", "Sin comunidad"); cat.coms.forEach(function (x) { opcion(de, x.id, titulo(x.nombre)); }); g.appendChild(l); g.appendChild(de); z.appendChild(g);
+  n.appendChild(z);
+  function agregar(seguro, bt) {
+    ocupado(true, bt, "Agregando…"); caja(malo, "", null);
+    servidor("peGuardar", pase(), { nombre: campos.nombre.value, correo: campos.correo.value, telefono: campos.telefono.value, comunidad: de.value, esposo: "", confirmado: !!seguro }).then(function (r) {
+      if (r.confirmar) {
+        ocupado(false, bt);
+        var k = caja(malo, "", r.confirmar), s = boton("Es otra persona: agregarla", "si", function () { agregar(true, s); }); k.appendChild(s); return;
+      }
+      return servidor("catCargar", pase()).then(function (y) {
+        ocupado(false, bt); cat = y;
+        comunidades(de.value || "0"); personas(r.clave); n.hidden = true; abrir.hidden = false;
+        caja(malo, "bien", campos.nombre.value.trim() + " ya está en Personas y queda elegida aquí. Falta tocar Guardar.");
+        Object.keys(campos).forEach(function (q) { campos[q].value = ""; });
+      });
+    }).catch(function (e) { ocupado(false, bt); caja(malo, "mal", error(e)); });
+  }
+  var p = el("div", "pie"), ya = boton("Agregar persona", "si", function () { agregar(false, ya); });
+  p.appendChild(ya); p.appendChild(boton("Cancelar", "simple", function () { n.hidden = true; abrir.hidden = false; caja(malo, "", null); })); n.appendChild(p);
+  return function () { return sp.value; };
+}
 // La ficha se arma con los campos del catálogo y se abre dentro de la fila que se cambia
 function fichaCat(x, donde) {
   cerrarFichaCat(); caja($("mensajeCatalogo"), "", null);
   var f = el("form", "ficha"), z = el("div", "campos"), lee = {}, malo = el("div"), pie = el("div", "pie");
   f.noValidate = true; malo.setAttribute("role", "alert");
   if (!x.fijo && catCual !== "periodo") f.appendChild(el("h2", "", CATALOGOS[catCual].nuevo.replace("+ ", "")));
+  var solos = [];
+  function acomodar(clase) { solos.forEach(function (s) { s[0].hidden = s[1] !== clase; }); }
   x.campos.forEach(function (c) {
     var id = "cat_" + c.k, d = el("div"), e, l;
+    if (c.solo) solos.push([d, c.solo]);
+    if (c.t === "persona") { d.className = "todo"; lee[c.k] = elegirPersona(d, c, malo); z.appendChild(d); return; }
+    if (c.t === "radio") {
+      d = el("fieldset", "todo"); d.appendChild(el("legend", "", c.r)); var u = el("div", "op");
+      c.op.forEach(function (o) { var b = el("label"), i = el("input"); i.type = "radio"; i.name = id; i.value = o[0]; i.checked = o[0] === c.v; i.onchange = function () { acomodar(o[0]); }; b.appendChild(i); b.appendChild(document.createTextNode(o[1])); u.appendChild(b); });
+      d.appendChild(u); z.appendChild(d); lee[c.k] = function () { return radio(id); }; return;
+    }
     if (c.t === "si") {
       l = el("label", "rec"); e = el("input"); e.type = "checkbox"; e.checked = !!c.v; l.appendChild(e);
       var s = el("span", "", c.r); if (c.ayuda) s.appendChild(el("small", "", c.ayuda)); l.appendChild(s); d.appendChild(l); d.className = "todo";
@@ -2957,24 +3061,20 @@ function fichaCat(x, donde) {
     } else {
       l = el("label", "t", c.r); l.htmlFor = id; d.appendChild(l);
       e = el(c.t === "sel" ? "select" : c.t === "largo" ? "textarea" : "input");
-      if (c.t === "sel") { c.op.forEach(function (o) { opcion(e, o[0], o[1]); }); if (c.otra) opcion(e, "*", c.otra); }
+      if (c.t === "sel") { c.op.forEach(function (o) { opcion(e, o[0], o[1]); }); }
       else if (c.t === "largo") e.rows = 3; else e.type = c.t;
       if (c.max) e.maxLength = c.max;
       e.value = c.v; e.disabled = !!c.bloqueado; e.autocomplete = "off"; d.appendChild(e);
       if (c.ayuda) d.appendChild(el("small", "nota", c.ayuda));
-      if (c.t === "text" || c.t === "largo" || c.otra) d.className = "todo";
+      if (c.t === "text" || c.t === "largo") d.className = "todo";
       lee[c.k] = function () { return c.bloqueado && c.crudo ? c.crudo : e.value.trim(); };
-      if (c.otra) {
-        var l2 = el("label", "t", "Nombre y apellido"), i = el("input"); i.type = "text"; i.id = id + "_otra"; i.maxLength = 80; i.autocomplete = "off"; l2.htmlFor = i.id; l2.style.marginTop = "14px"; l2.hidden = i.hidden = true;
-        d.appendChild(l2); d.appendChild(i);
-        e.onchange = function () { l2.hidden = i.hidden = e.value !== "*"; if (!i.hidden) i.focus(); };
-        lee[c.k] = function () { return e.value === "*" ? i.value.trim() || "?" : e.value; };
-      }
     }
     e.id = id; z.appendChild(d);
   });
-  f.appendChild(z);
-  function datosFicha() { var o = Object.assign({}, x.fijo || {}); Object.keys(lee).forEach(function (k) { o[k] = lee[k](); }); return o; }
+  f.appendChild(z); if (solos.length && lee.clase) acomodar(lee.clase());
+  function datosFicha() { var o = Object.assign({}, x.fijo || {}); Object.keys(lee).forEach(function (k) { o[k] = lee[k](); });
+    if ("clase" in o) { o.comunidad = o.clase === "COMUNIDAD"; if (!o.comunidad) { o.acogida = false; o.fija = ""; } }
+    return o; }
   function pedir(fn, d, b, espera, hecho, si) {
     ocupado(true, b, espera); caja(malo, "", null);
     servidor(fn, pase(), catCual, d).then(function (r) {
@@ -2987,7 +3087,7 @@ function fichaCat(x, donde) {
     }).catch(function (e) { ocupado(false, b); caja(malo, "mal", error(e)); });
   }
   var g = el("button", "si", "Guardar"); g.type = "submit"; pie.appendChild(g);
-  f.onsubmit = function (e) { e.preventDefault(); pedir("catGuardar", datosFicha(), g, "Guardando…", "Guardado.", "Sí, guardar"); };
+  f.onsubmit = function (e) { e.preventDefault(); if (lee.clase && !lee.clase()) return caja(malo, "mal", "Diga si es una misa diaria o de comunidad."); pedir("catGuardar", datosFicha(), g, "Guardando…", "Guardado.", "Sí, guardar"); };
   // Si cambia algo después de la pregunta, hay que volver a preguntar
   f.oninput = function () { caja(malo, "", null); };
   if (x.enlace) {
@@ -3013,6 +3113,293 @@ $("aCatalogos").onclick = function () { ir("vCatalogos"); };
 $("otroCatalogo").onclick = function () { ir(CATALOGOS[catCual].otro[1]); };
 $("nuevoCatalogo").onclick = function () { var c = CATALOGOS[catCual]; fichaCat({ campos: c.campos(c.vacia()) }, $("fichaCatalogo")).querySelector("input,select").focus(); };
 $("buscarCatalogo").oninput = pintarCatalogo;
+
+// ----- Santos patronos -----
+var santos = null;      // lo que ve la administración
+var listaSantos = null; // la lista para elegir
+function deMes(c) { return Number(c.slice(8)) + " de " + MES_TXT[c.slice(5, 7) - 1]; }
+function conAnio(c) { return diaLargo(c).toLowerCase() + " de " + c.slice(0, 4); }
+// Si ese año la liturgia lo mueve, lo omite o solo lo conmemora
+function textoAnio(x) {
+  var porque = x.motivo ? (x.amano ? ": " + x.motivo : ", porque " + x.motivo) : "";
+  if (x.como === "MUEVE") return "En " + x.anio + " la celebración se mueve al " + diaLargo(x.fecha).toLowerCase() + porque.replace(", porque ", ", porque el " + deMes(x.siempre) + " ") + ".";
+  if (x.como === "OMITE") return "En " + x.anio + " la celebración se omite" + porque.replace(", porque ", ", porque el " + deMes(x.siempre) + " ") + ". Ese año no se puede pedir la misa.";
+  if (x.como === "CONMEMORA") return "En " + x.anio + " solo se conmemora, porque el " + deMes(x.siempre) + " " + x.motivo + ". La misa es la del día, así que ese año no se puede pedir.";
+  return "";
+}
+function selFecha(donde, id, dia, mes) {
+  var d = el("div"), l = el("label", "t", "Día"), i = el("select"), e = el("div"), k = el("label", "t", "Mes"), m = el("select"), n;
+  i.id = id + "d"; l.htmlFor = i.id; m.id = id + "m"; k.htmlFor = m.id;
+  opcion(i, "", "Elija"); for (n = 1; n < 32; n++) opcion(i, n, n);
+  opcion(m, "", "Elija"); MES_TXT.forEach(function (t, j) { opcion(m, j + 1, mayuscula(t)); });
+  i.value = dia || ""; m.value = mes || "";
+  d.appendChild(l); d.appendChild(i); e.appendChild(k); e.appendChild(m); donde.appendChild(d); donde.appendChild(e);
+  return function () { return { dia: i.value, mes: m.value }; };
+}
+// Buscar en la lista. alElegir({ santo }) o, si no está o no tiene fecha, alElegir({ santo, nombre, dia, mes })
+function buscadorSanto(id, alElegir, dirigido) {
+  var z = el("div", "elige"), l = el("label", "t", "Busque el santo"), q = el("input"), r = el("div", "hallados"), pide = el("div");
+  q.type = "search"; q.id = id; l.htmlFor = id; q.placeholder = "Por ejemplo: Candelaria"; q.autocomplete = "off"; r.setAttribute("aria-live", "polite");
+  q.onkeydown = function (e) { if (e.key === "Enter") e.preventDefault(); };
+  z.appendChild(l); z.appendChild(q); z.appendChild(r); z.appendChild(pide);
+  function solicitar(s) {
+    pide.textContent = r.textContent = "";
+    var c = el("div", "campos"), nombre = s ? null : campo(c, id + "n", "Nombre del santo", "text", q.value.trim(), 80), fecha = selFecha(c, id + "f"), b;
+    pide.appendChild(el("p", "", s ? s.nombre + " está en la lista, pero falta su fecha. Escriba qué día lo celebran. La administración la revisa." : "Escriba el nombre y qué día se celebra. La administración lo revisa y lo agrega."));
+    pide.appendChild(c);
+    pide.appendChild(b = boton("Enviar solicitud", "si", function () { var f = fecha(); alElegir({ santo: s ? s.id : "", nombre: s ? s.nombre : nombre.value, dia: f.dia, mes: f.mes }, b); }));
+    b.style.marginTop = "12px";
+  }
+  function buscar() {
+    var t = limpio(q.value), partes = t.split(" "), hallados;
+    r.textContent = pide.textContent = "";
+    if (t.length < 3) return;
+    hallados = listaSantos.filter(function (s) { var n = limpio(s.nombre); return partes.every(function (p) { return n.indexOf(p) >= 0; }); });
+    hallados.sort(function (a, b) { return !a.cuando - !b.cuando || limpio(a.nombre).indexOf(t) - limpio(b.nombre).indexOf(t); });
+    hallados.slice(0, 8).forEach(function (s) {
+      var b = boton("", "", function () { if (s.cuando) alElegir({ santo: s.id }, b, s); else if (dirigido) caja(pide, "", "Ese santo todavía no tiene fecha. Póngasela primero en la lista de santos."); else solicitar(s); });
+      b.appendChild(el("b", "", s.nombre)); b.appendChild(el("small", "", s.cuando || "Falta su fecha")); r.appendChild(b);
+    });
+    if (hallados.length > 8) r.appendChild(el("p", "cuenta", "Hay " + (hallados.length - 8) + " más. Escriba otra palabra del nombre."));
+    if (!hallados.length) r.appendChild(el("p", "", "No está en la lista."));
+    if (!dirigido) r.appendChild(boton("No aparece: solicitar que se agregue", "simple", function () { solicitar(null); }));
+  }
+  q.oninput = buscar;
+  return z;
+}
+function traerLista() { return listaSantos ? Promise.resolve() : servidor("snLista", pase()).then(function (r) { listaSantos = r.santos; }); }
+
+// ----- En "Servicios de mi comunidad" -----
+function cajaSanto() {
+  var z = el("div"), n = pedido;
+  servidor("snMio", pase(), soy.nombre).then(function (r) { if (n === pedido) pintarMiSanto(z, r); })
+    .catch(function (e) { if (n === pedido && !/Pedido no válido/.test(error(e))) caja(z, "mal", error(e)); });
+  return z;
+}
+function pintarMiSanto(z, r) {
+  z.textContent = "";
+  r.comunidades.forEach(function (c) {
+    var t = el("section", "santo"), m = el("div"), varias = r.comunidades.length > 1;
+    m.setAttribute("role", "alert");
+    var pedir = function (fn, args, b, bien) {
+      ocupado(true, b, "Guardando…");
+      servidor.apply(null, [fn, pase(), soy.nombre].concat(args)).then(function () { return servidor("snMio", pase(), soy.nombre); })
+        .then(function (x) { ocupado(false, b); pintarMiSanto(z, x); var a = el("div"); z.insertBefore(a, z.firstChild); caja(a, "bien", bien); })
+        .catch(function (e) { ocupado(false, b); caja(m, "mal", error(e)); });
+    };
+    t.appendChild(el("p", "cuenta", "Santo patrono" + (varias ? " de " + titulo(c.nombre) : "")));
+    t.appendChild(el("h3", "", c.santo ? c.santo.nombre : "Santo no asignado"));
+    if (c.santo) t.appendChild(el("p", "", "Fecha de celebración: " + (/^\d/.test(c.santo.cuando) ? c.santo.cuando : c.santo.cuando.charAt(0).toLowerCase() + c.santo.cuando.slice(1)) + "."));
+    if (c.pedido) t.appendChild(el("p", "", c.pedido.estado === "PENDIENTE" ? "Pidió que se agregue a " + c.pedido.nombre + ". Falta que la administración lo apruebe." : "No se aprobó agregar a " + c.pedido.nombre + (c.pedido.respuesta ? ": " + c.pedido.respuesta : "") + "."));
+    c.fechas.forEach(function (x) { fechaSanto(t, c, x, pedir); });
+    var viva = c.fechas.some(function (x) { return x.misa && /^(PENDIENTE|APROBADA)$/.test(x.misa.estado); });
+    if (!viva) {
+      var d = el("div"), b = boton(c.santo ? "Cambiar de santo" : "Elegir santo", c.santo ? "simple" : "si", function () {
+        ocupado(true, b, "Cargando…");
+        traerLista().then(function () {
+          ocupado(false, b); b.hidden = true;
+          var q = buscadorSanto("santo" + c.id, function (s, boton1, ficha) { pedir("snElegir", [c.id, s], boton1, ficha ? "Guardado: " + ficha.nombre + "." : "Solicitud enviada a la administración."); });
+          d.appendChild(q); q.querySelector("input").focus();
+        }).catch(function (e) { ocupado(false, b); caja(m, "mal", error(e)); });
+      });
+      t.appendChild(b); t.appendChild(d);
+    }
+    t.appendChild(m); z.appendChild(t);
+  });
+}
+function fechaSanto(t, c, x, pedir) {
+  var nota = textoAnio(x);
+  if (nota) t.appendChild(el("p", "", nota));
+  if (!x.celebra) return;
+  if (x.como !== "MUEVE") t.appendChild(el("p", "", "Próxima celebración: " + conAnio(x.fecha) + "."));
+  x.coinciden.forEach(function (o) {
+    t.appendChild(el("p", "cuenta", "Ese día también celebra " + titulo(o.comunidad) + " (" + o.santo + ")." + (o.primero === "ellos" ? " Esa celebración tiene prioridad y escoge misa primero." : o.primero === "ustedes" ? " La celebración de ustedes tiene prioridad: escogen misa primero." : "")));
+  });
+  var m = x.misa, cual = m && "la misa de las " + hora12(m.hora);
+  if (m && m.estado === "APROBADA") { t.appendChild(el("p", "", "Su comunidad sirve en " + cual + ". Cuenta entre sus misas de " + MES_TXT[x.fecha.slice(5, 7) - 1] + ".")).style.fontWeight = "700"; return; }
+  if (m && m.estado === "PENDIENTE") {
+    t.appendChild(el("p", "", "Pidió " + cual + ". Falta que la administración la apruebe.")).style.fontWeight = "700";
+    var q = boton("Cancelar solicitud", "simple", function () { pedir("snCancelar", [m.id], q, "Solicitud cancelada."); });
+    t.appendChild(q); return;
+  }
+  if (m) t.appendChild(el("p", "", "No se aprobó " + cual + (m.respuesta ? ": " + m.respuesta : "") + "."));
+  if (x.cerrado) { t.appendChild(el("p", "", x.texto)); return; }
+  if (!x.misas.length) { t.appendChild(el("p", "", "Ese día no hay misas de siempre. Consulte con la administración.")); return; }
+  var f = el("form"), z = el("fieldset"), op = el("div", "op"), n = "misa" + c.id + x.anio, b = el("button", "si", "Solicitar misa");
+  z.appendChild(el("legend", "", "¿En cuál misa quieren servir?"));
+  x.misas.forEach(function (y) {
+    var l = el("label", y.ocupada ? "no" : ""), i = el("input"), s = el("span", "", hora12(y.ver) + (y.capilla ? ", en la capilla" : ""));
+    i.type = "radio"; i.name = n; i.value = y.hora; i.disabled = !!y.ocupada; if (y.ocupada) s.appendChild(el("small", "", y.ocupada));
+    l.appendChild(i); l.appendChild(s); op.appendChild(l);
+  });
+  z.appendChild(op); f.appendChild(z);
+  f.appendChild(el("p", "cuenta", "Puede pedirla hasta el " + conAnio(x.limite) + ". Cuenta entre las misas de su comunidad en " + MES_TXT[x.fecha.slice(5, 7) - 1] + "."));
+  b.type = "submit"; f.appendChild(b); f.style.marginBottom = "14px";
+  var malo = el("div"); malo.setAttribute("role", "alert"); f.appendChild(malo);
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    var i = f.querySelector("input:checked");
+    if (!i) { caja(malo, "mal", "Elija una misa."); return; }
+    pedir("snPedir", [c.id, x.fecha, i.value], b, yo.admin ? "Misa asignada." : "Solicitud enviada. Aquí verá cuando la administración la apruebe.");
+  };
+  t.appendChild(f);
+}
+
+// ----- Administración -----
+function abrirSantos(aviso) {
+  var n = ++pedido;
+  $("cuerpoSantos").hidden = true; caja($("mensajeSantos"), "bien", "Cargando…");
+  servidor("snCargar", pase()).then(function (r) { if (n === pedido) { $("buscarSanto").value = ""; pintarSantos(r); caja($("mensajeSantos"), "bien", aviso || null); } })
+    .catch(function (e) { if (n === pedido) caja($("mensajeSantos"), "mal", /Pedido no válido/.test(error(e)) ? "Falta instalar Santos en Apps Script: el archivo nuevo, Comunidades, Servicios y una Nueva versión." : error(e)); });
+}
+function mandarSantos(fn, args, b, donde, bien) {
+  ocupado(true, b, "Guardando…");
+  servidor.apply(null, [fn, pase()].concat(args)).then(function (r) { ocupado(false, b); pintarSantos(r); caja($("mensajeSantos"), "bien", bien); window.scrollTo(0, 0); })
+    .catch(function (e) { ocupado(false, b); caja(donde, "mal", error(e)); });
+}
+function pintarSantos(r) {
+  santos = r; $("cuerpoSantos").hidden = false; $("fichaSanto").textContent = "";
+  listaSantos = r.santos.filter(function (s) { return s.activo; });
+  pintarPorAprobar(); pintarSantosComunidades(); pintarListaSantos();
+}
+function pintarPorAprobar() {
+  var z = $("santosPorAprobar"); z.textContent = "";
+  if (!santos.porAprobar.length) return;
+  z.appendChild(el("h2", "", "Por aprobar"));
+  santos.porAprobar.forEach(function (x) {
+    var f = el("form", "paso"), m = el("div"), pie = el("div", "pie"), si = el("button", "si", "Aprobar"), no, lee = function () { return {}; }, c = el("div", "campos"), nombre, resp;
+    f.noValidate = true; m.setAttribute("role", "alert"); si.type = "submit";
+    f.appendChild(el("h3", "", x.tipo === "MISA" ? titulo(x.comunidad) + ": " + diaLargo(x.fecha).toLowerCase() + ", " + hora12(x.ver) : titulo(x.comunidad) + ": " + (x.enLista ? "fecha de " : "agregar a ") + x.nombre));
+    f.appendChild(el("p", "cuenta", (x.tipo === "MISA" ? "Misa de su santo, " + x.nombre + ". " : "") + "Solicitud de " + x.por + ", " + diaLargo(x.pedida).toLowerCase() + "."));
+    x.avisos.forEach(function (a) { f.appendChild(el("p", "", a)).style.fontWeight = "700"; });
+    if (x.tipo === "SANTO") {
+      nombre = campo(c, "pn" + x.id, "Nombre", "text", x.nombre, 80);
+      var fecha = selFecha(c, "pf" + x.id, x.dia, x.mes);
+      lee = function () { return Object.assign({ nombre: nombre.value }, fecha()); };
+    }
+    resp = campo(c, "pr" + x.id, "Si no lo aprueba, motivo que verá la comunidad", "text", "", 200); resp.parentNode.className = "todo";
+    f.appendChild(c);
+    f.onsubmit = function (e) { e.preventDefault(); mandarSantos("snResolver", [x.id, true, lee()], si, m, x.tipo === "MISA" ? "Misa aprobada. Se tomará en cuenta al programar " + MES_TXT[x.fecha.slice(5, 7) - 1] + "." : nombre.value + " ya está en la lista, y es el santo de " + titulo(x.comunidad) + "."); };
+    no = boton("No aprobar", "simple", function () { mandarSantos("snResolver", [x.id, false, { respuesta: resp.value }], no, m, "Solicitud no aprobada."); });
+    pie.appendChild(si); pie.appendChild(no); f.appendChild(m); f.appendChild(pie); z.appendChild(f);
+  });
+}
+function proximaDe(c) { return c.fechas.filter(function (x) { return x.celebra; }).pop(); }
+function pintarSantosComunidades() {
+  var z = $("santosComunidades"), con = santos.comunidades.filter(function (c) { return c.santo; }), orden = function (c) { var x = proximaDe(c); return x ? x.fecha : "9"; };
+  z.textContent = "";
+  $("cuentaSantos").textContent = con.length + " de " + santos.comunidades.length + " comunidades tienen santo.";
+  var filas = function (donde, l) { l.forEach(function (c) { donde.appendChild(filaSanto(c)); }); };
+  filas(z, con.sort(function (a, b) { return orden(a) < orden(b) ? -1 : 1; }));
+  var sin = santos.comunidades.filter(function (c) { return !c.santo; }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, "es"); });
+  if (sin.length) { var d = el("div"); filas(d, sin); var p = plegado("Sin santo todavía (" + sin.length + ")", d); p.open = !con.length; z.appendChild(p); }
+}
+function filaSanto(c) {
+  var f = el("div", "evento"), s = el("span"), b;
+  s.appendChild(el("b", "", titulo(c.nombre)));
+  s.appendChild(el("small", "", c.santo ? c.santo.nombre + ". " + c.santo.cuando + "." : c.pedido && c.pedido.estado === "PENDIENTE" ? "Pidió agregar a " + c.pedido.nombre : "Santo no asignado"));
+  c.fechas.forEach(function (x) {
+    var nota = textoAnio(x).replace(" Ese año no se puede pedir la misa.", "");
+    if (nota) s.appendChild(el("small", "", nota));
+    if (!x.celebra) return;
+    if (x.como !== "MUEVE") s.appendChild(el("small", "", "Próxima: " + conAnio(x.fecha) + "."));
+    x.coinciden.forEach(function (o) { s.appendChild(el("small", "", "Mismo día que " + titulo(o.comunidad) + (o.primero === "ellos" ? ", que escoge primero." : o.primero ? ", que escoge después." : "."))); });
+    var m = x.misa;
+    if (m && m.estado === "APROBADA") s.appendChild(el("span", "tag", "Sirve a las " + hora12(m.hora)));
+    else if (m && m.estado === "PENDIENTE") s.appendChild(el("span", "tag ojo", "Pidió las " + hora12(m.hora)));
+    else if (x.programado) s.appendChild(el("span", "tag no", "Mes ya programado"));
+    else s.appendChild(el("span", "tag no", x.cerrado ? "No pidió misa a tiempo" : "Puede pedir hasta el " + deMes(x.limite) + (x.limite.slice(0, 4) === santos.hoy.slice(0, 4) ? "" : " de " + x.limite.slice(0, 4))));
+  });
+  f.appendChild(s);
+  b = boton("Cambiar", "quitar", function () { b.hidden = true; f.appendChild(fichaComunidadSanto(c, function (x) { x.remove(); b.hidden = false; })); });
+  b.setAttribute("aria-label", "Cambiar " + titulo(c.nombre)); f.appendChild(b);
+  return f;
+}
+function fichaComunidadSanto(c, cerrar) {
+  var z = el("div", "ficha"), m = el("div"), pie = el("div", "pie"), hay = false;
+  m.setAttribute("role", "alert");
+  c.fechas.filter(function (x) { return x.celebra && !x.programado; }).forEach(function (x) {
+    var y = x.misa && /^(PENDIENTE|APROBADA)$/.test(x.misa.estado) ? x.misa : null;
+    if (y) {
+      hay = true;
+      if (y.estado === "APROBADA") { var q = boton("Quitar la misa de las " + hora12(y.hora), "", function () { mandarSantos("snResolver", [y.id, false, {}], q, m, "Misa quitada. Ya no se tomará en cuenta al programar."); }); z.appendChild(q); }
+      else z.appendChild(el("p", "", "Su solicitud está arriba, en Por aprobar."));
+      return;
+    }
+    var d = el("div", "campos"), e = el("div"), l = el("label", "t", "Asignarle una misa del " + diaLargo(x.fecha).toLowerCase()), sel = el("select"), b;
+    sel.id = "am" + c.id + x.anio; l.htmlFor = sel.id; opcion(sel, "", "Cargando…"); sel.disabled = true;
+    servidor("snMisas", pase(), x.fecha, c.id).then(function (r) {
+      sel.textContent = ""; sel.disabled = false; opcion(sel, "", r.misas.length ? "Elija una" : "Ese día no hay misas de siempre");
+      r.misas.forEach(function (h) { opcion(sel, h.hora, hora12(h.ver) + (h.capilla ? ", capilla" : "") + (h.ocupada ? ". " + h.ocupada : "")); sel.lastChild.disabled = !!h.ocupada; });
+    }).catch(function (r) { caja(m, "mal", error(r)); });
+    b = boton("Asignar misa", "", function () { if (!sel.value) { caja(m, "mal", "Elija la misa."); return; } mandarSantos("snPedir", ["", c.id, x.fecha, sel.value], b, m, "Misa asignada a " + titulo(c.nombre) + "."); });
+    e.appendChild(l); e.appendChild(sel); d.appendChild(e); z.appendChild(d); z.appendChild(b); b.style.marginTop = "10px";
+  });
+  if (!hay) {
+    z.appendChild(el("h3", "", c.santo ? "Cambiar de santo" : "Elegir santo")).style.marginTop = "14px";
+    z.appendChild(buscadorSanto("cs" + c.id, function (s, b, x) { mandarSantos("snPoner", [c.id, s.santo], b, m, titulo(c.nombre) + ": " + x.nombre + "."); }, true));
+    if (c.santo) { var n = boton("Dejar sin santo", "simple", function () { mandarSantos("snPoner", [c.id, ""], n, m, titulo(c.nombre) + " quedó sin santo."); }); pie.appendChild(n); }
+  }
+  pie.appendChild(boton("Cerrar", "simple", function () { cerrar(z); }));
+  z.appendChild(m); z.appendChild(pie);
+  return z;
+}
+function pintarListaSantos() {
+  var z = $("listaSantos"), t = limpio($("buscarSanto").value), l; z.textContent = "";
+  l = santos.santos.filter(function (s) { return !t || limpio(s.nombre + " " + s.cuando).indexOf(t) >= 0; });
+  $("cuentaLista").textContent = t ? plural(l.length, "resultado", "resultados") : santos.santos.length + " en la lista. " + santos.santos.filter(function (s) { return !s.cuando; }).length + " todavía sin fecha.";
+  if (!t) return;
+  l.slice(0, 20).forEach(function (s) {
+    var f = el("div", "evento"), d = el("span"), b;
+    d.appendChild(el("b", "", s.nombre)); d.appendChild(el("small", "", (s.cuando || "Falta su fecha") + ". " + mayuscula(s.rango.toLowerCase().replace("señor", "Señor")) + "."));
+    santos.cambios.filter(function (x) { return x.santo === s.id; }).forEach(function (x) { d.appendChild(el("small", "", x.anio + ": " + (x.fecha === "OMITE" ? "se omite" : diaLargo(x.fecha).toLowerCase()) + (x.motivo ? ". " + x.motivo : "") + ".")); });
+    if (!s.activo) d.appendChild(el("span", "tag no", "No sale en la lista"));
+    f.appendChild(d); b = boton("Cambiar", "quitar", function () { b.hidden = true; f.appendChild(fichaSanto(s, function (x) { x.remove(); b.hidden = false; })); });
+    b.setAttribute("aria-label", "Cambiar " + s.nombre); f.appendChild(b); z.appendChild(f);
+  });
+  if (l.length > 20) z.appendChild(el("p", "cuenta", "Se muestran 20. Escriba más del nombre."));
+}
+function fichaSanto(s, cerrar) {
+  var f = el("form", "ficha"), c = el("div", "campos"), m = el("div"), pie = el("div", "pie"), b = el("button", "si", "Guardar"), id = "fs" + (s ? s.id : "nuevo"), fecha = null, act = null;
+  f.noValidate = true; m.setAttribute("role", "alert"); b.type = "submit";
+  var nombre = campo(c, id + "n", "Nombre", "text", s ? s.nombre : "", 80), d = el("div"), l = el("label", "t", "Cómo se celebra"), r = el("select");
+  r.id = id + "r"; l.htmlFor = r.id; santos.rangos.forEach(function (x) { opcion(r, x, mayuscula(x.toLowerCase().replace("señor", "Señor"))); }); r.value = s ? s.rango : "MEMORIA LIBRE";
+  d.appendChild(l); d.appendChild(r); c.appendChild(d);
+  if (s && s.regla) c.appendChild(el("p", "todo", "Su fecha se calcula cada año: " + s.cuando.toLowerCase() + ".")); else fecha = selFecha(c, id + "f", s && s.dia, s && s.mes);
+  f.appendChild(c); f.appendChild(el("p", "cuenta", "Una celebración de mayor rango tiene prioridad. Una memoria no se celebra si cae en domingo o en Cuaresma."));
+  if (s) { var a = el("label", "rec"); act = el("input"); act.type = "checkbox"; act.checked = s.activo; a.appendChild(act); a.appendChild(document.createTextNode("Sale en la lista para elegir")); f.appendChild(a); }
+  f.onsubmit = function (e) { e.preventDefault(); mandarSantos("snGuardarSanto", [Object.assign({ id: s ? s.id : "", nombre: nombre.value, rango: r.value, activo: act ? act.checked : true }, fecha ? fecha() : {})], b, m, nombre.value + ": guardado."); };
+  pie.appendChild(b); pie.appendChild(boton("Cerrar", "simple", function () { cerrar(f); })); f.appendChild(m); f.appendChild(pie);
+  if (s && s.cuando) f.appendChild(plegado("Un año se celebra otro día", otroAnio(s)));
+  return f;
+}
+function otroAnio(s) {
+  var z = el("div"), c = el("div", "campos"), m = el("div"), d = el("div"), l = el("label", "t", "¿Qué pasa ese año?"), q = el("select"), id = "oa" + s.id, b;
+  m.setAttribute("role", "alert");
+  z.appendChild(el("p", "", "La página ya calcula cuándo se mueve o se omite. Use esto solo si la parroquia decide algo distinto."));
+  var anio = campo(c, id + "a", "Año", "text", String(Number(santos.hoy.slice(0, 4)) + 1), 4);
+  q.id = id + "q"; l.htmlFor = q.id; opcion(q, "OTRA", "Se celebra en esta fecha"); opcion(q, "OMITE", "No se celebra"); opcion(q, "", "Lo que diga el calendario");
+  d.appendChild(l); d.appendChild(q); c.appendChild(d);
+  var fecha = campo(c, id + "f", "Fecha", "date", "", 10), motivo = campo(c, id + "m", "Motivo que verá la comunidad", "text", "", 120);
+  q.onchange = function () { fecha.parentNode.hidden = q.value !== "OTRA"; motivo.parentNode.hidden = !q.value; };
+  b = boton("Guardar ese año", "", function () {
+    if (q.value === "OTRA" && !fecha.value) { caja(m, "mal", "Elija la fecha."); return; }
+    mandarSantos("snMover", [s.id, anio.value, q.value === "OTRA" ? fecha.value : q.value, motivo.value], b, m, s.nombre + ": guardado para " + anio.value + ".");
+  });
+  b.style.marginTop = "12px"; z.appendChild(c); z.appendChild(m); z.appendChild(b);
+  return z;
+}
+// En Programar el mes siguiente
+function santosDelMes(p, l) {
+  if (!l.length) return;
+  p.appendChild(el("p", "", "Misas de santo patrono:"));
+  var u = el("ul", "lista"), falta = l.some(function (x) { return !x.aprobada; });
+  l.forEach(function (x) { u.appendChild(el("li", "", titulo(x.comunidad) + ": " + diaLargo(x.fecha).toLowerCase() + ", " + hora12(x.hora) + ". " + x.santo + (x.aprobada ? "." : ". Falta aprobarla: sin eso no se toma en cuenta."))); });
+  p.appendChild(u);
+  if (falta) p.appendChild(boton("Aprobar en Santos patronos", "", function () { ir("vSantos"); })).style.marginRight = "12px";
+}
+$("buscarSanto").oninput = pintarListaSantos;
+$("nuevoSanto").onclick = function () { var z = $("fichaSanto"); z.textContent = ""; var f = fichaSanto(null, function (x) { x.remove(); }); z.appendChild(f); f.querySelector("input").focus(); };
 
 if (pase()) empezar().catch(noAbre); else pedirEntrada();
 </script>
