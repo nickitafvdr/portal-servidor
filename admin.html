@@ -213,7 +213,8 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 .viene .debe{font-weight:700;margin-top:8px}
 .viene button{margin-top:10px}
 .viene>span.capilla.capilla{display:flex;align-items:center;gap:6px}
-#fMaterial input{width:100%}
+#verCarpeta a{display:inline-block;border:2px solid var(--vino);border-radius:12px;padding:12px 16px;color:var(--vino);font-weight:700;text-decoration:none}
+#fMaterial input,#fCarpeta input{width:100%}
 #nombreMaterial,#datosMaterial,#listaMaterial,#materiales{overflow-wrap:anywhere}
 .material{border:2px solid var(--linea);border-radius:14px;padding:14px 18px;margin:14px 0}
 .material h2{font-size:21px;line-height:1.3;margin:0}.material .cuenta{margin:2px 0 8px}
@@ -657,6 +658,18 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
       <div class="pie"><button class="si" type="submit" id="guardarFormacion">Guardar</button><button class="simple" type="button" id="cancelarFormacion">Cancelar</button></div>
     </form>
     <div id="listaFormaciones"></div>
+    <h2>Carpeta de formaciones pasadas</h2>
+    <p>Ministros, acólitos, representantes y coordinadores la ven siempre al entrar. Lo que agregue en la carpeta les sale solo.</p>
+    <div id="verCarpeta"></div>
+    <details><summary>Cambiar la carpeta</summary>
+      <form id="fCarpeta" class="ficha" novalidate>
+        <label class="t" for="caEnlace">Enlace de la carpeta de Google Drive</label>
+        <input type="text" inputmode="url" id="caEnlace" maxlength="1000" autocomplete="off" placeholder="https://">
+        <p class="cuenta">La carpeta debe estar compartida como <b>Cualquier persona con el enlace</b>, solo para ver. Si lo deja vacío, no les sale.</p>
+        <div class="pie"><button class="si" type="submit" id="guardarCarpeta">Guardar</button></div>
+      </form>
+    </details>
+    <div id="mensajeCarpeta" role="alert"></div>
     <div id="deExcusas"></div>
   </section>
 
@@ -681,7 +694,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 
   <section id="vMaterial" hidden>
     <button class="simple" type="button" id="dejarMaterial">← Atrás</button>
-    <h1 tabindex="-1">Material de formaciones</h1>
+    <h1 tabindex="-1">Material de formaciones pasadas</h1>
     <div id="materiales"></div>
   </section>
 
@@ -2684,11 +2697,17 @@ function tarjetaViene(x) {
   return c;
 }
 // ----- Material de formaciones -----
-// El botón sale solo si hay algo que ver: en el inicio, o al final de "mi comunidad" para quien solo entra ahí
+// La carpeta de Drive y, debajo, lo que se anotó en cada formación. El botón sale en el inicio, o al final de "mi comunidad" para quien solo entra ahí
 function pintarMaterial() {
   document.querySelectorAll(".verMaterial").forEach(function (z) { z.remove(); });
-  var l = yo.agenda && yo.agenda.material || [], z = $("materiales"), b, m;
+  var l = yo.agenda && yo.agenda.material || [], carpeta = yo.agenda && yo.agenda.carpeta, z = $("materiales"), b, m;
   z.textContent = "";
+  if (carpeta) {
+    m = el("div", "material");
+    m.appendChild(el("h2", "", "Todas las formaciones"));
+    m.appendChild(el("p", "", "Presentaciones, documentos y manuales. Se abre en Google Drive: toque la carpeta del año y luego el archivo que quiera ver."));
+    m.appendChild(enlaceMaterial({ nombre: "Abrir la carpeta", enlace: carpeta })); z.appendChild(m);
+  }
   l.forEach(function (x) {
     var c = el("div", "material");
     c.appendChild(el("h2", "", x.nombre));
@@ -2696,10 +2715,10 @@ function pintarMaterial() {
     x.material.forEach(function (y) { c.appendChild(enlaceMaterial(y)); });
     z.appendChild(c);
   });
-  if (!l.length) return;
+  if (!l.length && !carpeta) return;
   b = boton("", "", function () { mostrar("vMaterial"); window.scrollTo(0, 0); });
-  b.appendChild(el("b", "", "Material de formaciones")); b.appendChild(el("small", "", "Presentaciones, videos y documentos para volver a ver"));
-  m = el("div", "verMaterial"); m.appendChild(el("h2", "", "Formaciones que ya pasaron")); m.appendChild(el("div", "menu")).appendChild(b);
+  b.appendChild(el("b", "", "Consultar material de formaciones pasadas")); b.appendChild(el("small", "", "Presentaciones, documentos y manuales de referencia"));
+  m = el("div", "verMaterial"); m.appendChild(el("h2", "", "Material de referencia")); m.appendChild(el("div", "menu")).appendChild(b);
   if (pantallaUnica === "vInicio") { b.className = "verMaterial"; b.style.margin = 0; $("portales").after(b); } else $(pantallaUnica).appendChild(m);
 }
 function enlaceMaterial(y) {
@@ -2763,6 +2782,7 @@ $("fExcusa").onsubmit = function (e) { e.preventDefault(); confirmarExcusa(); };
 function abrirFormaciones() {
   var n = ++pedido;
   cerrarFormacion(); $("nuevaFormacion").hidden = $("pasadaFormacion").hidden = true; $("listaFormaciones").textContent = ""; $("deExcusas").textContent = "";
+  caja($("mensajeCarpeta"), "", null); $("verCarpeta").textContent = "";
   caja($("mensajeFormaciones"), "bien", "Cargando las fechas…");
   servidor("foCargar", pase()).then(function (r) { if (n === pedido) { caja($("mensajeFormaciones"), "", null); pintarFormaciones(r); } })
     .catch(function (e) { if (n === pedido) caja($("mensajeFormaciones"), "mal", error(e)); });
@@ -2796,9 +2816,23 @@ function pintarFormaciones(r) {
     return c;
   };
   vienen.forEach(function (x) { z.appendChild(fila(x)); });
-  pintarDeExcusas(r);
+  pintarDeExcusas(r); pintarCarpeta(r.carpeta);
   if (pasaron.length) { var d = el("div"); pasaron.forEach(function (x) { d.appendChild(fila(x)); }); z.appendChild(plegado("Las que ya pasaron (" + pasaron.length + ")", d)); }
 }
+function pintarCarpeta(enlace) {
+  var z = $("verCarpeta"); z.textContent = "";
+  z.appendChild(enlace ? enlaceMaterial({ nombre: "Abrir la carpeta", enlace: enlace }) : el("p", "", "Ahora no hay carpeta: no les sale."));
+  $("caEnlace").value = enlace;
+}
+$("fCarpeta").oninput = function () { caja($("mensajeCarpeta"), "", null); };
+$("fCarpeta").onsubmit = function (e) {
+  e.preventDefault();
+  var b = $("guardarCarpeta"), l = $("caEnlace").value.trim();
+  if (l && !/^https:\/\//i.test(l)) return caja($("mensajeCarpeta"), "mal", "Pegue el enlace completo de la carpeta. Debe empezar con https://");
+  ocupado(true, b, "Guardando…");
+  servidor("foCarpeta", pase(), l).then(function (r) { ocupado(false, b); pintarCarpeta(r.carpeta); caja($("mensajeCarpeta"), "bien", l ? "Guardada. Toque Abrir la carpeta para comprobarla." : "Guardado. La carpeta ya no les sale."); })
+    .catch(function (f) { ocupado(false, b); caja($("mensajeCarpeta"), "mal", error(f)); });
+};
 function pintarDeExcusas(r) {
   var z = $("deExcusas"), m = el("div"), b;
   z.textContent = "";
@@ -2984,7 +3018,7 @@ $("noSoy").onclick = function () { pedido++; soy.nombre = ""; empezar().catch(no
 // ----- Catálogos: las hojas de configuración -----
 var cat = null, catCual = "";
 var DIAS_CAT = ["LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO", "DOMINGO"];
-var AJUSTE = { MODO_PRUEBA: "Modo de prueba", CORREO_PRUEBA: "Correo de pruebas", URL_PORTAL: "Dirección del portal", MES_PUBLICADO: "Último mes que ven los ministros", CORREO_EXCUSAS: "Correo que recibe las excusas", CORREO_EXCUSAS_COPIA: "Copia de las excusas" };
+var AJUSTE = { MODO_PRUEBA: "Modo de prueba", CORREO_PRUEBA: "Correo de pruebas", URL_PORTAL: "Dirección del portal", MES_PUBLICADO: "Último mes que ven los ministros", CORREO_EXCUSAS: "Correo que recibe las excusas", CORREO_EXCUSAS_COPIA: "Copia de las excusas", CARPETA_FORMACIONES: "Carpeta de formaciones pasadas" };
 function diaCat(d) { return d === "MIERCOLES" ? "Miércoles" : d === "SABADO" ? "Sábado" : titulo(d); }
 function misaCat(s) { return diaCat(s.dia) + " " + hora12(s.hora); }
 function corbataCat(color) { return cat.colores.corbatas.filter(function (x) { return x.color === color; })[0].corbata; }

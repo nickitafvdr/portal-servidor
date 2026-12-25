@@ -170,6 +170,7 @@ const verExcusa = x => {
 const agenda = () => D.agenda ? D.agenda.lista : (D.servicios ? D.servicios.lista : []).filter(x => !x.pasado)
   .map(x => ({ clase: "MISA", titulo: "Servicio de misa", fecha: x.fecha, hora: x.hora, capilla: x.capilla, ninos: x.ninos, color: x.color, lineas: [["Usted sirve como", x.rol]] }));
 const material = () => D.agenda && D.agenda.material || [];
+const carpeta = () => D.agenda && D.agenda.carpeta || "";
 const PRIMEROS = 4;
 const laExcusa = () => {
   const x = e.exc && agenda().find(y => y.id === e.exc.id);
@@ -194,9 +195,11 @@ const V = {
       ${comparte() ? `<p>Está como <b>${esc(D.persona.nombre)}</b>.</p>${ir("quien", `No soy ${primerNombre()}`, "atras")}` : ""}
       <div class="pend ${!m.abierto || D.actual ? "ok" : ""}">${caja}</div>
       ${l.length ? `<h2>Sus próximas fechas</h2>${(e.mas ? l : l.slice(0, PRIMEROS)).map(verViene).join("")}${resto > 0 ? `<button class="vermas" id="vermas" data-mas="1">${e.mas ? "Ver menos" : `Ver más (${resto})`}</button>` : ""}` : ""}
-      <div class="botones">${ir("servicios", "Ver mis servicios")}${D.comunidad ? `<a class="boton" href="${esc(D.comunidad.enlace)}" target="_blank" rel="noopener">Servicios de mi comunidad<small>${esc(D.comunidad.nombres.join(" y "))}. Le pedirá un código que llega a su correo.</small></a>` : ""}${material().length ? ir("material", "Material de formaciones") : ""}${ir("datos", "Mis datos")}</div>`;
+      <div class="botones">${ir("servicios", "Ver mis servicios")}${D.comunidad ? `<a class="boton" href="${esc(D.comunidad.enlace)}" target="_blank" rel="noopener">Servicios de mi comunidad<small>${esc(D.comunidad.nombres.join(" y "))}. Le pedirá un código que llega a su correo.</small></a>` : ""}${material().length || carpeta() ? ir("material", "Consultar material de formaciones pasadas") : ""}${ir("datos", "Mis datos")}</div>`;
   },
-  material: () => `${atras("inicio")}<h1 tabindex="-1">Material de formaciones</h1>` + material().map(x =>
+  material: () => `${atras("inicio")}<h1 tabindex="-1">Material de formaciones pasadas</h1>` +
+    (carpeta() ? `<div class="viene"><strong>Todas las formaciones</strong>Presentaciones, documentos y manuales. Se abre en Google Drive: toque la carpeta del año y luego el archivo que quiera ver.
+      <div class="botones"><a class="boton" href="${esc(carpeta())}" target="_blank" rel="noopener noreferrer">Abrir la carpeta</a></div></div>` : "") + material().map(x =>
     `<div class="viene"><strong>${esc(x.nombre)}</strong><span class="nota">${esc(x.titulo)}. ${esc(x.fecha)}.</span>
       <div class="botones">${x.material.map(m => `<a class="boton" href="${esc(m.enlace)}" target="_blank" rel="noopener noreferrer">${esc(m.nombre)}</a>`).join("")}</div></div>`).join(""),
   excusa() {
