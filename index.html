@@ -93,12 +93,14 @@ const SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfU
 // La clave personal va después de # para que no llegue al sitio que aloja esta página
 const CLAVE = (location.hash.match(/^#([a-f0-9]{32})$/) || ["", ""])[1];
 addEventListener("hashchange", () => location.reload());
+// Un administrador viendo este portal como otra persona (admin.html). No se usa la clave de nadie y nada se guarda
+const PRUEBA = (() => { try { return location.hash === "#prueba" && parent !== window && parent.pruebaPortal || null; } catch (err) { return null; } })();
 </script>
 <script>
 const PREF = ["Prefiero servir junto a mi esposo(a)", "Puedo servir sin mi esposo(a)"];
 const GRUPOS = ["Misas de la mañana", "Misas de la tarde", "Misas de sábado y domingo"];
 const app = document.getElementById("app");
-let clave = CLAVE;           // cambia si es de su esposo(a) y comparten correo
+let clave = PRUEBA ? PRUEBA.nombre : CLAVE;           // cambia si es de su esposo(a) y comparten correo
 let elegida = false;         // ya dijo quién es
 let D = null;                 // datos que manda el servidor
 let e = { v: "inicio" };      // lo que la persona va marcando
@@ -107,6 +109,7 @@ let e = { v: "inicio" };      // lo que la persona va marcando
 // Sin cookies: así Google no mezcla las cuentas que la persona tenga abiertas.
 // Como texto simple: Apps Script no acepta la consulta previa que exige el tipo JSON.
 async function servidor(fn, ...args) {
+  if (PRUEBA) return PRUEBA.servidor(fn, ...args);
   let r;
   try {
     const res = await fetch(SERVICIO, {
@@ -195,7 +198,7 @@ const V = {
       ${comparte() ? `<p>Está como <b>${esc(D.persona.nombre)}</b>.</p>${ir("quien", `No soy ${primerNombre()}`, "atras")}` : ""}
       <div class="pend ${!m.abierto || D.actual ? "ok" : ""}">${caja}</div>
       ${l.length ? `<h2>Sus próximas fechas</h2>${(e.mas ? l : l.slice(0, PRIMEROS)).map(verViene).join("")}${resto > 0 ? `<button class="vermas" id="vermas" data-mas="1">${e.mas ? "Ver menos" : `Ver más (${resto})`}</button>` : ""}` : ""}
-      <div class="botones">${ir("servicios", "Ver mis servicios")}${D.comunidad ? `<a class="boton" href="${esc(D.comunidad.enlace)}" target="_blank" rel="noopener">Servicios de mi comunidad<small>${esc(D.comunidad.nombres.join(" y "))}. Le pedirá un código que llega a su correo.</small></a>` : ""}${material().length || carpeta() ? ir("material", "Consultar material de formaciones pasadas") : ""}${ir("datos", "Mis datos")}</div>`;
+      <div class="botones">${ir("servicios", "Ver mis servicios")}${D.comunidad && PRUEBA ? (PRUEBA.comunidad ? `<button class="boton" data-comunidad="1">Servicios de mi comunidad<small>${esc(D.comunidad.nombres.join(" y "))}</small></button>` : "") : D.comunidad ? `<a class="boton" href="${esc(D.comunidad.enlace)}" target="_blank" rel="noopener">Servicios de mi comunidad<small>${esc(D.comunidad.nombres.join(" y "))}. Le pedirá un código que llega a su correo.</small></a>` : ""}${material().length || carpeta() ? ir("material", "Consultar material de formaciones pasadas") : ""}${ir("datos", "Mis datos")}</div>`;
   },
   material: () => `${atras("inicio")}<h1 tabindex="-1">Material de formaciones pasadas</h1>` +
     (carpeta() ? `<div class="viene"><strong>Todas las formaciones</strong>Presentaciones, documentos y manuales. Se abre en Google Drive: toque la carpeta del año y luego el archivo que quiera ver.
@@ -391,6 +394,7 @@ app.addEventListener("click", async ev => {
     app.querySelectorAll("button").forEach(x => { x.disabled = true; });
     return cargar();
   }
+  if (d.comunidad) return PRUEBA.comunidad();
   if (d.mas) {
     e.mas = !e.mas;
     ver();
@@ -426,7 +430,7 @@ app.addEventListener("change", ev => {
 // ---------- Inicio ----------
 let cargada = false;
 async function cargar() {
-  if (!CLAVE) { e.v = "sinEnlace"; return ver(); }
+  if (!CLAVE && !PRUEBA) { e.v = "sinEnlace"; return ver(); }
   try {
     const r = await servidor("portalCargar", clave);
     if (!r || !r.ok) { e.v = "sinEnlace"; return ver(); }

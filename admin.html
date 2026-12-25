@@ -171,6 +171,11 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 .tag.rep{background:#e2ecf8;color:#1b4a80}.tag.coo{background:#e1f1e5;color:#1c5a32}.tag.per{background:#eee6f7;color:#54308a}
 #ficha .permisos label{flex:1 1 260px}
 @media(max-width:560px){.tags{flex-direction:column;align-items:flex-end;max-width:45%}}
+#vPortal:not([hidden]){position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#fff;max-width:none;margin:0;padding:0}
+#vPortal .franja{background:var(--naranja);color:var(--tinta);padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:8px 12px;flex-wrap:wrap}
+#vPortal .franja button{min-height:44px;padding:6px 14px;border-color:var(--tinta)}
+#elPortal,#elPortal iframe{flex:1;width:100%;border:0;display:flex;min-height:0}
+#portalDe{outline:0}
 #comoQuien{position:sticky;top:0;z-index:5;background:var(--naranja);color:var(--tinta)}
 #comoQuien>div{max-width:760px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
 #soyQuien{background:var(--suave)}
@@ -510,7 +515,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
   <section id="vComo" hidden>
     <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
     <h1 tabindex="-1">Ver como otra persona</h1>
-    <p>Verá la página como la ve esa persona y podrá probar todo. <b>Es una prueba: nada se guarda en las hojas</b> y esa persona no recibe ningún aviso.</p>
+    <p>Verá la página, y el portal de los ministros, como la ve esa persona y podrá probar todo. <b>Es una prueba: nada se guarda en las hojas</b> y esa persona no recibe ningún aviso.</p>
     <div id="mensajeComo" role="alert"></div>
     <h2>Por permiso</h2>
     <div class="op" id="comoRoles">
@@ -520,9 +525,14 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
       <button type="button" data-rol="ADMIN_ROSARIO">Rosarios</button>
     </div>
     <h2>Por persona</h2>
-    <div class="barra"><input type="search" id="buscarComo" placeholder="Buscar por nombre o comunidad" aria-label="Buscar por nombre o comunidad"></div>
+    <div class="barra"><input type="search" id="buscarComo" placeholder="Nombre, comunidad o ministro" aria-label="Buscar por nombre, comunidad o ministro"></div>
     <p class="cuenta" id="cuentaComo" aria-live="polite"></p>
     <ul id="listaComo"></ul>
+  </section>
+
+  <section id="vPortal" hidden>
+    <div class="franja"><span>Así ve su portal <b id="portalDe" tabindex="-1"></b>. Es una prueba: nada se guarda.</span><button id="dejarPortal" type="button">← Su inicio</button><button id="dejarPrueba" type="button">Volver a mi cuenta</button></div>
+    <div id="elPortal"></div>
   </section>
   <section id="vRecordatorios" hidden>
     <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
@@ -889,7 +899,7 @@ var $ = function (id) { return document.getElementById(id); };
 var datos = { personas: [], comunidades: [] };
 var ficha = null;        // persona abierta, o null si es nueva
 var confirmado = false;
-var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion", "vMaterialDe", "vMaterial", "vExcusa", "vQuien", "vCatalogos", "vCatalogo", "vSantos"];
+var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vPortal", "vFormaciones", "vInvitacion", "vMaterialDe", "vMaterial", "vExcusa", "vQuien", "vCatalogos", "vCatalogo", "vSantos"];
 
 // Dirección de la aplicación web de Apps Script (termina en /exec)
 var SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfUwTSMH2zSNNP4_Xfa-I_ztYiQZhYdATOypd19bPNu1R7xxdA/exec";
@@ -928,7 +938,7 @@ async function servidor(fn, ...args) {
 function abrirRespuesta(r) {
   if (r.ok) return r.datos;
   if (/^SESION:/.test(r.error)) {
-    ponerPase("");
+    if (!como) ponerPase("");   // si termina una prueba, vuelve a su propia cuenta
     setTimeout(function () { pedirEntrada("Su sesión terminó. Entre de nuevo para continuar."); }, 0);
   }
   throw new Error(r.error.replace(/^SESION:\s*/, ""));
@@ -1255,9 +1265,9 @@ function empezar() {
     $("portales").textContent = "";
     r.portales.forEach(function (x) {
       var a = el(x.enlace ? "a" : "button");
-      if (x.enlace) { a.href = x.enlace; a.target = "_blank"; a.rel = "noopener noreferrer"; } else { a.type = "button"; a.disabled = true; }
+      if (x.enlace) { a.href = x.enlace; a.target = "_blank"; a.rel = "noopener noreferrer"; } else { a.type = "button"; a.onclick = function () { verPortal(x.nombre); }; }
       a.appendChild(el("b", "", r.portales.length > 1 ? "Servicios de " + titulo(x.nombre) : "Mis servicios de ministro"));
-      a.appendChild(el("small", "", x.enlace ? "Su portal: sus servicios y su disponibilidad" : "Su portal de ministro. En la prueba no se abre"));
+      a.appendChild(el("small", "", "Su portal: sus servicios y su disponibilidad"));
       $("portales").appendChild(a);
     });
     $("haySantos").textContent = r.santos ? plural(r.santos, "solicitud", "solicitudes") + " por aprobar" : ""; $("haySantos").hidden = !r.santos;
@@ -2332,7 +2342,7 @@ function pintarComo() {
   var ver = pueden.filter(function (p) { return !q || limpio(p.nombre + " " + p.que.map(queEs).join(" ")).indexOf(q) >= 0; });
   $("cuentaComo").textContent = plural(ver.length, "persona puede", "personas pueden") + " entrar. Quienes administran no salen aquí.";
   ver.forEach(function (p) {
-    var li = el("li"), b = boton("", "", function () { entrarComo({ correo: p.correo }, p.nombre, b); }), s = el("span", "q");
+    var li = el("li"), b = boton("", "", function () { entrarComo(p.ministro ? { ministro: p.ministro } : { correo: p.correo }, p.nombre, b); }), s = el("span", "q");
     s.appendChild(el("b", "", p.nombre)); s.appendChild(el("small", "", p.que.map(queEs).join(" · ")));
     b.appendChild(s); li.appendChild(b); z.appendChild(li);
   });
@@ -2343,18 +2353,47 @@ function entrarComo(a, nombre, b) {
   var listo = function () { ocupado(false, b); b.textContent = ""; hijos.forEach(function (h) { b.appendChild(h); }); };
   servidor("cmEntrarComo", pase(), a).then(function (r) {
     listo();
-    como = { pase: r.pase, nombre: nombre };
+    como = { pase: r.pase, nombre: nombre, solo: !!a.ministro };
     $("comoNombre").textContent = nombre; $("comoQuien").hidden = false;
-    return empezar().catch(noAbre);
+    return como.solo ? verPortal(nombre) : empezar().catch(noAbre);
   }).catch(function (e) { listo(); caja($("mensajeComo"), "mal", error(e)); });
 }
 function salirComo() {
   if (!como) return;
   servidor("adminSalir", como.pase).catch(function () {});
   como = null; pedido++;
+  cerrarPortal();
   $("comoQuien").hidden = true;
   empezar().catch(noAbre);
 }
+// El portal de ministros, dentro de esta página (index.html, en la misma carpeta).
+// Lo que pide pasa por aquí: el portal nunca recibe el pase ni el enlace personal.
+window.pruebaPortal = null;
+function verPortal(nombre) {
+  var f = el("iframe"), suPase = como.pase;
+  window.pruebaPortal = {
+    nombre: nombre,
+    comunidad: como.solo ? null : function () { cerrarPortal(); ir("vMiComunidad"); },
+    servidor: function (fn, quien) {
+      if (!como || como.pase !== suPase) return Promise.reject(new Error("La prueba terminó."));
+      $("portalDe").textContent = titulo(quien);
+      return servidor.apply(null, ["ecPortal", suPase, quien, fn].concat([].slice.call(arguments, 2)));
+    }
+  };
+  f.title = "Portal de " + titulo(nombre); f.src = "index.html#prueba";
+  $("elPortal").textContent = ""; $("elPortal").appendChild(f);
+  $("portalDe").textContent = titulo(nombre);
+  $("dejarPortal").hidden = como.solo;
+  document.body.style.overflow = "hidden";
+  mostrar("vPortal"); $("portalDe").focus();
+}
+function cerrarPortal() {
+  window.pruebaPortal = null;
+  $("elPortal").textContent = ""; $("vPortal").hidden = true;
+  document.body.style.overflow = "";
+}
+$("dejarPortal").onclick = function () { cerrarPortal(); empezar().catch(noAbre); };
+$("dejarPrueba").onclick = salirComo;
 $("buscarComo").oninput = pintarComo;
 document.querySelectorAll("#comoRoles button").forEach(function (b) { b.onclick = function () { entrarComo({ rol: b.dataset.rol }, "alguien con el permiso de " + b.textContent, b); }; });
 $("volverAMi").onclick = salirComo;
