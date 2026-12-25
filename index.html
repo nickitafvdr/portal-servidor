@@ -74,6 +74,8 @@ button:disabled{opacity:.6}
 .viene .flag{display:inline-block;font-weight:700;background:var(--vino);color:#fff;border-radius:10px;padding:4px 14px;margin:0 8px 8px 0}
 .viene .flag.aco{background:#1b4a80}
 .viene.acogida{background:#e2ecf8;border-color:#1b4a80}
+.color{display:flex;align-items:center;gap:10px;margin-top:8px}
+.color svg{flex:none}
 .vermas{margin-top:18px}
 select{font:500 20px/1.4 Montserrat,Arial,sans-serif;width:100%;padding:14px;border:2px solid var(--gris);border-radius:12px;color:inherit;background:#fff;margin-top:6px}
 select:focus-visible{outline:4px solid var(--naranja);outline-offset:2px}
@@ -145,10 +147,18 @@ const saludo = () => { const h = new Date().getHours(); return h < 12 ? "Buenos 
 
 // ---------- Pantallas ----------
 const enCapilla = x => x.capilla ? `<span class="capilla"><svg viewBox="0 0 20 22" width="22" height="24" fill="currentColor" aria-hidden="true"><path d="M9 0h2v2.2h2.2v2H11v2.6l8 5.4V22h-6v-6H7v6H1v-9.8l8-5.4V4.2H6.8v-2H9z"/></svg> En la Capilla de Adoración</span>` : x.ninos ? `<span class="capilla"><svg viewBox="0 0 20 22" width="22" height="24" fill="currentColor" aria-hidden="true"><path d="M10 0a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM1.500 6.500l5.500 3.200h6l5.500-3.200l1.300 2.300l-5.800 3.500v3l3 6.200h-3l-3-4.800l-3 4.800H5l3-6.200v-3L.2 8.800z"/></svg> Misa de niños</span>` : "";
+// Color litúrgico para todos; la corbata solo llega si quien sirve es hombre
+const TINTE = { VERDE: "#2e7d32", MORADO: "#6a1b9a", ROJO: "#c62828", ROSADO: "#e58fb0", BLANCO: "#ffffff" };
+const TELA = [[/dorad|amarill/, "#cf9d1f"], [/morad/, "#6a1b9a"], [/roj/, "#c62828"], [/verde/, "#2e7d32"], [/rosad/, "#e58fb0"], [/blanc/, "#ffffff"], [/negr/, "#222222"], [/azul/, "#1b4a80"]];
+const verColor = x => {
+  const c = x.color, tela = c && (TELA.find(t => t[0].test(c.corbata)) || [0, "#ffffff"])[1];
+  return !c ? "" : `<span class="color"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${TINTE[c.id] || "#ffffff"}" stroke="#5b5a59" stroke-width="1.5"/></svg><span>Color litúrgico: <b>${esc(c.nombre)}</b> (${esc(c.dia)})</span></span>` +
+    (c.corbata ? `<span class="color"><svg viewBox="0 0 24 24" width="24" height="24" fill="${tela}" stroke="#5b5a59" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M9 1h6l-1.4 5h-3.2zM10.4 6h3.2L16.5 18 12 23l-4.5-5z"/></svg><span>Corbata: <b>${esc(c.corbata)}</b></span></span>` : "");
+};
 // Una sola lista en orden de fecha: servicios, acogidas de su comunidad y formaciones
 const daAcogida = x => x.titulo === "Acogida" || x.lineas.some(l => /acogida/.test(l[1]));
 const verViene = x => x.clase === "MISA"
-  ? `<div class="viene ${x.titulo === "Acogida" ? "acogida" : ""}">${x.titulo === "Acogida" ? "" : `<span class="flag">${esc(x.titulo)}</span>`}${daAcogida(x) ? '<span class="flag aco">Acogida</span>' : ""}<strong>${esc(x.fecha)}</strong>${esc(x.hora)}${enCapilla(x)}${x.lineas.map(l => `<br>${esc(l[0])} <b>${esc(l[1])}</b>`).join("").replace(/^<br>/, enCapilla(x) ? "" : "<br>")}</div>`
+  ? `<div class="viene ${x.titulo === "Acogida" ? "acogida" : ""}">${x.titulo === "Acogida" ? "" : `<span class="flag">${esc(x.titulo)}</span>`}${daAcogida(x) ? '<span class="flag aco">Acogida</span>' : ""}<strong>${esc(x.fecha)}</strong>${esc(x.hora)}${enCapilla(x)}${x.lineas.map(l => `<br>${esc(l[0])} <b>${esc(l[1])}</b>`).join("").replace(/^<br>/, enCapilla(x) ? "" : "<br>")}${verColor(x)}</div>`
   : `<div class="viene forma"><span class="que">${esc(x.titulo)}</span><strong>${esc(x.fecha)}</strong>${x.hora ? esc(x.hora) + "<br>" : ""}<b>${esc(x.nombre)}</b>${x.lugar ? `<br>Lugar: ${esc(x.lugar)}` : ""}${x.detalle ? `<span class="nota">${esc(x.detalle)}</span>` : ""}${verExcusa(x)}</div>`;
 const verExcusa = x => {
   if (!x.obligatoria) return "";
@@ -158,7 +168,8 @@ const verExcusa = x => {
 };
 // Si el servidor todavía tiene la versión anterior, no manda la lista: se muestran solo los servicios
 const agenda = () => D.agenda ? D.agenda.lista : (D.servicios ? D.servicios.lista : []).filter(x => !x.pasado)
-  .map(x => ({ clase: "MISA", titulo: "Servicio de misa", fecha: x.fecha, hora: x.hora, capilla: x.capilla, ninos: x.ninos, lineas: [["Usted sirve como", x.rol]] }));
+  .map(x => ({ clase: "MISA", titulo: "Servicio de misa", fecha: x.fecha, hora: x.hora, capilla: x.capilla, ninos: x.ninos, color: x.color, lineas: [["Usted sirve como", x.rol]] }));
+const material = () => D.agenda && D.agenda.material || [];
 const PRIMEROS = 4;
 const laExcusa = () => {
   const x = e.exc && agenda().find(y => y.id === e.exc.id);
@@ -183,8 +194,11 @@ const V = {
       ${comparte() ? `<p>Está como <b>${esc(D.persona.nombre)}</b>.</p>${ir("quien", `No soy ${primerNombre()}`, "atras")}` : ""}
       <div class="pend ${!m.abierto || D.actual ? "ok" : ""}">${caja}</div>
       ${l.length ? `<h2>Sus próximas fechas</h2>${(e.mas ? l : l.slice(0, PRIMEROS)).map(verViene).join("")}${resto > 0 ? `<button class="vermas" id="vermas" data-mas="1">${e.mas ? "Ver menos" : `Ver más (${resto})`}</button>` : ""}` : ""}
-      <div class="botones">${ir("servicios", "Ver mis servicios")}${D.comunidad ? `<a class="boton" href="${esc(D.comunidad.enlace)}" target="_blank" rel="noopener">Servicios de mi comunidad<small>${esc(D.comunidad.nombres.join(" y "))}. Le pedirá un código que llega a su correo.</small></a>` : ""}${ir("datos", "Mis datos")}</div>`;
+      <div class="botones">${ir("servicios", "Ver mis servicios")}${D.comunidad ? `<a class="boton" href="${esc(D.comunidad.enlace)}" target="_blank" rel="noopener">Servicios de mi comunidad<small>${esc(D.comunidad.nombres.join(" y "))}. Le pedirá un código que llega a su correo.</small></a>` : ""}${material().length ? ir("material", "Material de formaciones") : ""}${ir("datos", "Mis datos")}</div>`;
   },
+  material: () => `${atras("inicio")}<h1 tabindex="-1">Material de formaciones</h1>` + material().map(x =>
+    `<div class="viene"><strong>${esc(x.nombre)}</strong><span class="nota">${esc(x.titulo)}. ${esc(x.fecha)}.</span>
+      <div class="botones">${x.material.map(m => `<a class="boton" href="${esc(m.enlace)}" target="_blank" rel="noopener noreferrer">${esc(m.nombre)}</a>`).join("")}</div></div>`).join(""),
   excusa() {
     const r = laExcusa();
     if (!r || r.p.excusa) return V.excusaLista();
@@ -218,7 +232,7 @@ const V = {
   },
   servicios() {
     const s = D.servicios, meses = s ? s.meses || [s.mes] : [], varios = meses.length > 1;
-    const fila = x => `<div class="serv ${x.pasado ? "pasado" : ""}"><strong>${esc(x.fecha)}</strong>${esc(x.hora)}${x.pasado ? " (ya pasó)" : ""}${enCapilla(x) || "<br>"}Usted sirve como <b>${esc(x.rol)}</b>${x.con.length ? `<br><span class="nota">Con ${esc(x.con.join(", "))}</span>` : ""}</div>`;
+    const fila = x => `<div class="serv ${x.pasado ? "pasado" : ""}"><strong>${esc(x.fecha)}</strong>${esc(x.hora)}${x.pasado ? " (ya pasó)" : ""}${enCapilla(x) || "<br>"}Usted sirve como <b>${esc(x.rol)}</b>${x.con.length ? `<br><span class="nota">Con ${esc(x.con.join(", "))}</span>` : ""}${verColor(x)}</div>`;
     const delMes = m => {
       const l = varios ? s.lista.filter(x => x.mes === m) : s.lista;
       return (varios ? `<h2 class="mes">${esc(m)}</h2>` : "") + (l.length ? l.map(fila).join("") : `<p>No tiene servicios programados en ${esc(m)}.</p>`);

@@ -213,6 +213,13 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 .viene .debe{font-weight:700;margin-top:8px}
 .viene button{margin-top:10px}
 .viene>span.capilla.capilla{display:flex;align-items:center;gap:6px}
+#fMaterial input{width:100%}
+#nombreMaterial,#datosMaterial,#listaMaterial,#materiales{overflow-wrap:anywhere}
+.material{border:2px solid var(--linea);border-radius:14px;padding:14px 18px;margin:14px 0}
+.material h2{font-size:21px;line-height:1.3;margin:0}.material .cuenta{margin:2px 0 8px}
+.material a{display:block;border:2px solid var(--vino);border-radius:12px;padding:12px 16px;margin-top:10px;color:var(--vino);font-weight:700;text-decoration:none}
+#pasadaFormacion{margin-top:12px}.material button{margin-top:12px}
+.verMaterial{margin-top:28px}
 .vermas{width:100%;margin-top:8px}
 #fExcusa textarea,#fExcusa select,#fExcusa input[type=text]{width:100%}
 .viene small,.evento .detalle{white-space:pre-line}
@@ -280,7 +287,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
     <section id="vInicio" hidden>
     <h1 tabindex="-1">¿Qué necesita hacer?</h1>
     <div class="menu">
-      <button type="button" id="irComunidad" data-ir="vMiComunidad" hidden><b>Servicios de mi comunidad</b><small id="deCual"></small></button>
+      <button type="button" id="irComunidad" data-ir="vMiComunidad" hidden><b>Mi comunidad</b><small id="deCual"></small></button>
       <div id="portales"></div>
       <button type="button" data-para="admin" data-ir="vServicios"><b>Ver servicios</b><small>De hoy, del mes o entre dos fechas</small></button>
       <button type="button" data-para="admin" data-ir="vExtracto"><b>Extracto semanal</b><small>Revisarlo y enviarlo a comunidades y ministros</small></button>
@@ -291,7 +298,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
       <button type="button" data-para="admin" data-ir="vFormaciones"><b>Formaciones y retiros</b><small>Fechas para ministros, representantes o ambos</small><span class="tag ojo" id="hayFormaciones" hidden></span></button>
       <button type="button" data-para="admin" data-ir="vRecordatorios"><b>Recordatorios</b><small>Correos automáticos: cuándo salen, qué dicen y a quién le llegaron</small></button>
       <button type="button" data-para="admin" data-ir="vComunidades"><b>Comunidades</b><small>Sus representantes, coordinadores y miembros</small><span class="tag ojo" id="hayComunidades" hidden></span></button>
-      <button type="button" data-para="admin" data-ir="vSantos"><b>Santos patronos</b><small>El santo de cada comunidad y la misa de ese día</small><span class="tag ojo" id="haySantos" hidden></span></button>
+      <button type="button" data-para="admin" data-ir="vSantos"><b>Santos patronos</b><small>El santo o la celebración de cada comunidad, y la misa de ese día</small><span class="tag ojo" id="haySantos" hidden></span></button>
       <button type="button" data-para="admin" data-ir="vLista"><b>Personas</b><small>Agregar, corregir, y dar permisos. Aquí están los ministros</small></button>
       <button type="button" data-para="admin" data-ir="vCatalogos"><b>Catálogos</b><small>Misas, responsables, tipos de evento, fechas y ajustes del portal</small></button>
       <button type="button" data-para="admin" data-ir="vComo"><b>Ver como otra persona</b><small>Probar lo que ve cada quien, sin guardar nada</small></button>
@@ -461,7 +468,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 
   <section id="vMiComunidad" hidden>
     <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
-    <h1 tabindex="-1">Servicios de mi comunidad</h1>
+    <h1 tabindex="-1">Mi comunidad</h1>
     <div id="mensajeMiComunidad" role="alert"></div>
     <div id="misMisas"></div>
   </section>
@@ -618,9 +625,10 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
   <section id="vFormaciones" hidden>
     <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
     <h1 tabindex="-1">Formaciones y retiros</h1>
-    <p>Cada quien ve sus próximas fechas al entrar. No cambian la asignación de servicios. Las formaciones y los retiros son obligatorios: quien no pueda ir envía su excusa. Si quiere avisar por correo, toque <b>Invitar</b> en esa fecha.</p>
+    <p>Cada quien ve sus próximas fechas al entrar. No cambian la asignación de servicios. Las formaciones y los retiros son obligatorios: quien no pueda ir envía su excusa. Si quiere avisar por correo, toque <b>Invitar</b> en esa fecha. Para compartir la presentación o el video, toque <b>Material</b>.</p>
     <div id="mensajeFormaciones" role="alert"></div>
     <button type="button" class="si" id="nuevaFormacion" hidden>+ Agregar fecha</button>
+    <button type="button" id="pasadaFormacion" hidden>+ Agregar una que ya pasó</button>
     <form id="fFormacion" class="ficha" novalidate hidden>
       <h2 id="tituloFormacion" tabindex="-1"></h2>
       <fieldset><legend>¿Qué es?</legend><div class="op cortas">
@@ -650,6 +658,31 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
     </form>
     <div id="listaFormaciones"></div>
     <div id="deExcusas"></div>
+  </section>
+
+  <section id="vMaterialDe" hidden>
+    <button class="simple" data-ir="vFormaciones" type="button">← Formaciones y retiros</button>
+    <h1 tabindex="-1">Material</h1>
+    <h2 id="nombreMaterial"></h2>
+    <p id="datosMaterial"></p>
+    <div id="mensajeMaterial" role="alert"></div>
+    <div id="listaMaterial"></div>
+    <form id="fMaterial" class="ficha" novalidate>
+      <h2>Agregar material</h2>
+      <label class="t" for="maNombre">¿Qué es?</label>
+      <input type="text" id="maNombre" maxlength="80" autocomplete="off" placeholder="Presentación, video, documento">
+      <label class="t" for="maEnlace">Enlace</label>
+      <input type="text" inputmode="url" id="maEnlace" maxlength="1000" autocomplete="off" placeholder="https://">
+      <p class="cuenta">Si está en Google Drive: abra el archivo, toque <b>Compartir</b>, elija <b>Cualquier persona con el enlace</b> y copie el enlace. Si no, a las personas les pedirá permiso.</p>
+      <div id="mensajeNuevoMaterial" role="alert"></div>
+      <div class="pie"><button class="si" type="submit" id="guardarMaterial">Agregar</button></div>
+    </form>
+  </section>
+
+  <section id="vMaterial" hidden>
+    <button class="simple" type="button" id="dejarMaterial">← Atrás</button>
+    <h1 tabindex="-1">Material de formaciones</h1>
+    <div id="materiales"></div>
   </section>
 
   <section id="vQuien" hidden>
@@ -711,14 +744,14 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
   <section id="vSantos" hidden>
     <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
     <h1 tabindex="-1">Santos patronos</h1>
-    <p>Cada comunidad puede pedir una misa el día de su santo, si ese año la liturgia lo celebra. La fecha de cierre es la misma del formulario de disponibilidad de los ministros.</p>
+    <p>Cada comunidad puede pedir una misa el día de su santo o celebración, si ese año la liturgia lo celebra. La fecha de cierre es la misma del formulario de disponibilidad de los ministros.</p>
     <div id="mensajeSantos" role="alert"></div>
     <div id="cuerpoSantos" hidden>
       <div id="santosPorAprobar"></div>
       <h2>Comunidades</h2>
       <p class="cuenta" id="cuentaSantos"></p>
       <div id="santosComunidades"></div>
-      <h2>Lista de santos</h2>
+      <h2>Lista de santos y celebraciones</h2>
       <p>Aquí se corrige la fecha de un santo, cómo se celebra, o si un año cae en otro día.</p>
       <div class="barra"><input type="search" id="buscarSanto" placeholder="Buscar santo" aria-label="Buscar santo"><button type="button" class="si" id="nuevoSanto">+ Agregar santo</button></div>
       <div id="fichaSanto"></div>
@@ -843,7 +876,7 @@ var $ = function (id) { return document.getElementById(id); };
 var datos = { personas: [], comunidades: [] };
 var ficha = null;        // persona abierta, o null si es nueva
 var confirmado = false;
-var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion", "vExcusa", "vQuien", "vCatalogos", "vCatalogo", "vSantos"];
+var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion", "vMaterialDe", "vMaterial", "vExcusa", "vQuien", "vCatalogos", "vCatalogo", "vSantos"];
 
 // Dirección de la aplicación web de Apps Script (termina en /exec)
 var SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfUwTSMH2zSNNP4_Xfa-I_ztYiQZhYdATOypd19bPNu1R7xxdA/exec";
@@ -1203,7 +1236,7 @@ function empezar() {
     document.querySelectorAll("[data-para]").forEach(function (b) { b.hidden = !(r.admin || (b.dataset.para === "rosarios" && r.rosarios) || (b.dataset.para === "eventos" && r.eventos.length)); });
     $("cualesEventos").textContent = r.admin ? "APASE, fin de semana solidario, Centro MIR, misas adicionales" : "Agregar, cambiar o borrar: " + r.eventos.map(nombreEvento).join(" y ");
     $("irComunidad").hidden = !r.comunidades.length;
-    $("deCual").textContent = r.comunidades.map(function (c) { return titulo(c.nombre); }).join(" y ");
+    $("deCual").textContent = r.comunidades.map(function (c) { return titulo(c.nombre); }).join(" y ") + ". Sus servicios, y su santo o celebración";
     $("hayComunidades").textContent = r.solicitudes ? plural(r.solicitudes, "solicitud", "solicitudes") + " por aprobar" : "";
     $("hayComunidades").hidden = !r.solicitudes;
     $("portales").textContent = "";
@@ -1964,7 +1997,7 @@ $("probar").onclick = probar;
 $("enviarComunidades").onclick = function () { pedirEnvioSemanal("comunidades", "Comunidades"); };
 $("enviarMinistros").onclick = function () { pedirEnvioSemanal("ministros", "Ministros"); };
 
-// ----- Servicios de mi comunidad (representantes y coordinadores) -----
+// ----- Mi comunidad (representantes y coordinadores) -----
 function tarjetaMisa(m, comunidad) {
   var c = el("div", "misa" + (m.sirve ? "" : " acogida")), d = el("dl");
   if (comunidad) c.appendChild(el("b", "", comunidad));
@@ -2002,11 +2035,11 @@ function pintarMiComunidad() {
     c.misas.forEach(function (m) { misas.push({ orden: m.fecha + " " + m.hora, fecha: m.fecha, hacer: function () { return tarjetaMisa(m, varias && titulo(c.nombre)); } }); });
   });
   donde.appendChild(cajaSanto());
-  donde.appendChild(el("p", "cuenta", "Programación publicada hasta " + r.hasta + "."));
   vienen = misas.filter(function (m) { return m.fecha >= r.hoy; }); pasaron = misas.filter(function (m) { return m.fecha < r.hoy; });
   if (pantallaUnica === "vMiComunidad") laAgenda().forEach(function (x) { vienen.push({ orden: x.orden, hacer: function () { return tarjetaViene(x); } }); });
   var orden = function (a, b) { return a.orden < b.orden ? -1 : a.orden > b.orden ? 1 : 0; };
-  donde.appendChild(el("h2", "", "Próximas fechas"));
+  donde.appendChild(el("h2", "", pantallaUnica === "vMiComunidad" ? "Próximos servicios y formaciones" : "Próximos servicios"));
+  donde.appendChild(el("p", "cuenta", "Programación publicada hasta " + r.hasta + "."));
   if (!vienen.length) donde.appendChild(el("p", "", "Por ahora no tiene servicios programados."));
   conVerMas(donde, vienen.sort(orden).map(function (m) { return m.hacer(); }));
   if (pasaron.length) {
@@ -2604,6 +2637,7 @@ function conVerMas(donde, tarjetas) {
 }
 // En el inicio. Quien solo entra a ver su comunidad tiene la lista en esa pantalla (abrirMiComunidad)
 function pintarAgenda() {
+  pintarMaterial();
   document.querySelectorAll(".proximas").forEach(function (z) { z.remove(); });
   var l = laAgenda();
   if (!l.length || pantallaUnica === "vMiComunidad") return;
@@ -2629,6 +2663,10 @@ function tarjetaViene(x) {
     c.appendChild(el("h3", "", x.fecha + ", " + horaCorta(x.hora)));
     if (x.capilla || x.ninos) c.appendChild(iconoMisa(x.ninos));
     x.lineas.forEach(function (l) { var s = el("span", "", l[0] + " "); s.appendChild(el("strong", "", l[1])); c.appendChild(s); });
+    if (x.color) {
+      var q = el("span", "", "Color litúrgico: "); q.appendChild(el("strong", "", x.color.nombre)); q.appendChild(document.createTextNode(" (" + x.color.dia + ")")); c.appendChild(q);
+      if (x.color.corbata) { q = el("span", "", "Corbata: "); q.appendChild(el("strong", "", x.color.corbata)); c.appendChild(q); }
+    }
     return c;
   }
   c = resumenFo(x);
@@ -2645,6 +2683,31 @@ function tarjetaViene(x) {
   });
   return c;
 }
+// ----- Material de formaciones -----
+// El botón sale solo si hay algo que ver: en el inicio, o al final de "mi comunidad" para quien solo entra ahí
+function pintarMaterial() {
+  document.querySelectorAll(".verMaterial").forEach(function (z) { z.remove(); });
+  var l = yo.agenda && yo.agenda.material || [], z = $("materiales"), b, m;
+  z.textContent = "";
+  l.forEach(function (x) {
+    var c = el("div", "material");
+    c.appendChild(el("h2", "", x.nombre));
+    c.appendChild(el("p", "cuenta", x.titulo + ". " + x.fecha + "."));
+    x.material.forEach(function (y) { c.appendChild(enlaceMaterial(y)); });
+    z.appendChild(c);
+  });
+  if (!l.length) return;
+  b = boton("", "", function () { mostrar("vMaterial"); window.scrollTo(0, 0); });
+  b.appendChild(el("b", "", "Material de formaciones")); b.appendChild(el("small", "", "Presentaciones, videos y documentos para volver a ver"));
+  m = el("div", "verMaterial"); m.appendChild(el("h2", "", "Formaciones que ya pasaron")); m.appendChild(el("div", "menu")).appendChild(b);
+  if (pantallaUnica === "vInicio") { b.className = "verMaterial"; b.style.margin = 0; $("portales").after(b); } else $(pantallaUnica).appendChild(m);
+}
+function enlaceMaterial(y) {
+  var a = el("a", "", y.nombre);
+  a.href = y.enlace; a.target = "_blank"; a.rel = "noopener noreferrer";
+  return a;
+}
+$("dejarMaterial").onclick = function () { mostrar(pantallaUnica); window.scrollTo(0, 0); };
 // ----- Excusa -----
 var excusa = null;
 function abrirExcusa(x, p) {
@@ -2699,13 +2762,13 @@ $("fExcusa").onsubmit = function (e) { e.preventDefault(); confirmarExcusa(); };
 // ----- Formaciones y retiros (administradores) -----
 function abrirFormaciones() {
   var n = ++pedido;
-  cerrarFormacion(); $("nuevaFormacion").hidden = true; $("listaFormaciones").textContent = ""; $("deExcusas").textContent = "";
+  cerrarFormacion(); $("nuevaFormacion").hidden = $("pasadaFormacion").hidden = true; $("listaFormaciones").textContent = ""; $("deExcusas").textContent = "";
   caja($("mensajeFormaciones"), "bien", "Cargando las fechas…");
   servidor("foCargar", pase()).then(function (r) { if (n === pedido) { caja($("mensajeFormaciones"), "", null); pintarFormaciones(r); } })
     .catch(function (e) { if (n === pedido) caja($("mensajeFormaciones"), "mal", error(e)); });
 }
 function pintarFormaciones(r) {
-  $("nuevaFormacion").hidden = false;
+  $("nuevaFormacion").hidden = $("pasadaFormacion").hidden = false;
   var z = $("listaFormaciones"), vienen = r.lista.filter(function (x) { return x.hasta >= r.hoy; }), pasaron = r.lista.filter(function (x) { return x.hasta < r.hoy; }).reverse();
   contarFormaciones(vienen.length);
   z.textContent = "";
@@ -2714,15 +2777,16 @@ function pintarFormaciones(r) {
   var fila = function (x) {
     var c = el("div", "evento"), s = el("span");
     s.appendChild(el("b", "", nombreFo(x)));
-    s.appendChild(el("small", "", cuandoFo(x) + (x.lugar ? ". " + x.lugar : "")));
+    s.appendChild(el("small", "", cuandoFo(x) + (x.hasta < r.hoy ? " (" + x.hasta.slice(0, 4) + ")" : "") + (x.lugar ? ". " + x.lugar : "")));
     if (x.detalle) s.appendChild(el("small", "detalle", x.detalle));
     s.appendChild(el("small", "", "Para: " + PARA_FO[x.para].toLowerCase()));
     if (x.invitados) { var w = el("small"); w.appendChild(el("span", "tag " + (x.cambio ? "ojo" : "coo"), x.cambio ? "Cambió después de invitar" : "Invitación enviada: " + plural(x.invitados, "correo", "correos"))); s.appendChild(w); }
     c.appendChild(s);
     if (x.hasta >= r.hoy) { var i = boton("Invitar", "quitar", function () { abrirInvitacion(x.id); }); i.setAttribute("aria-label", "Invitar a " + x.nombre); c.appendChild(i); }
-    c.appendChild(boton("Cambiar", "quitar", function () { abrirFormacion(x); }));
+    var ma = boton("Material" + (x.material.length ? " (" + x.material.length + ")" : ""), "quitar", function () { abrirMaterialDe(x); }); ma.setAttribute("aria-label", "Material de " + x.nombre); c.appendChild(ma);
+    c.appendChild(boton("Cambiar", "quitar", function () { abrirFormacion(x, x.hasta < r.hoy); }));
     var b = boton("Borrar", "quitar", function () {
-      if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = "Sí, borrar"; if (x.invitados && x.hasta >= r.hoy) caja($("mensajeFormaciones"), "", "Ya se envió la invitación de " + x.nombre + ". Al borrarla no se les avisa: si se canceló, avíseles usted."); return; }
+      if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = "Sí, borrar"; if (x.invitados && x.hasta >= r.hoy) caja($("mensajeFormaciones"), "", "Ya se envió la invitación de " + x.nombre + ". Al borrarla no se les avisa: si se canceló, avíseles usted."); else if (x.material.length) caja($("mensajeFormaciones"), "", "Al borrar " + x.nombre + " también se quita su material de la página. Los archivos no se borran."); return; }
       ocupado(true, b, "Borrando…");
       servidor("foBorrar", pase(), x.id).then(function (y) { ocupado(false, b); cerrarFormacion(); pintarFormaciones(y); caja($("mensajeFormaciones"), "bien", x.nombre + ": borrada. Ya no le sale a nadie."); window.scrollTo(0, 0); })
         .catch(function (e) { ocupado(false, b); caja($("mensajeFormaciones"), "mal", error(e)); });
@@ -2769,34 +2833,85 @@ function excusasDe(x) {
 function contarFormaciones(n) {
   $("hayFormaciones").textContent = n ? plural(n, "próxima", "próximas") : ""; $("hayFormaciones").hidden = !n;
 }
-function cerrarFormacion() { formacion = null; $("fFormacion").hidden = true; $("nuevaFormacion").hidden = false; }
-function abrirFormacion(x) {
-  formacion = x;
-  $("tituloFormacion").textContent = x ? "Cambiar " + x.nombre : "Agregar fecha";
+function cerrarFormacion() { formacion = null; $("fFormacion").hidden = true; $("nuevaFormacion").hidden = $("pasadaFormacion").hidden = false; }
+var yaPaso = false;   // se anota o se cambia una que ya fue
+function abrirFormacion(x, pasada) {
+  formacion = x; yaPaso = !!pasada;
+  $("tituloFormacion").textContent = x ? "Cambiar " + x.nombre : pasada ? "Agregar una que ya pasó" : "Agregar fecha";
   marcar("foTipo", x ? x.tipo : "FORMACION"); marcar("foPara", x ? x.para : "");
   $("foNombre").value = x ? x.nombre : ""; $("foDesde").value = x ? x.desde : ""; $("foHasta").value = x && x.hasta !== x.desde ? x.hasta : "";
   $("foHora").value = x ? x.hora : ""; $("foTermina").value = x ? x.termina : ""; $("foLugar").value = x ? x.lugar : ""; $("foDetalle").value = x ? x.detalle : "";
   $("foVarios").checked = !!x && x.hasta !== x.desde;
   $("cajaFoHasta").hidden = !$("foVarios").checked;
   caja($("mensajeFormacion"), "", null); caja($("mensajeFormaciones"), "", null);
-  $("fFormacion").hidden = false; $("nuevaFormacion").hidden = true;
+  $("fFormacion").hidden = false; $("nuevaFormacion").hidden = $("pasadaFormacion").hidden = true;
   $("fFormacion").scrollIntoView(); $("tituloFormacion").focus({ preventScroll: true });
 }
 function guardarFormacion() {
   var varios = $("foVarios").checked, b = $("guardarFormacion");
-  var x = { id: formacion ? formacion.id : "", tipo: radio("foTipo"), para: radio("foPara"), nombre: $("foNombre").value.trim(), desde: $("foDesde").value, hasta: varios ? $("foHasta").value : $("foDesde").value,
+  var x = { id: formacion ? formacion.id : "", pasada: yaPaso, tipo: radio("foTipo"), para: radio("foPara"), nombre: $("foNombre").value.trim(), desde: $("foDesde").value, hasta: varios ? $("foHasta").value : $("foDesde").value,
     hora: $("foHora").value, termina: $("foTermina").value, lugar: $("foLugar").value.trim(), detalle: $("foDetalle").value.trim() };
   var falta = !x.para ? "Elija para quién es." : !x.nombre ? "Escriba el nombre." : !x.desde ? "Elija la fecha." : varios && !x.hasta ? "Elija el último día." : "";
   if (falta) return caja($("mensajeFormacion"), "mal", falta);
   ocupado(true, b, "Guardando…");
   servidor("foGuardar", pase(), x).then(function (r) {
     ocupado(false, b); cerrarFormacion(); pintarFormaciones(r);
+    if (x.pasada) {
+      // Una que ya pasó se anota para ponerle su material: se sigue de una vez ahí
+      var nueva = !x.id && r.lista.filter(function (q) { return q.desde === x.desde && q.para === x.para; }).sort(function (p, q) { return q.id - p.id; })[0];
+      if (nueva) { abrirMaterialDe(nueva); return caja($("mensajeMaterial"), "bien", "Guardada. Ahora agregue el material."); }
+      caja($("mensajeFormaciones"), "bien", x.nombre + ": guardada."); return window.scrollTo(0, 0);
+    }
     var y = r.lista.find(function (q) { return q.id === x.id; }), t = [x.nombre + ", " + diaLargo(x.desde).toLowerCase() + ": guardada. La verán al entrar: " + PARA_FO[x.para].toLowerCase() + "."];
     if (y && y.cambio && y.hasta >= r.hoy) t.push("Ya había enviado la invitación con los datos anteriores. Para avisarles del cambio, toque Invitar en esa fecha.");
     caja($("mensajeFormaciones"), "bien", t);
     window.scrollTo(0, 0);
   }).catch(function (e) { ocupado(false, b); caja($("mensajeFormacion"), "mal", error(e)); });
 }
+// ----- Material de una formación -----
+var conMaterial = null;
+function abrirMaterialDe(x) {
+  $("maNombre").value = $("maEnlace").value = "";
+  caja($("mensajeMaterial"), "", null); caja($("mensajeNuevoMaterial"), "", null);
+  pintarMaterialDe(x); mostrar("vMaterialDe"); window.scrollTo(0, 0);
+}
+function pintarMaterialDe(x) {
+  var z = $("listaMaterial");
+  conMaterial = x;
+  $("nombreMaterial").textContent = nombreFo(x);
+  $("datosMaterial").textContent = fechasEvento(x) + " de " + x.hasta.slice(0, 4) + ". Lo verán: " + PARA_FO[x.para].toLowerCase() + ", desde el día de la formación.";
+  z.textContent = "";
+  if (!x.material.length) z.appendChild(el("p", "", "Todavía no tiene material."));
+  x.material.forEach(function (y) {
+    var c = el("div", "material"), b;
+    c.appendChild(enlaceMaterial(y));
+    b = boton("Quitar", "quitar", function () {
+      if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = "Sí, quitar"; return; }
+      ocupado(true, b, "Quitando…");
+      servidor("foQuitarMaterial", pase(), y.id).then(function (r) { ocupado(false, b); trasMaterial(r, y.nombre + ": ya no sale. El archivo no se borró."); })
+        .catch(function (e) { ocupado(false, b); caja($("mensajeMaterial"), "mal", error(e)); });
+    });
+    b.setAttribute("aria-label", "Quitar " + y.nombre); c.appendChild(b); z.appendChild(c);
+  });
+}
+function trasMaterial(r, texto) {
+  var x = r.lista.find(function (q) { return q.id === conMaterial.id; });
+  pintarFormaciones(r);
+  if (!x) return mostrar("vFormaciones");
+  pintarMaterialDe(x); caja($("mensajeMaterial"), "bien", texto); window.scrollTo(0, 0);
+}
+$("fMaterial").oninput = function () { caja($("mensajeNuevoMaterial"), "", null); };
+$("fMaterial").onsubmit = function (e) {
+  e.preventDefault();
+  var b = $("guardarMaterial"), n = $("maNombre").value.trim(), l = $("maEnlace").value.trim();
+  var falta = !n ? "Escriba qué es, por ejemplo: Presentación." : !/^https:\/\//i.test(l) ? "Pegue el enlace completo. Debe empezar con https://" : "";
+  if (falta) return caja($("mensajeNuevoMaterial"), "mal", falta);
+  ocupado(true, b, "Guardando…");
+  servidor("foMaterial", pase(), conMaterial.id, { nombre: n, enlace: l }).then(function (r) {
+    ocupado(false, b); $("maNombre").value = $("maEnlace").value = "";
+    trasMaterial(r, [n + ": agregado.", "Tóquelo para comprobar que abre bien."]);
+  }).catch(function (f) { ocupado(false, b); caja($("mensajeNuevoMaterial"), "mal", error(f)); });
+};
 // ----- Invitación por correo -----
 var invita = null;
 function abrirInvitacion(id, listo) {
@@ -2859,6 +2974,7 @@ function enviarInvitaciones() {
   });
 }
 $("nuevaFormacion").onclick = function () { abrirFormacion(null); };
+$("pasadaFormacion").onclick = function () { abrirFormacion(null, true); };
 $("cancelarFormacion").onclick = cerrarFormacion;
 $("fFormacion").oninput = function () { caja($("mensajeFormacion"), "", null); };
 $("foVarios").onchange = function () { $("cajaFoHasta").hidden = !this.checked; };
@@ -2871,6 +2987,7 @@ var DIAS_CAT = ["LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO", "
 var AJUSTE = { MODO_PRUEBA: "Modo de prueba", CORREO_PRUEBA: "Correo de pruebas", URL_PORTAL: "Dirección del portal", MES_PUBLICADO: "Último mes que ven los ministros", CORREO_EXCUSAS: "Correo que recibe las excusas", CORREO_EXCUSAS_COPIA: "Copia de las excusas" };
 function diaCat(d) { return d === "MIERCOLES" ? "Miércoles" : d === "SABADO" ? "Sábado" : titulo(d); }
 function misaCat(s) { return diaCat(s.dia) + " " + hora12(s.hora); }
+function corbataCat(color) { return cat.colores.corbatas.filter(function (x) { return x.color === color; })[0].corbata; }
 function porMisa(a, b) { return DIAS_CAT.indexOf(a.dia) - DIAS_CAT.indexOf(b.dia) || (a.hora < b.hora ? -1 : 1); }
 function pares(l, f) { return l.map(function (x) { return [x, f ? f(x) : x]; }); }
 function textoEn(k, r, v, mas) { return Object.assign({ k: k, r: r, v: v, t: "text" }, mas || {}); }
@@ -2923,6 +3040,16 @@ var CATALOGOS = {
         campos: CATALOGOS.eventos.campos({ nombre: titulo(e.nombre), activo: e.activo, fijo: e.fijo ? "El sistema usa este nombre: no se puede cambiar." : e.usos ? "Ya tiene fechas con este nombre: no se puede cambiar." : "", crudo: e.nombre }) };
     }); },
     campos: function (e) { return [textoEn("nombre", "Nombre", e.nombre, { max: 60, ayuda: e.fijo, bloqueado: !!e.fijo, crudo: e.crudo }), { k: "activo", r: "Sale en la lista al agregar un evento", t: "si", v: e.activo }]; } },
+  colores: { titulo: "Colores y corbatas", hoja: "CONFIG_CORBATAS", que: "La corbata de cada color litúrgico, y los días distintos", nuevo: "+ Agregar día distinto", borra: "Borrar este día",
+    nota: "El color de cada misa sale solo del calendario litúrgico. Los acólitos y ministros lo ven en sus servicios, y los hombres ven también la corbata. Si un día la parroquia usa otro color u otra corbata, agréguelo aquí.",
+    vacia: function () { return { fecha: "", color: "", corbata: "", motivo: "" }; },
+    filas: function () { var c = cat.colores;
+      return c.corbatas.map(function (x) { return { titulo: mayuscula(x.color.toLowerCase()), grupo: "Corbata de cada color", detalle: ["Corbata " + x.corbata], etiquetas: [], fijo: { de: x.color },
+        campos: [textoEn("corbata", "Corbata con " + x.color.toLowerCase(), x.corbata, { max: 40 })] }; })
+      .concat(c.dias.map(function (x) { return { titulo: diaLargo(x.fecha), grupo: "Días distintos", detalle: [mayuscula(x.color.toLowerCase()) + ". Corbata " + (x.corbata || corbataCat(x.color)), x.motivo], etiquetas: [], fijo: { antes: x.fecha }, borrable: true, campos: CATALOGOS.colores.campos(x) }; }))
+      .concat(c.proximos.map(function (x) { return { titulo: diaLargo(x.fecha), grupo: "Próximos 14 días", detalle: [mayuscula(x.color.toLowerCase()) + ": " + x.dia], etiquetas: [], soloVer: true }; })); },
+    campos: function (x) { return [{ k: "fecha", r: "Día", t: "date", v: x.fecha }, { k: "color", r: "Color litúrgico", t: "sel", v: x.color, op: (x.color ? [] : [["", "Elija uno"]]).concat(cat.colores.corbatas.map(function (y) { return [y.color, mayuscula(y.color.toLowerCase())]; })) },
+      textoEn("corbata", "Corbata (opcional)", x.corbata, { max: 40, ayuda: "Si la deja vacía, es la de ese color." }), textoEn("motivo", "Qué se celebra (opcional)", x.motivo, { max: 80, ayuda: "Los ministros lo ven junto al color." })]; } },
   roles: { titulo: "Roles", hoja: "CONFIG_ROLES", que: "Nombre y descripción de cada permiso", otro: ["Ir a Personas", "vLista"],
     nota: "Los permisos se dan a cada quien en Personas. Aquí se cambia cómo se llaman. No se agregan roles, porque un rol nuevo no abre nada mientras no se programe qué permite.",
     filas: function () { return cat.roles.map(function (r) {
@@ -2942,7 +3069,7 @@ var CATALOGOS = {
         campos: [{ k: "activo", r: "Su enlace funciona", t: "si", v: l.activo }, { k: "enviar", r: "Incluirle en el próximo envío general", ayuda: "Es la columna ENVIAR. Ese envío se hace en Apps Script, con enviarEnlaces.", t: "si", v: l.enviar }] };
     }); } }
 };
-var ORDEN_CAT = ["periodo", "servicios", "responsables", "eventos", "ajustes", "enlaces", "roles", "reglas"];
+var ORDEN_CAT = ["periodo", "servicios", "responsables", "eventos", "colores", "ajustes", "enlaces", "roles", "reglas"];
 
 function abrirCatalogos() {
   var n = ++pedido, m = $("menuCatalogos"); m.textContent = "";
@@ -2951,6 +3078,7 @@ function abrirCatalogos() {
     if (n !== pedido) return;
     cat = r; caja($("mensajeCatalogos"), "", null);
     ORDEN_CAT.forEach(function (k) {
+      if (k === "colores" && !cat.colores) return;   // el archivo Santos todavía es el anterior
       var b = boton("", "", function () { abrirCatalogo(k); });
       b.appendChild(el("b", "", CATALOGOS[k].titulo)); b.appendChild(el("small", "", CATALOGOS[k].que)); m.appendChild(b);
     });
@@ -2978,6 +3106,7 @@ function pintarCatalogo() {
     if (x.ayuda) s.appendChild(el("small", "", x.ayuda));
     x.etiquetas.filter(Boolean).forEach(function (t) { s.appendChild(el("span", "tag " + t[1], t[0])); });
     f.appendChild(s);
+    if (x.soloVer) { d.appendChild(f); f.appendChild(s); return; }
     var b = boton("Cambiar", "quitar", function () { var h = fichaCat(x, f); b.hidden = true; h.scrollIntoView({ block: "nearest" }); });
     b.setAttribute("aria-label", "Cambiar " + x.titulo);
     f.appendChild(b); d.appendChild(f);
@@ -3116,6 +3245,8 @@ $("buscarCatalogo").oninput = pintarCatalogo;
 
 // ----- Santos patronos -----
 var santos = null;      // lo que ve la administración
+// Para buscar: "cristi" encuentra "Christi"
+function comoSuena(t) { return limpio(t).replace(/CHR/g, "CR"); }
 var listaSantos = null; // la lista para elegir
 function deMes(c) { return Number(c.slice(8)) + " de " + MES_TXT[c.slice(5, 7) - 1]; }
 function conAnio(c) { return diaLargo(c).toLowerCase() + " de " + c.slice(0, 4); }
@@ -3138,38 +3269,42 @@ function selFecha(donde, id, dia, mes) {
 }
 // Buscar en la lista. alElegir({ santo }) o, si no está o no tiene fecha, alElegir({ santo, nombre, dia, mes })
 function buscadorSanto(id, alElegir, dirigido) {
-  var z = el("div", "elige"), l = el("label", "t", "Busque el santo"), q = el("input"), r = el("div", "hallados"), pide = el("div");
-  q.type = "search"; q.id = id; l.htmlFor = id; q.placeholder = "Por ejemplo: Candelaria"; q.autocomplete = "off"; r.setAttribute("aria-live", "polite");
+  var z = el("div", "elige"), l = el("label", "t", "Busque el santo o la celebración"), q = el("input"), r = el("div", "hallados"), pide = el("div");
+  q.type = "search"; q.id = id; l.htmlFor = id; q.placeholder = "Por ejemplo: Candelaria o Navidad"; q.autocomplete = "off"; r.setAttribute("aria-live", "polite");
   q.onkeydown = function (e) { if (e.key === "Enter") e.preventDefault(); };
   z.appendChild(l); z.appendChild(q); z.appendChild(r); z.appendChild(pide);
   function solicitar(s) {
     pide.textContent = r.textContent = "";
-    var c = el("div", "campos"), nombre = s ? null : campo(c, id + "n", "Nombre del santo", "text", q.value.trim(), 80), fecha = selFecha(c, id + "f"), b;
+    var c = el("div", "campos"), nombre = s ? null : campo(c, id + "n", "Nombre del santo o la celebración", "text", q.value.trim(), 80), fecha = selFecha(c, id + "f"), b;
     pide.appendChild(el("p", "", s ? s.nombre + " está en la lista, pero falta su fecha. Escriba qué día lo celebran. La administración la revisa." : "Escriba el nombre y qué día se celebra. La administración lo revisa y lo agrega."));
     pide.appendChild(c);
     pide.appendChild(b = boton("Enviar solicitud", "si", function () { var f = fecha(); alElegir({ santo: s ? s.id : "", nombre: s ? s.nombre : nombre.value, dia: f.dia, mes: f.mes }, b); }));
     b.style.marginTop = "12px";
   }
   function buscar() {
-    var t = limpio(q.value), partes = t.split(" "), hallados;
-    r.textContent = pide.textContent = "";
+    var t = comoSuena(q.value), partes = t.split(" "), hallados;
+    r.textContent = pide.textContent = ""; todas.hidden = t.length >= 3;
     if (t.length < 3) return;
-    hallados = listaSantos.filter(function (s) { var n = limpio(s.nombre); return partes.every(function (p) { return n.indexOf(p) >= 0; }); });
-    hallados.sort(function (a, b) { return !a.cuando - !b.cuando || limpio(a.nombre).indexOf(t) - limpio(b.nombre).indexOf(t); });
-    hallados.slice(0, 8).forEach(function (s) {
-      var b = boton("", "", function () { if (s.cuando) alElegir({ santo: s.id }, b, s); else if (dirigido) caja(pide, "", "Ese santo todavía no tiene fecha. Póngasela primero en la lista de santos."); else solicitar(s); });
-      b.appendChild(el("b", "", s.nombre)); b.appendChild(el("small", "", s.cuando || "Falta su fecha")); r.appendChild(b);
-    });
+    hallados = listaSantos.filter(function (s) { var n = comoSuena(s.nombre); return partes.every(function (p) { return n.indexOf(p) >= 0; }); });
+    hallados.sort(function (a, b) { return !a.cuando - !b.cuando || comoSuena(a.nombre).indexOf(t) - comoSuena(b.nombre).indexOf(t); });
+    hallados.slice(0, 8).forEach(function (s) { ponerSanto(r, s); });
     if (hallados.length > 8) r.appendChild(el("p", "cuenta", "Hay " + (hallados.length - 8) + " más. Escriba otra palabra del nombre."));
     if (!hallados.length) r.appendChild(el("p", "", "No está en la lista."));
     if (!dirigido) r.appendChild(boton("No aparece: solicitar que se agregue", "simple", function () { solicitar(null); }));
   }
+  function ponerSanto(r, s) {
+      var b = boton("", "", function () { if (s.cuando) alElegir({ santo: s.id }, b, s); else if (dirigido) caja(pide, "", "Ese santo todavía no tiene fecha. Póngasela primero en la lista de santos."); else solicitar(s); });
+      b.appendChild(el("b", "", s.nombre)); b.appendChild(el("small", "", s.cuando || "Falta su fecha")); r.appendChild(b);
+  }
+  var cuales = el("div", "hallados"), todas = plegado("Ver celebraciones: Navidad, Pentecostés, Corpus Christi…", cuales);
+  listaSantos.filter(function (s) { return s.principal; }).sort(function (a, b) { return a.principal - b.principal; }).forEach(function (s) { ponerSanto(cuales, s); });
+  z.insertBefore(todas, r);
   q.oninput = buscar;
   return z;
 }
 function traerLista() { return listaSantos ? Promise.resolve() : servidor("snLista", pase()).then(function (r) { listaSantos = r.santos; }); }
 
-// ----- En "Servicios de mi comunidad" -----
+// ----- En "Mi comunidad" -----
 function cajaSanto() {
   var z = el("div"), n = pedido;
   servidor("snMio", pase(), soy.nombre).then(function (r) { if (n === pedido) pintarMiSanto(z, r); })
@@ -3178,23 +3313,24 @@ function cajaSanto() {
 }
 function pintarMiSanto(z, r) {
   z.textContent = "";
+  if (r.comunidades.length) z.appendChild(el("h2", "", "Nuestro santo o celebración"));
   r.comunidades.forEach(function (c) {
     var t = el("section", "santo"), m = el("div"), varias = r.comunidades.length > 1;
     m.setAttribute("role", "alert");
     var pedir = function (fn, args, b, bien) {
       ocupado(true, b, "Guardando…");
       servidor.apply(null, [fn, pase(), soy.nombre].concat(args)).then(function () { return servidor("snMio", pase(), soy.nombre); })
-        .then(function (x) { ocupado(false, b); pintarMiSanto(z, x); var a = el("div"); z.insertBefore(a, z.firstChild); caja(a, "bien", bien); })
+        .then(function (x) { ocupado(false, b); pintarMiSanto(z, x); var a = el("div"); z.insertBefore(a, z.children[1]); caja(a, "bien", bien); })
         .catch(function (e) { ocupado(false, b); caja(m, "mal", error(e)); });
     };
-    t.appendChild(el("p", "cuenta", "Santo patrono" + (varias ? " de " + titulo(c.nombre) : "")));
+    if (varias) t.appendChild(el("p", "cuenta", titulo(c.nombre)));
     t.appendChild(el("h3", "", c.santo ? c.santo.nombre : "Santo no asignado"));
     if (c.santo) t.appendChild(el("p", "", "Fecha de celebración: " + (/^\d/.test(c.santo.cuando) ? c.santo.cuando : c.santo.cuando.charAt(0).toLowerCase() + c.santo.cuando.slice(1)) + "."));
     if (c.pedido) t.appendChild(el("p", "", c.pedido.estado === "PENDIENTE" ? "Pidió que se agregue a " + c.pedido.nombre + ". Falta que la administración lo apruebe." : "No se aprobó agregar a " + c.pedido.nombre + (c.pedido.respuesta ? ": " + c.pedido.respuesta : "") + "."));
     c.fechas.forEach(function (x) { fechaSanto(t, c, x, pedir); });
     var viva = c.fechas.some(function (x) { return x.misa && /^(PENDIENTE|APROBADA)$/.test(x.misa.estado); });
     if (!viva) {
-      var d = el("div"), b = boton(c.santo ? "Cambiar de santo" : "Elegir santo", c.santo ? "simple" : "si", function () {
+      var d = el("div"), b = boton(c.santo ? "Cambiar santo o celebración" : "Elegir santo o celebración", c.santo ? "simple" : "si", function () {
         ocupado(true, b, "Cargando…");
         traerLista().then(function () {
           ocupado(false, b); b.hidden = true;
@@ -3216,6 +3352,11 @@ function fechaSanto(t, c, x, pedir) {
     t.appendChild(el("p", "cuenta", "Ese día también celebra " + titulo(o.comunidad) + " (" + o.santo + ")." + (o.primero === "ellos" ? " Esa celebración tiene prioridad y escoge misa primero." : o.primero === "ustedes" ? " La celebración de ustedes tiene prioridad: escogen misa primero." : "")));
   });
   var m = x.misa, cual = m && "la misa de las " + hora12(m.hora);
+  if (m && m.cambio && /^(PENDIENTE|APROBADA)$/.test(m.estado)) {
+    t.appendChild(el("p", "", "Ese día cambió el horario y ya no hay misa a las " + hora12(m.hora) + ".")).style.fontWeight = "700";
+    var o = boton(x.cerrado ? "Quitar esa misa" : "Escoger otra misa", "si", function () { pedir("snCancelar", [m.id], o, x.cerrado ? "Misa quitada." : "Ahora escoja otra misa."); });
+    t.appendChild(o); return;
+  }
   if (m && m.estado === "APROBADA") { t.appendChild(el("p", "", "Su comunidad sirve en " + cual + ". Cuenta entre sus misas de " + MES_TXT[x.fecha.slice(5, 7) - 1] + ".")).style.fontWeight = "700"; return; }
   if (m && m.estado === "PENDIENTE") {
     t.appendChild(el("p", "", "Pidió " + cual + ". Falta que la administración la apruebe.")).style.fontWeight = "700";
@@ -3234,6 +3375,7 @@ function fechaSanto(t, c, x, pedir) {
   });
   z.appendChild(op); f.appendChild(z);
   f.appendChild(el("p", "cuenta", "Puede pedirla hasta el " + conAnio(x.limite) + ". Cuenta entre las misas de su comunidad en " + MES_TXT[x.fecha.slice(5, 7) - 1] + "."));
+  if (x.puedeCambiar) f.appendChild(el("p", "cuenta", "Ese día es solemnidad y las horas de misa pueden cambiar. Si cambian, aquí se lo avisamos."));
   b.type = "submit"; f.appendChild(b); f.style.marginBottom = "14px";
   var malo = el("div"); malo.setAttribute("role", "alert"); f.appendChild(malo);
   f.onsubmit = function (e) {
@@ -3270,7 +3412,7 @@ function pintarPorAprobar() {
     var f = el("form", "paso"), m = el("div"), pie = el("div", "pie"), si = el("button", "si", "Aprobar"), no, lee = function () { return {}; }, c = el("div", "campos"), nombre, resp;
     f.noValidate = true; m.setAttribute("role", "alert"); si.type = "submit";
     f.appendChild(el("h3", "", x.tipo === "MISA" ? titulo(x.comunidad) + ": " + diaLargo(x.fecha).toLowerCase() + ", " + hora12(x.ver) : titulo(x.comunidad) + ": " + (x.enLista ? "fecha de " : "agregar a ") + x.nombre));
-    f.appendChild(el("p", "cuenta", (x.tipo === "MISA" ? "Misa de su santo, " + x.nombre + ". " : "") + "Solicitud de " + x.por + ", " + diaLargo(x.pedida).toLowerCase() + "."));
+    f.appendChild(el("p", "cuenta", (x.tipo === "MISA" ? "Misa de su día, " + x.nombre + ". " : "") + "Solicitud de " + x.por + ", " + diaLargo(x.pedida).toLowerCase() + "."));
     x.avisos.forEach(function (a) { f.appendChild(el("p", "", a)).style.fontWeight = "700"; });
     if (x.tipo === "SANTO") {
       nombre = campo(c, "pn" + x.id, "Nombre", "text", x.nombre, 80);
@@ -3305,7 +3447,8 @@ function filaSanto(c) {
     if (x.como !== "MUEVE") s.appendChild(el("small", "", "Próxima: " + conAnio(x.fecha) + "."));
     x.coinciden.forEach(function (o) { s.appendChild(el("small", "", "Mismo día que " + titulo(o.comunidad) + (o.primero === "ellos" ? ", que escoge primero." : o.primero ? ", que escoge después." : "."))); });
     var m = x.misa;
-    if (m && m.estado === "APROBADA") s.appendChild(el("span", "tag", "Sirve a las " + hora12(m.hora)));
+    if (m && m.cambio && /^(PENDIENTE|APROBADA)$/.test(m.estado)) s.appendChild(el("span", "tag ojo", "Ya no hay misa a las " + hora12(m.hora)));
+    else if (m && m.estado === "APROBADA") s.appendChild(el("span", "tag", "Sirve a las " + hora12(m.hora)));
     else if (m && m.estado === "PENDIENTE") s.appendChild(el("span", "tag ojo", "Pidió las " + hora12(m.hora)));
     else if (x.programado) s.appendChild(el("span", "tag no", "Mes ya programado"));
     else s.appendChild(el("span", "tag no", x.cerrado ? "No pidió misa a tiempo" : "Puede pedir hasta el " + deMes(x.limite) + (x.limite.slice(0, 4) === santos.hoy.slice(0, 4) ? "" : " de " + x.limite.slice(0, 4))));
@@ -3336,7 +3479,7 @@ function fichaComunidadSanto(c, cerrar) {
     e.appendChild(l); e.appendChild(sel); d.appendChild(e); z.appendChild(d); z.appendChild(b); b.style.marginTop = "10px";
   });
   if (!hay) {
-    z.appendChild(el("h3", "", c.santo ? "Cambiar de santo" : "Elegir santo")).style.marginTop = "14px";
+    z.appendChild(el("h3", "", c.santo ? "Cambiar santo o celebración" : "Elegir santo o celebración")).style.marginTop = "14px";
     z.appendChild(buscadorSanto("cs" + c.id, function (s, b, x) { mandarSantos("snPoner", [c.id, s.santo], b, m, titulo(c.nombre) + ": " + x.nombre + "."); }, true));
     if (c.santo) { var n = boton("Dejar sin santo", "simple", function () { mandarSantos("snPoner", [c.id, ""], n, m, titulo(c.nombre) + " quedó sin santo."); }); pie.appendChild(n); }
   }
@@ -3392,7 +3535,7 @@ function otroAnio(s) {
 // En Programar el mes siguiente
 function santosDelMes(p, l) {
   if (!l.length) return;
-  p.appendChild(el("p", "", "Misas de santo patrono:"));
+  p.appendChild(el("p", "", "Misas de santo patrono o celebración:"));
   var u = el("ul", "lista"), falta = l.some(function (x) { return !x.aprobada; });
   l.forEach(function (x) { u.appendChild(el("li", "", titulo(x.comunidad) + ": " + diaLargo(x.fecha).toLowerCase() + ", " + hora12(x.hora) + ". " + x.santo + (x.aprobada ? "." : ". Falta aprobarla: sin eso no se toma en cuenta."))); });
   p.appendChild(u);
