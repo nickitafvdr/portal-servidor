@@ -223,6 +223,13 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 .conExcusas{flex-basis:100%}.excusas li{border-top:1px solid var(--linea);padding:10px 0}
 .excusas b,.excusas small,.excusas span{display:block}
 #deExcusas{overflow-wrap:anywhere}
+.catalogo .evento{align-items:flex-start}
+.catalogo .evento>.ficha{flex:1 1 100%;margin:6px 0 4px}
+.catalogo .evento .tag{display:inline-block;margin:4px 6px 0 0;white-space:normal}
+.catalogo .evento .valor{display:block;overflow-wrap:anywhere}
+.catalogo .ficha textarea{width:100%}
+.catalogo h2{font-size:18px}
+.catalogo .ficha .rec small{display:block}
 </style>
 </head>
 <body>
@@ -266,6 +273,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
       <button type="button" data-para="admin" data-ir="vRecordatorios"><b>Recordatorios</b><small>Correos automáticos: cuándo salen, qué dicen y a quién le llegaron</small></button>
       <button type="button" data-para="admin" data-ir="vComunidades"><b>Comunidades</b><small>Sus representantes, coordinadores y miembros</small><span class="tag ojo" id="hayComunidades" hidden></span></button>
       <button type="button" data-para="admin" data-ir="vLista"><b>Personas</b><small>Agregar, corregir, y dar permisos. Aquí están los ministros</small></button>
+      <button type="button" data-para="admin" data-ir="vCatalogos"><b>Catálogos</b><small>Misas, responsables, tipos de evento, fechas y ajustes del portal</small></button>
       <button type="button" data-para="admin" data-ir="vComo"><b>Ver como otra persona</b><small>Probar lo que ve cada quien, sin guardar nada</small></button>
     </div>
   </section>
@@ -661,6 +669,24 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
     </div>
   </section>
 
+  <section id="vCatalogos" hidden>
+    <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
+    <h1 tabindex="-1">Catálogos</h1>
+    <p>Lo que el sistema usa para funcionar. Cada cambio queda anotado, con lo que había antes, en la pestaña CATALOGOS_CAMBIOS.</p>
+    <div id="mensajeCatalogos" role="alert"></div>
+    <div class="menu" id="menuCatalogos"></div>
+  </section>
+
+  <section id="vCatalogo" class="catalogo" hidden>
+    <button class="simple" id="aCatalogos" type="button">← Catálogos</button>
+    <h1 tabindex="-1" id="tituloCatalogo"></h1>
+    <p id="notaCatalogo"></p>
+    <div id="mensajeCatalogo" role="alert"></div>
+    <div class="barra"><button type="button" class="si" id="nuevoCatalogo"></button><button type="button" id="otroCatalogo"></button></div>
+    <div class="barra" id="cajaBuscarCatalogo"><input type="search" id="buscarCatalogo" placeholder="Buscar por nombre" aria-label="Buscar por nombre"></div>
+    <div id="fichaCatalogo"></div>
+    <div id="listaCatalogo"></div>
+  </section>
 
   <div id="espera" class="cargando" role="status">Cargando la lista…</div>
 
@@ -778,7 +804,7 @@ var $ = function (id) { return document.getElementById(id); };
 var datos = { personas: [], comunidades: [] };
 var ficha = null;        // persona abierta, o null si es nueva
 var confirmado = false;
-var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion", "vExcusa", "vQuien"];
+var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vFormaciones", "vInvitacion", "vExcusa", "vQuien", "vCatalogos", "vCatalogo"];
 
 // Dirección de la aplicación web de Apps Script (termina en /exec)
 var SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfUwTSMH2zSNNP4_Xfa-I_ztYiQZhYdATOypd19bPNu1R7xxdA/exec";
@@ -1261,6 +1287,7 @@ function ir(v) {
   if (v === "vHorarios") abrirHorarios();
   if (v === "vRecordatorios") abrirRecordatorios();
   if (v === "vFormaciones") abrirFormaciones();
+  if (v === "vCatalogos") abrirCatalogos();
   if (v === "vComunidades") abrirComunidades();
   if (v === "vMiComunidad") abrirMiComunidad();
 }
@@ -2794,6 +2821,198 @@ $("fFormacion").oninput = function () { caja($("mensajeFormacion"), "", null); }
 $("foVarios").onchange = function () { $("cajaFoHasta").hidden = !this.checked; };
 $("fFormacion").onsubmit = function (e) { e.preventDefault(); guardarFormacion(); };
 $("noSoy").onclick = function () { pedido++; soy.nombre = ""; empezar().catch(noAbre); };
+
+// ----- Catálogos: las hojas de configuración -----
+var cat = null, catCual = "";
+var DIAS_CAT = ["LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO", "DOMINGO"];
+var AJUSTE = { MODO_PRUEBA: "Modo de prueba", CORREO_PRUEBA: "Correo de pruebas", URL_PORTAL: "Dirección del portal", MES_PUBLICADO: "Último mes que ven los ministros", CORREO_EXCUSAS: "Correo que recibe las excusas", CORREO_EXCUSAS_COPIA: "Copia de las excusas" };
+function diaCat(d) { return d === "MIERCOLES" ? "Miércoles" : d === "SABADO" ? "Sábado" : titulo(d); }
+function misaCat(s) { return diaCat(s.dia) + " " + hora12(s.hora); }
+function porMisa(a, b) { return DIAS_CAT.indexOf(a.dia) - DIAS_CAT.indexOf(b.dia) || (a.hora < b.hora ? -1 : 1); }
+function pares(l, f) { return l.map(function (x) { return [x, f ? f(x) : x]; }); }
+function textoEn(k, r, v, mas) { return Object.assign({ k: k, r: r, v: v, t: "text" }, mas || {}); }
+// Cada catálogo: sus filas (titulo, detalle, etiquetas) y los campos de su ficha
+var CATALOGOS = {
+  ajustes: { titulo: "Ajustes del portal", hoja: "PORTAL_CONFIG", que: "Modo de prueba, mes publicado, dirección y correos",
+    nota: "Para publicar un mes nuevo no se cambia aquí: se confirma en Programar el mes siguiente.",
+    filas: function () { return cat.ajustes.map(function (x) {
+      var c = x.clave, valor = c === "MES_PUBLICADO" ? titulo(x.valor) || "Ninguno" : c === "MODO_PRUEBA" ? (limpio(x.valor) === "NO" ? "No: funciona de verdad" : "Sí: los correos solo llegan al correo de pruebas") : x.valor || "Ninguno";
+      return { titulo: AJUSTE[c] || c, detalle: [valor], ayuda: c === "URL_PORTAL" ? "Es la dirección que llevan los correos" : c === "MES_PUBLICADO" ? "" : x.ayuda, etiquetas: c === "MODO_PRUEBA" && limpio(x.valor) !== "NO" ? [["En prueba", "ojo"]] : [], fijo: { clave: c },
+        campos: [c === "MODO_PRUEBA" ? { k: "valor", r: "¿Está en prueba?", t: "sel", v: limpio(x.valor) === "NO" ? "NO" : "SI", op: [["NO", "No, funciona de verdad"], ["SI", "Sí, en prueba"]] }
+          : c === "MES_PUBLICADO" ? { k: "valor", r: "Los ministros ven hasta", t: "sel", v: x.valor, op: pares(cat.publicables, titulo).concat([["", "Ninguno"]]) }
+          : textoEn("valor", AJUSTE[c] || c, x.valor, { max: 300, ayuda: /^CORREO_EXCUSAS/.test(c) ? "Si son varios, sepárelos con una coma." : "" })] };
+    }); } },
+  periodo: { titulo: "Período de disponibilidad", hoja: "CONFIG_PERIODO_DISPONIBILIDAD", que: "Qué mes llenan los ministros y hasta cuándo",
+    nota: "Aquí se cambia una sola vez y queda igual en CONFIG_PERIODO_DISPONIBILIDAD y en la pestaña Configuracion de Disponibilidad 2027, que es la que lee el portal.",
+    filas: function () { var p = cat.periodo, m = cat.meses.map(function (x) { return [x.clave, mayuscula(x.titulo)]; });
+      if (p.mes && !m.some(function (x) { return x[0] === p.mes; })) m.unshift([p.mes, mayuscula(p.titulo)]);
+      return [{ titulo: p.titulo ? mayuscula(p.titulo) : "Falta el mes", detalle: [p.limite ? "Fecha límite: " + diaLargo(p.limite).toLowerCase() + " de " + p.limite.slice(0, 4) : "Falta la fecha límite"],
+        etiquetas: [p.cerrado ? ["Cerrado: ya pasó la fecha", "no"] : p.coincide ? ["Abierto", ""] : null, p.coincide ? null : ["El formulario de Google pregunta por " + (p.formulario || "otro mes") + ": el portal no recibe respuestas", "ojo"]],
+        campos: [{ k: "mes", r: "Mes que van a llenar", t: "sel", v: p.mes, op: p.mes ? m : [["", "Elija uno"]].concat(m) }, { k: "limite", r: "Fecha límite", t: "date", v: p.limite }] }]; } },
+  servicios: { titulo: "Misas de siempre", hoja: "CONFIG_SERVICIOS", que: "Horarios, y qué servidores necesita cada una", nuevo: "+ Agregar misa", borra: "Borrar misa",
+    nota: "Lo que cambie vale desde el próximo mes que programe. Un cambio de pocos días se anota en Cambios de horario.", otro: ["Cambios de horario", "vHorarios"],
+    vacia: function () { return { dia: "", hora: "", mesc: 1, comunidad: false, acolito: true, acogida: false, fija: "", lugar: cat.lugares[0] }; },
+    filas: function () { return cat.servicios.slice().sort(porMisa).map(function (s) {
+      var pide = [s.mesc ? s.mesc + " MESC" : "", s.acolito ? "acólito" : "", s.comunidad ? "comunidad de servicio" : "", s.acogida ? "comunidad de acogida" : ""].filter(Boolean).join(", ");
+      return { titulo: misaCat(s), grupo: diaCat(s.dia), detalle: [pide ? mayuscula(pide) + "." : "Sin servidores.", s.fija ? "Siempre sirve " + nombreCom(s.fija) + "." : ""], etiquetas: [s.lugar !== cat.lugares[0] ? [s.lugar, ""] : null, s.sinFormulario ? ["El formulario de disponibilidad no pregunta por esta hora", "ojo"] : null], fijo: { id: s.id }, borrable: true, campos: CATALOGOS.servicios.campos(s) };
+    }); },
+    campos: function (s) {
+      var fijas = cat.comunidades.slice(); if (s.fija && fijas.indexOf(s.fija) < 0) fijas.unshift(s.fija);
+      return [{ k: "dia", r: "Día", t: "sel", v: s.dia, op: (s.dia ? [] : [["", "Elija uno"]]).concat(pares(DIAS_CAT, diaCat)) }, { k: "hora", r: "Hora", t: "time", v: s.hora },
+        { k: "mesc", r: "MESC", t: "sel", v: String(s.mesc), op: [["0", "Ninguno"], ["1", "1"], ["2", "2 (titular y auxiliar)"]] }, { k: "lugar", r: "Lugar", t: "sel", v: s.lugar, op: pares(cat.lugares) },
+        { k: "acolito", r: "Necesita acólito", t: "si", v: s.acolito }, { k: "comunidad", r: "Sirve una comunidad", t: "si", v: s.comunidad }, { k: "acogida", r: "Otra comunidad hace la acogida", t: "si", v: s.acogida },
+        { k: "fija", r: "¿Siempre sirve la misma comunidad?", t: "sel", v: s.fija, op: [["", "No, la asigna el sistema"]].concat(pares(fijas, nombreCom)) }]; } },
+  responsables: { titulo: "Responsables de misas", hoja: "CONFIG_RESPONSABLES", que: "Quién está a cargo de cada misa",
+    nota: "Son las misas en las que no sirve una comunidad. Lo que cambie vale desde el próximo mes que programe.",
+    filas: function () { return cat.responsables.slice().sort(porMisa).map(function (x) {
+      var op = pares(cat.personas, titulo), esta = cat.personas.indexOf(x.nombre) >= 0;
+      if (x.nombre && !esta) op.unshift([x.nombre, titulo(x.nombre)]);
+      return { titulo: misaCat(x), detalle: [x.nombre ? titulo(x.nombre) : ""], etiquetas: [x.nombre ? null : ["Sin responsable", "ojo"], x.sinCorreo ? ["No recibe recordatorios: no está en Personas como ministro o con permiso", "ojo"] : null], fijo: { id: x.id },
+        campos: [{ k: "nombre", r: "Responsable", t: "sel", v: x.nombre, op: [["", "Nadie"]].concat(op), otra: "Otra persona que no está aquí" }] };
+    }); } },
+  eventos: { titulo: "Tipos de evento", hoja: "CONFIG_EVENTOS", que: "APASE, fin de semana solidario y los que agregue", nuevo: "+ Agregar tipo de evento", borra: "Borrar tipo", otro: ["Ir a Eventos especiales", "vEventos"],
+    nota: "Un tipo nuevo se puede usar de una vez: sus fechas, y qué comunidades sirven o no, se anotan en Eventos especiales. Los tipos nuevos los manejan solo los administradores.",
+    vacia: function () { return { nombre: "", activo: true }; },
+    filas: function () { return cat.eventos.map(function (e) {
+      return { titulo: nombreEvento(e.nombre), detalle: [e.usos ? plural(e.usos, "fecha anotada", "fechas anotadas") : "Sin fechas todavía"], etiquetas: [e.activo ? null : ["Oculto", "no"]], fijo: { id: e.id }, borrable: !e.fijo && !e.usos,
+        campos: CATALOGOS.eventos.campos({ nombre: titulo(e.nombre), activo: e.activo, fijo: e.fijo ? "El sistema usa este nombre: no se puede cambiar." : e.usos ? "Ya tiene fechas con este nombre: no se puede cambiar." : "", crudo: e.nombre }) };
+    }); },
+    campos: function (e) { return [textoEn("nombre", "Nombre", e.nombre, { max: 60, ayuda: e.fijo, bloqueado: !!e.fijo, crudo: e.crudo }), { k: "activo", r: "Sale en la lista al agregar un evento", t: "si", v: e.activo }]; } },
+  roles: { titulo: "Roles", hoja: "CONFIG_ROLES", que: "Nombre y descripción de cada permiso", otro: ["Ir a Personas", "vLista"],
+    nota: "Los permisos se dan a cada quien en Personas. Aquí se cambia cómo se llaman. No se agregan roles, porque un rol nuevo no abre nada mientras no se programe qué permite.",
+    filas: function () { return cat.roles.map(function (r) {
+      return { titulo: r.nombre || r.codigo, detalle: [r.descripcion, r.codigo + ". " + (r.personas ? plural(r.personas, "persona", "personas") : "Nadie lo tiene") + "."], etiquetas: [r.enUso ? null : ["Esta página no lo usa", "no"]], fijo: { id: r.id },
+        campos: [textoEn("nombre", "Nombre", r.nombre, { max: 60 }), textoEn("descripcion", "Descripción", r.descripcion, { t: "largo", max: 200 })] };
+    }); } },
+  reglas: { titulo: "Reglas de asignación", hoja: "CONFIG_REGLAS", que: "Lo que el sistema toma en cuenta al asignar",
+    nota: "Esta hoja es una lista de consulta. Las reglas están escritas dentro del programa que asigna, y ese programa no lee la hoja: cambiarla no cambia la asignación. Por eso aquí solo se corrigen la descripción y las observaciones.",
+    filas: function () { return cat.reglas.map(function (r) {
+      return { titulo: r.descripcion || r.codigo, detalle: [r.notas], etiquetas: [[r.tipo === "HARD" ? "Siempre se cumple" : "Se cumple si se puede", r.tipo === "HARD" ? "" : "no"]], fijo: { id: r.id }, grupo: { COMUNIDAD: "Comunidades", PERSONA: "Ministros", EVENTO: "Eventos", FIJO: "Servicios fijos", SERVICIO: "Misas" }[limpio(r.nivel)] || titulo(r.nivel),
+        campos: [textoEn("descripcion", "Descripción", r.descripcion, { max: 200 }), textoEn("notas", "Observaciones", r.notas, { t: "largo", max: 400 })] };
+    }); } },
+  enlaces: { titulo: "Enlaces del portal", hoja: "PORTAL_ENLACES", que: "Enviar, detener o cambiar el enlace de un ministro", busca: true,
+    nota: "Los enlaces se crean solos al agregar a un ministro en Personas.",
+    filas: function () { return cat.enlaces.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre, "es"); }).map(function (l) {
+      return { titulo: titulo(l.nombre), detalle: [l.enviado ? "Enviado el " + (/^\d{4}-/.test(l.enviado) ? diaLargo(l.enviado).toLowerCase() : l.enviado) : "Todavía no se le ha enviado"], etiquetas: [!l.persona ? ["Persona no activa", "no"] : l.activo ? null : ["Detenido", "ojo"], l.enviar && !l.enviado ? ["En el próximo envío general", ""] : null], fijo: { id: l.id }, enlace: l,
+        campos: [{ k: "activo", r: "Su enlace funciona", t: "si", v: l.activo }, { k: "enviar", r: "Incluirle en el próximo envío general", ayuda: "Es la columna ENVIAR. Ese envío se hace en Apps Script, con enviarEnlaces.", t: "si", v: l.enviar }] };
+    }); } }
+};
+var ORDEN_CAT = ["periodo", "servicios", "responsables", "eventos", "ajustes", "enlaces", "roles", "reglas"];
+
+function abrirCatalogos() {
+  var n = ++pedido, m = $("menuCatalogos"); m.textContent = "";
+  caja($("mensajeCatalogos"), "bien", "Cargando…");
+  servidor("catCargar", pase()).then(function (r) {
+    if (n !== pedido) return;
+    cat = r; caja($("mensajeCatalogos"), "", null);
+    ORDEN_CAT.forEach(function (k) {
+      var b = boton("", "", function () { abrirCatalogo(k); });
+      b.appendChild(el("b", "", CATALOGOS[k].titulo)); b.appendChild(el("small", "", CATALOGOS[k].que)); m.appendChild(b);
+    });
+  }).catch(function (e) { if (n === pedido) caja($("mensajeCatalogos"), "mal", /Pedido no válido/.test(error(e)) ? "Falta instalar Catálogos en Apps Script: el archivo nuevo, Comunidades y una Nueva versión." : error(e)); });
+}
+function abrirCatalogo(k) {
+  var c = CATALOGOS[k]; catCual = k;
+  $("tituloCatalogo").textContent = c.titulo; $("notaCatalogo").textContent = c.nota;
+  $("nuevoCatalogo").hidden = !c.nuevo; $("nuevoCatalogo").textContent = c.nuevo || "";
+  $("otroCatalogo").hidden = !c.otro; $("otroCatalogo").textContent = c.otro ? c.otro[0] : "";
+  $("cajaBuscarCatalogo").hidden = !c.busca; $("buscarCatalogo").value = "";
+  caja($("mensajeCatalogo"), "", null);
+  pintarCatalogo(); mostrar("vCatalogo");
+}
+function pintarCatalogo() {
+  var c = CATALOGOS[catCual], d = $("listaCatalogo"), grupo = "", q = limpio($("buscarCatalogo").value), n = 0;
+  d.textContent = $("fichaCatalogo").textContent = "";
+  c.filas().forEach(function (x) {
+    if (q && limpio(x.titulo).indexOf(q) < 0) return;
+    n++;
+    if (x.grupo && x.grupo !== grupo) { grupo = x.grupo; d.appendChild(el("h2", "", grupo)); }
+    var f = el("div", "evento"), s = el("span");
+    s.appendChild(el("b", "", x.titulo));
+    x.detalle.filter(Boolean).forEach(function (t, i) { s.appendChild(el(i || catCual !== "ajustes" ? "small" : "span", "valor", t)); });
+    if (x.ayuda) s.appendChild(el("small", "", x.ayuda));
+    x.etiquetas.filter(Boolean).forEach(function (t) { s.appendChild(el("span", "tag " + t[1], t[0])); });
+    f.appendChild(s);
+    var b = boton("Cambiar", "quitar", function () { var h = fichaCat(x, f); b.hidden = true; h.scrollIntoView({ block: "nearest" }); });
+    b.setAttribute("aria-label", "Cambiar " + x.titulo);
+    f.appendChild(b); d.appendChild(f);
+  });
+  if (!n) d.appendChild(el("p", "", "No hay nadie con ese nombre."));
+}
+function cerrarFichaCat() {
+  document.querySelectorAll("#vCatalogo .ficha").forEach(function (f) { var b = f.parentNode.querySelector(".quitar"); if (b) b.hidden = false; f.remove(); });
+}
+// La ficha se arma con los campos del catálogo y se abre dentro de la fila que se cambia
+function fichaCat(x, donde) {
+  cerrarFichaCat(); caja($("mensajeCatalogo"), "", null);
+  var f = el("form", "ficha"), z = el("div", "campos"), lee = {}, malo = el("div"), pie = el("div", "pie");
+  f.noValidate = true; malo.setAttribute("role", "alert");
+  if (!x.fijo && catCual !== "periodo") f.appendChild(el("h2", "", CATALOGOS[catCual].nuevo.replace("+ ", "")));
+  x.campos.forEach(function (c) {
+    var id = "cat_" + c.k, d = el("div"), e, l;
+    if (c.t === "si") {
+      l = el("label", "rec"); e = el("input"); e.type = "checkbox"; e.checked = !!c.v; l.appendChild(e);
+      var s = el("span", "", c.r); if (c.ayuda) s.appendChild(el("small", "", c.ayuda)); l.appendChild(s); d.appendChild(l); d.className = "todo";
+      lee[c.k] = function () { return e.checked; };
+    } else {
+      l = el("label", "t", c.r); l.htmlFor = id; d.appendChild(l);
+      e = el(c.t === "sel" ? "select" : c.t === "largo" ? "textarea" : "input");
+      if (c.t === "sel") { c.op.forEach(function (o) { opcion(e, o[0], o[1]); }); if (c.otra) opcion(e, "*", c.otra); }
+      else if (c.t === "largo") e.rows = 3; else e.type = c.t;
+      if (c.max) e.maxLength = c.max;
+      e.value = c.v; e.disabled = !!c.bloqueado; e.autocomplete = "off"; d.appendChild(e);
+      if (c.ayuda) d.appendChild(el("small", "nota", c.ayuda));
+      if (c.t === "text" || c.t === "largo" || c.otra) d.className = "todo";
+      lee[c.k] = function () { return c.bloqueado && c.crudo ? c.crudo : e.value.trim(); };
+      if (c.otra) {
+        var l2 = el("label", "t", "Nombre y apellido"), i = el("input"); i.type = "text"; i.id = id + "_otra"; i.maxLength = 80; i.autocomplete = "off"; l2.htmlFor = i.id; l2.style.marginTop = "14px"; l2.hidden = i.hidden = true;
+        d.appendChild(l2); d.appendChild(i);
+        e.onchange = function () { l2.hidden = i.hidden = e.value !== "*"; if (!i.hidden) i.focus(); };
+        lee[c.k] = function () { return e.value === "*" ? i.value.trim() || "?" : e.value; };
+      }
+    }
+    e.id = id; z.appendChild(d);
+  });
+  f.appendChild(z);
+  function datosFicha() { var o = Object.assign({}, x.fijo || {}); Object.keys(lee).forEach(function (k) { o[k] = lee[k](); }); return o; }
+  function pedir(fn, d, b, espera, hecho, si) {
+    ocupado(true, b, espera); caja(malo, "", null);
+    servidor(fn, pase(), catCual, d).then(function (r) {
+      ocupado(false, b);
+      if (r.confirmar) {
+        var c = caja(malo, "", r.confirmar), s = boton(si, "si", function () { pedir(fn, Object.assign({}, d, { confirmado: true }), s, espera, hecho, si); });
+        c.appendChild(s); c.scrollIntoView({ block: "nearest" }); return;
+      }
+      cat = r.datos; pintarCatalogo(); caja($("mensajeCatalogo"), "bien", [hecho].concat(r.avisos)); window.scrollTo(0, 0);
+    }).catch(function (e) { ocupado(false, b); caja(malo, "mal", error(e)); });
+  }
+  var g = el("button", "si", "Guardar"); g.type = "submit"; pie.appendChild(g);
+  f.onsubmit = function (e) { e.preventDefault(); pedir("catGuardar", datosFicha(), g, "Guardando…", "Guardado.", "Sí, guardar"); };
+  // Si cambia algo después de la pregunta, hay que volver a preguntar
+  f.oninput = function () { caja(malo, "", null); };
+  if (x.enlace) {
+    var v = boton("Enviar enlace", "", function () {
+      var c = caja(malo, "", "Se enviará un correo a " + x.enlace.correo + " con su enlace personal."), s = boton("Sí, enviar", "si", function () {
+        ocupado(true, s, "Enviando…");
+        servidor("adminEnviarEnlace", pase(), x.enlace.id).then(function (r) { return servidor("catCargar", pase()).then(function (y) {
+          ocupado(false, s); cat = y; pintarCatalogo(); caja($("mensajeCatalogo"), "bien", (r.prueba ? "Modo de prueba: el correo llegó a " : "Enlace enviado a ") + r.destino + "."); window.scrollTo(0, 0); }); })
+          .catch(function (e) { ocupado(false, s); caja(malo, "mal", error(e)); });
+      });
+      c.appendChild(s);
+    });
+    if (x.enlace.activo && x.enlace.persona) pie.appendChild(v);
+    var o = boton("Crear otro enlace", "", function () { pedir("catGuardar", { id: x.enlace.id, nuevo: true }, o, "Un momento…", "Enlace nuevo para " + x.titulo + ".", "Sí, crear otro"); });
+    pie.appendChild(o);
+  }
+  if (x.borrable) { var q = boton(CATALOGOS[catCual].borra, "", function () { pedir("catBorrar", x.fijo, q, "Borrando…", x.titulo + ": borrado.", "Sí, borrar"); }); pie.appendChild(q); }
+  pie.appendChild(boton("Cancelar", "simple", cerrarFichaCat));
+  f.appendChild(malo); f.appendChild(pie); donde.appendChild(f);
+  return f;
+}
+$("aCatalogos").onclick = function () { ir("vCatalogos"); };
+$("otroCatalogo").onclick = function () { ir(CATALOGOS[catCual].otro[1]); };
+$("nuevoCatalogo").onclick = function () { var c = CATALOGOS[catCual]; fichaCat({ campos: c.campos(c.vacia()) }, $("fichaCatalogo")).querySelector("input,select").focus(); };
+$("buscarCatalogo").oninput = pintarCatalogo;
 
 if (pase()) empezar().catch(noAbre); else pedirEntrada();
 </script>
