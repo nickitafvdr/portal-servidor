@@ -262,6 +262,11 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 #vSantos .evento .tag{display:inline-block;margin:4px 6px 0 0;white-space:normal}
 #vSantos .evento{align-items:flex-start}
 .santo .elige{margin-top:12px}
+.contacto{border-top:1px solid var(--linea);margin-top:14px;padding-top:6px}
+.contacto small,.contacto b,.contacto a{display:block;overflow-wrap:anywhere}
+.contacto a{padding:6px 0}
+.santo .caja button,.elige .caja button{margin:10px 10px 0 0}
+.santo .otras{background:var(--suave);border-radius:10px;padding:10px 14px}
 </style>
 </head>
 <body>
@@ -3341,7 +3346,17 @@ function selFecha(donde, id, dia, mes) {
   return function () { return { dia: i.value, mes: m.value }; };
 }
 // Buscar en la lista. alElegir({ santo }) o, si no está o no tiene fecha, alElegir({ santo, nombre, dia, mes })
-function buscadorSanto(id, alElegir, dirigido) {
+// mia: la comunidad que elige, para avisar si otra ya lo tiene
+function buscadorSanto(id, alElegir, dirigido, mia) {
+  function otras(s) { return (s.tienen || []).filter(function (x) { return x.id !== mia; }).map(function (x) { return titulo(x.nombre); }); }
+  function elegir(s, b) {
+    var o = otras(s), p, si;
+    if (!o.length) { alElegir({ santo: s.id }, b, s); return; }
+    p = caja(pide, "", [juntar(o) + (o.length > 1 ? " ya tienen a " : " ya tiene a ") + s.nombre + ".", "Si también lo elige, ese día cada comunidad podrá escoger su misa, o podrán compartir la misma."]);
+    p.appendChild(si = boton("Elegirlo de todos modos", "si", function () { alElegir({ santo: s.id, confirmado: true }, si, s); }));
+    p.appendChild(boton("Buscar otro", "simple", function () { pide.textContent = ""; q.focus(); }));
+    p.scrollIntoView({ block: "nearest" });
+  }
   var z = el("div", "elige"), l = el("label", "t", "Busque el santo o la celebración"), q = el("input"), r = el("div", "hallados"), pide = el("div");
   q.type = "search"; q.id = id; l.htmlFor = id; q.placeholder = "Por ejemplo: Candelaria o Navidad"; q.autocomplete = "off"; r.setAttribute("aria-live", "polite");
   q.onkeydown = function (e) { if (e.key === "Enter") e.preventDefault(); };
@@ -3366,8 +3381,8 @@ function buscadorSanto(id, alElegir, dirigido) {
     if (!dirigido) r.appendChild(boton("No aparece: solicitar que se agregue", "simple", function () { solicitar(null); }));
   }
   function ponerSanto(r, s) {
-      var b = boton("", "", function () { if (s.cuando) alElegir({ santo: s.id }, b, s); else if (dirigido) caja(pide, "", "Ese santo todavía no tiene fecha. Póngasela primero en la lista de santos."); else solicitar(s); });
-      b.appendChild(el("b", "", s.nombre)); b.appendChild(el("small", "", s.cuando || "Falta su fecha")); r.appendChild(b);
+      var b = boton("", "", function () { if (s.cuando) elegir(s, b); else if (dirigido) caja(pide, "", "Ese santo todavía no tiene fecha. Póngasela primero en la lista de santos."); else solicitar(s); });
+      b.appendChild(el("b", "", s.nombre)); b.appendChild(el("small", "", (s.cuando || "Falta su fecha") + (otras(s).length ? ". Ya lo tiene " + juntar(otras(s)) : ""))); r.appendChild(b);
   }
   var cuales = el("div", "hallados"), todas = plegado("Ver celebraciones: Navidad, Pentecostés, Corpus Christi…", cuales);
   listaSantos.filter(function (s) { return s.principal; }).sort(function (a, b) { return a.principal - b.principal; }).forEach(function (s) { ponerSanto(cuales, s); });
@@ -3375,7 +3390,9 @@ function buscadorSanto(id, alElegir, dirigido) {
   q.oninput = buscar;
   return z;
 }
-function traerLista() { return listaSantos ? Promise.resolve() : servidor("snLista", pase()).then(function (r) { listaSantos = r.santos; }); }
+function juntar(l) { return l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0] || ""; }
+// Siempre de nuevo: otra comunidad pudo elegir mientras tanto
+function traerLista() { return servidor("snLista", pase()).then(function (r) { listaSantos = r.santos; }); }
 
 // ----- En "Mi comunidad" -----
 function cajaSanto() {
@@ -3392,7 +3409,7 @@ function pintarMiSanto(z, r) {
     m.setAttribute("role", "alert");
     var pedir = function (fn, args, b, bien) {
       ocupado(true, b, "Guardando…");
-      servidor.apply(null, [fn, pase(), soy.nombre].concat(args)).then(function () { return servidor("snMio", pase(), soy.nombre); })
+      servidor.apply(null, [fn, pase(), soy.nombre].concat(args)).then(function (r) { if (r && r.aviso) bien += " " + r.aviso; return servidor("snMio", pase(), soy.nombre); })
         .then(function (x) { ocupado(false, b); pintarMiSanto(z, x); var a = el("div"); z.insertBefore(a, z.children[1]); caja(a, "bien", bien); })
         .catch(function (e) { ocupado(false, b); caja(m, "mal", error(e)); });
     };
@@ -3407,7 +3424,7 @@ function pintarMiSanto(z, r) {
         ocupado(true, b, "Cargando…");
         traerLista().then(function () {
           ocupado(false, b); b.hidden = true;
-          var q = buscadorSanto("santo" + c.id, function (s, boton1, ficha) { pedir("snElegir", [c.id, s], boton1, ficha ? "Guardado: " + ficha.nombre + "." : "Solicitud enviada a la administración."); });
+          var q = buscadorSanto("santo" + c.id, function (s, boton1, ficha) { pedir("snElegir", [c.id, s], boton1, ficha ? "Guardado: " + ficha.nombre + "." : "Solicitud enviada a la administración."); }, false, c.id);
           d.appendChild(q); q.querySelector("input").focus();
         }).catch(function (e) { ocupado(false, b); caja(m, "mal", error(e)); });
       });
@@ -3421,7 +3438,9 @@ function fechaSanto(t, c, x, pedir) {
   if (nota) t.appendChild(el("p", "", nota));
   if (!x.celebra) return;
   if (x.como !== "MUEVE") t.appendChild(el("p", "", "Próxima celebración: " + conAnio(x.fecha) + "."));
-  x.coinciden.forEach(function (o) {
+  var iguales = x.coinciden.filter(function (o) { return o.mismo; }).map(function (o) { return titulo(o.comunidad); });
+  if (iguales.length) t.appendChild(el("p", "otras", juntar(iguales) + (iguales.length > 1 ? " también tienen" : " también tiene") + " este santo o celebración." + (x.cerrado || (x.misa && x.misa.estado !== "NO APROBADA" && x.misa.estado !== "QUITADA") ? "" : " Cada comunidad puede escoger su misa, o pueden compartir la misma.")));
+  x.coinciden.filter(function (o) { return !o.mismo; }).forEach(function (o) {
     t.appendChild(el("p", "cuenta", "Ese día también celebra " + titulo(o.comunidad) + " (" + o.santo + ")." + (o.primero === "ellos" ? " Esa celebración tiene prioridad y escoge misa primero." : o.primero === "ustedes" ? " La celebración de ustedes tiene prioridad: escogen misa primero." : "")));
   });
   var m = x.misa, cual = m && "la misa de las " + hora12(m.hora);
@@ -3430,9 +3449,10 @@ function fechaSanto(t, c, x, pedir) {
     var o = boton(x.cerrado ? "Quitar esa misa" : "Escoger otra misa", "si", function () { pedir("snCancelar", [m.id], o, x.cerrado ? "Misa quitada." : "Ahora escoja otra misa."); });
     t.appendChild(o); return;
   }
-  if (m && m.estado === "APROBADA") { t.appendChild(el("p", "", "Su comunidad sirve en " + cual + ". Cuenta entre sus misas de " + MES_TXT[x.fecha.slice(5, 7) - 1] + ".")).style.fontWeight = "700"; return; }
+  if (m && m.estado === "APROBADA") { t.appendChild(el("p", "", "Su comunidad sirve en " + cual + ". Cuenta entre sus misas de " + MES_TXT[x.fecha.slice(5, 7) - 1] + ".")).style.fontWeight = "700"; compartida(t, m.con); return; }
   if (m && m.estado === "PENDIENTE") {
     t.appendChild(el("p", "", "Pidió " + cual + ". Falta que la administración la apruebe.")).style.fontWeight = "700";
+    compartida(t, m.con);
     var q = boton("Cancelar solicitud", "simple", function () { pedir("snCancelar", [m.id], q, "Solicitud cancelada."); });
     t.appendChild(q); return;
   }
@@ -3443,7 +3463,7 @@ function fechaSanto(t, c, x, pedir) {
   z.appendChild(el("legend", "", "¿En cuál misa quieren servir?"));
   x.misas.forEach(function (y) {
     var l = el("label", y.ocupada ? "no" : ""), i = el("input"), s = el("span", "", hora12(y.ver) + (y.capilla ? ", en la capilla" : ""));
-    i.type = "radio"; i.name = n; i.value = y.hora; i.disabled = !!y.ocupada; if (y.ocupada) s.appendChild(el("small", "", y.ocupada));
+    i.type = "radio"; i.name = n; i.value = y.hora; i.disabled = !!y.ocupada; if (y.ocupada || y.comparte) s.appendChild(el("small", "", y.ocupada || "Ya la tiene " + titulo(y.comparte) + ". Pueden compartirla."));
     l.appendChild(i); l.appendChild(s); op.appendChild(l);
   });
   z.appendChild(op); f.appendChild(z);
@@ -3455,9 +3475,29 @@ function fechaSanto(t, c, x, pedir) {
     e.preventDefault();
     var i = f.querySelector("input:checked");
     if (!i) { caja(malo, "mal", "Elija una misa."); return; }
-    pedir("snPedir", [c.id, x.fecha, i.value], b, yo.admin ? "Misa asignada." : "Solicitud enviada. Aquí verá cuando la administración la apruebe.");
+    var y = x.misas.find(function (z) { return z.hora === i.value; }), otra = titulo(y.comparte), p, si;
+    if (!y.comparte) { pedir("snPedir", [c.id, x.fecha, i.value], b, yo.admin ? "Misa asignada." : "Solicitud enviada. Aquí verá cuando la administración la apruebe."); return; }
+    p = caja(malo, "", ["La misa de las " + hora12(y.ver) + " ya la tiene " + otra + ".", "Si la quieren, compartirán las responsabilidades. Le avisaremos a " + otra + " por correo, y cada comunidad verá los datos de contacto de la otra para ponerse de acuerdo."]);
+    p.appendChild(si = boton("Sí, compartirla", "si", function () { pedir("snPedir", [c.id, x.fecha, i.value, true], si, "Solicitud enviada. Aquí están los datos de " + otra + " para que se pongan de acuerdo."); }));
+    p.appendChild(boton("Escoger otra misa", "simple", function () { malo.textContent = ""; }));
   };
   t.appendChild(f);
+}
+
+// Con quién comparte la misa y cómo contactarla
+function compartida(t, con) {
+  if (!con) return;
+  var z = el("div", "contacto"), otra = titulo(con.comunidad);
+  z.appendChild(el("p", "", "Comparten esta misa con " + otra + ".")).style.fontWeight = "700";
+  z.appendChild(el("p", "", "Pónganse de acuerdo para coordinar la misa y las actividades de ese día. En la programación, " + (con.primera ? "ustedes saldrán en servicio y " + otra + " en acogida." : otra + " saldrá en servicio y ustedes en acogida.")));
+  con.contactos.forEach(function (x) {
+    var p = el("p"), a;
+    p.appendChild(el("small", "", x.cargo)); p.appendChild(el("b", "", x.nombre));
+    if (x.telefono) { a = el("a", "", x.telefono.length === 8 ? x.telefono.slice(0, 4) + "-" + x.telefono.slice(4) : x.telefono); a.href = "tel:" + x.telefono; p.appendChild(a); }
+    x.correo.split(/[\s,;]+/).filter(Boolean).forEach(function (k) { a = el("a", "", k); a.href = "mailto:" + encodeURIComponent(k).replace("%40", "@"); p.appendChild(a); });
+    z.appendChild(p);
+  });
+  t.appendChild(z);
 }
 
 // ----- Administración -----
@@ -3469,7 +3509,7 @@ function abrirSantos(aviso) {
 }
 function mandarSantos(fn, args, b, donde, bien) {
   ocupado(true, b, "Guardando…");
-  servidor.apply(null, [fn, pase()].concat(args)).then(function (r) { ocupado(false, b); pintarSantos(r); caja($("mensajeSantos"), "bien", bien); window.scrollTo(0, 0); })
+  servidor.apply(null, [fn, pase()].concat(args)).then(function (r) { ocupado(false, b); pintarSantos(r); caja($("mensajeSantos"), "bien", bien + (r.aviso ? " " + r.aviso : "")); window.scrollTo(0, 0); })
     .catch(function (e) { ocupado(false, b); caja(donde, "mal", error(e)); });
 }
 function pintarSantos(r) {
@@ -3520,6 +3560,7 @@ function filaSanto(c) {
     if (x.como !== "MUEVE") s.appendChild(el("small", "", "Próxima: " + conAnio(x.fecha) + "."));
     x.coinciden.forEach(function (o) { s.appendChild(el("small", "", "Mismo día que " + titulo(o.comunidad) + (o.primero === "ellos" ? ", que escoge primero." : o.primero ? ", que escoge después." : "."))); });
     var m = x.misa;
+    if (m && m.con) s.appendChild(el("small", "", "Comparte la misa con " + titulo(m.con.comunidad) + "."));
     if (m && m.cambio && /^(PENDIENTE|APROBADA)$/.test(m.estado)) s.appendChild(el("span", "tag ojo", "Ya no hay misa a las " + hora12(m.hora)));
     else if (m && m.estado === "APROBADA") s.appendChild(el("span", "tag", "Sirve a las " + hora12(m.hora)));
     else if (m && m.estado === "PENDIENTE") s.appendChild(el("span", "tag ojo", "Pidió las " + hora12(m.hora)));
@@ -3546,14 +3587,14 @@ function fichaComunidadSanto(c, cerrar) {
     sel.id = "am" + c.id + x.anio; l.htmlFor = sel.id; opcion(sel, "", "Cargando…"); sel.disabled = true;
     servidor("snMisas", pase(), x.fecha, c.id).then(function (r) {
       sel.textContent = ""; sel.disabled = false; opcion(sel, "", r.misas.length ? "Elija una" : "Ese día no hay misas de siempre");
-      r.misas.forEach(function (h) { opcion(sel, h.hora, hora12(h.ver) + (h.capilla ? ", capilla" : "") + (h.ocupada ? ". " + h.ocupada : "")); sel.lastChild.disabled = !!h.ocupada; });
+      r.misas.forEach(function (h) { opcion(sel, h.hora, hora12(h.ver) + (h.capilla ? ", capilla" : "") + (h.ocupada ? ". " + h.ocupada : h.comparte ? ". La compartiría con " + titulo(h.comparte.comunidad) : "")); sel.lastChild.comparte = !!h.comparte; sel.lastChild.disabled = !!h.ocupada; });
     }).catch(function (r) { caja(m, "mal", error(r)); });
-    b = boton("Asignar misa", "", function () { if (!sel.value) { caja(m, "mal", "Elija la misa."); return; } mandarSantos("snPedir", ["", c.id, x.fecha, sel.value], b, m, "Misa asignada a " + titulo(c.nombre) + "."); });
+    b = boton("Asignar misa", "", function () { if (!sel.value) { caja(m, "mal", "Elija la misa."); return; } mandarSantos("snPedir", ["", c.id, x.fecha, sel.value, !!sel.options[sel.selectedIndex].comparte], b, m, "Misa asignada a " + titulo(c.nombre) + "."); });
     e.appendChild(l); e.appendChild(sel); d.appendChild(e); z.appendChild(d); z.appendChild(b); b.style.marginTop = "10px";
   });
   if (!hay) {
     z.appendChild(el("h3", "", c.santo ? "Cambiar santo o celebración" : "Elegir santo o celebración")).style.marginTop = "14px";
-    z.appendChild(buscadorSanto("cs" + c.id, function (s, b, x) { mandarSantos("snPoner", [c.id, s.santo], b, m, titulo(c.nombre) + ": " + x.nombre + "."); }, true));
+    z.appendChild(buscadorSanto("cs" + c.id, function (s, b, x) { mandarSantos("snPoner", [c.id, s.santo, !!s.confirmado], b, m, titulo(c.nombre) + ": " + x.nombre + "."); }, true, c.id));
     if (c.santo) { var n = boton("Dejar sin santo", "simple", function () { mandarSantos("snPoner", [c.id, ""], n, m, titulo(c.nombre) + " quedó sin santo."); }); pie.appendChild(n); }
   }
   pie.appendChild(boton("Cerrar", "simple", function () { cerrar(z); }));
