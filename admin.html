@@ -107,6 +107,12 @@ input[type=date],input[type=time]{width:100%;min-height:48px;padding:10px 14px;b
 .dias .falta td{background:#fbe3e3}
 .dias .falta small{display:block;color:#8a1c1c;font-weight:700}
 .quitar{min-height:36px;padding:2px 10px;font-size:14px;border-width:1px;border-color:var(--gris);border-radius:8px}
+.dos{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.dias .cambio td:first-child{width:auto;white-space:normal;font-weight:400}
+.cambio .ficha{margin:4px 0}
+.cambio h2{font-size:19px}
+.cambio select{width:100%;min-width:0}
+.cambio .fechas>.ancho{flex:1 1 220px;min-width:0}
 #quitadas ul{margin:6px 0 0}
 #quitadas li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 0}
 .envios{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
@@ -134,6 +140,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 .dias .rezo,.dias .especial{display:flex;gap:12px;align-items:center}
 .dias .rezo td:nth-child(2),.dias .especial td:nth-child(2){flex:1}
 .dias td.q{margin-top:4px}
+.dos{flex-direction:row;align-items:center}
 }
 @media(max-width:560px){.menu,.envios{grid-template-columns:1fr}.menu button,.menu a{min-height:0}.fechas>div{flex:1 1 130px}.fechas>.ancho{flex-basis:100%}.fechas button{width:100%}}
 #portales{display:contents}
@@ -347,7 +354,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
     <div id="mensajeExtracto" role="alert"></div>
     <div id="cuerpoExtracto" hidden>
       <h2>1. Revise</h2>
-      <p>Así saldrá en el PDF. Si algo no va esta semana, toque <b>Quitar</b>.</p>
+      <p>Así saldrá en el PDF. Para poner a otro ministro, toque <b>Cambiar</b>. Si algo no va esta semana, toque <b>Quitar</b>.</p>
       <div id="tablaExtracto"></div>
       <div id="quitadas"></div>
       <h2>2. Eventos especiales <small>(si hay)</small></h2>
@@ -370,7 +377,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
           <label><input type="radio" name="eMomento" value="ANTES DE LA MISA">Antes de ciertas misas</label>
           <label><input type="radio" name="eMomento" value="EN LUGAR DE">En lugar de la misa de esa hora</label>
         </div></fieldset>
-        <div class="fechas" id="cajaHora"><div><label class="t" for="eHora">Hora</label><input type="time" id="eHora"></div></div>
+        <div class="fechas" id="cajaHora"><div><label class="t" for="eHora">Hora</label><input type="time" id="eHora"></div><p class="ancho" id="eMedianoche" aria-live="polite"></p></div>
         <fieldset id="misasEvento"><legend>¿Antes de cuáles misas?</legend><div id="opcionesMisas"></div></fieldset>
         <div id="mensajeEvento" role="alert"></div>
         <div class="pie"><button class="si" type="submit" id="guardarEvento">Guardar evento</button><button class="simple" type="button" id="cancelarEvento">Cancelar</button></div>
@@ -1405,6 +1412,7 @@ function tablaDias(donde, dias, celdaFinal) {
     th.appendChild(cab); t.appendChild(th);
     d.filas.forEach(function (f) {
       var tr = el("tr", f.falta ? "falta" : f.tipo && f.tipo !== "misa" ? f.tipo : "");
+      if (f.clave) tr.dataset.clave = f.clave;
       tr.appendChild(el("td", "", f.hora12 === undefined ? hora12(f.hora) : f.hora12));
       if (f.texto) { var u = el("td", "", f.texto); u.colSpan = 5; tr.appendChild(u); }
       else {
@@ -1488,7 +1496,11 @@ function pintarExtracto(x) {
       ajustar(function (a) { if (f.linea !== undefined) a.lineas.splice(f.linea, 1); else a.quitar.push(f.clave); }, b);
     });
     b.setAttribute("aria-label", "Quitar " + (f.hora12 ? f.hora12 + " " : "") + (f.texto || titulo(f.servicio)));
-    return b;
+    if (f.tipo !== "misa") return b;
+    var dos = el("div", "dos"), c = boton("Cambiar", "quitar", function () { abrirCambio(f, c); });
+    c.setAttribute("aria-label", "Cambiar ministros de la misa de " + f.hora12 + ", " + diaLargo(f.fecha).toLowerCase());
+    dos.appendChild(c); dos.appendChild(b);
+    return dos;
   });
   var q = $("quitadas"); q.textContent = "";
   if (x.quitadas.length) {
@@ -1507,6 +1519,58 @@ function pintarExtracto(x) {
     falta.appendChild(boton("Anotarlo", "", function () { ir("vRosarios"); })); $("quitadas").appendChild(falta);
   }
   pintarEnvio("comunidades", "Comunidades"); pintarEnvio("ministros", "Ministros");
+}
+// Cambiar ministros: se abre debajo de la misa
+function bajoMisa(clave) {
+  var v = document.querySelector("#tablaExtracto .cambio"); if (v) v.remove();
+  var tr = document.querySelector('#tablaExtracto tr[data-clave="' + clave + '"]'), n = el("tr", "cambio"), td = el("td");
+  if (!tr) return null;
+  td.colSpan = 7; n.appendChild(td); tr.after(n);
+  return td;
+}
+function abrirCambio(f, b) {
+  var n = pedido;
+  ocupado(true, b, "Espere…");
+  servidor("svMinistros", pase(), f.fecha, f.hora).then(function (r) { ocupado(false, b); pintarEnvios(); if (n === pedido) pintarCambio(f, r); })
+    .catch(function (e) { ocupado(false, b); pintarEnvios(); if (n === pedido) caja(bajoMisa(f.clave), "mal", error(e)); });
+}
+function pintarCambio(f, r) {
+  var td = bajoMisa(f.clave), fm = el("form", "ficha"), campos = el("div", "fechas"), malo = el("div"), pie = el("div", "pie"), en = {};
+  var h = el("h2", "", "Ministros de la misa de " + hora12(f.hora) + ", " + diaLargo(f.fecha).toLowerCase()); h.tabIndex = -1;
+  fm.noValidate = true; malo.setAttribute("role", "alert");
+  [["acolito", "Acólito"], ["mesc1", "MESC titular"], ["mesc2", "MESC auxiliar"]].forEach(function (x) {
+    var d = el("div", "ancho"), l = el("label", "t", x[1]), s = en[x[0]] = el("select"), ahora = r.misa[x[0]];
+    s.id = "c" + x[0]; l.htmlFor = s.id;
+    var pueden = r.personas.filter(function (p) { return x[0] === "acolito" ? p.acolito : p.mesc; });
+    opcion(s, "", "Nadie");
+    if (ahora && !pueden.some(function (p) { return p.nombre === ahora; })) opcion(s, ahora, titulo(ahora));
+    [["No sirven en otra misa esa semana", false], ["Ya sirven en otra misa esa semana", true]].forEach(function (g) {
+      var o = el("optgroup"); o.label = g[0];
+      pueden.filter(function (p) { return !!p.tiene.length === g[1]; }).forEach(function (p) {
+        opcion(o, p.nombre, titulo(p.nombre) + (p.tiene.length ? " (" + p.tiene.map(function (t) { return DIA_TXT[fechaDe(t.fecha).getUTCDay()].toLowerCase() + " " + Number(t.fecha.slice(8)) + ", " + hora12(t.hora); }).join("; ") + ")" : ""));
+      });
+      if (o.children.length) s.appendChild(o);
+    });
+    s.value = ahora; d.appendChild(l); d.appendChild(s); campos.appendChild(d);
+  });
+  var g = el("button", "si", "Guardar cambio"); g.type = "submit";
+  pie.appendChild(g); pie.appendChild(boton("Cancelar", "simple", function () { td.parentNode.remove(); }));
+  [h, campos, malo, pie].forEach(function (x) { fm.appendChild(x); }); td.appendChild(fm);
+  fm.onsubmit = function (e) {
+    e.preventDefault();
+    ocupado(true, g, "Guardando…");
+    servidor("svCambiarMinistros", pase(), f.fecha, f.hora, { acolito: r.misa.acolito, mesc1: r.misa.mesc1, mesc2: r.misa.mesc2 }, { acolito: en.acolito.value, mesc1: en.mesc1.value, mesc2: en.mesc2.value }).then(function () {
+      return refrescar(g).then(function () {
+        var ya = extracto.grupos.ministros.envio || extracto.grupos.comunidades.envio, donde = bajoMisa(f.clave);
+        if (!donde) return;
+        var t = ["Cambio guardado. Ya sale en el PDF" + (f.fecha < "2027-01-01" ? "" : " y en el portal de los ministros") + ". Avise usted a las personas: la página no les escribe."];
+        if (f.fecha < "2027-01-01" && f.fecha >= hoy()) t.push("El recordatorio de diciembre sale de la hoja RESUMEN DICIEMBRE: cambie el nombre también ahí.");
+        if (ya) t.push("Este extracto ya se había enviado. Para mandar la corrección, toque Enviar otra vez, abajo.");
+        caja(donde, "bien", t);
+      });
+    }).catch(function (x) { ocupado(false, g); pintarEnvios(); caja(malo, "mal", error(x)); });
+  };
+  fm.scrollIntoView({ block: "center" }); h.focus({ preventScroll: true });
 }
 function pintarEnvio(g, id) {
   var x = extracto.grupos[g], todo = x.envio && x.enviados >= x.total, medias = x.envio && !todo;
@@ -1566,6 +1630,8 @@ function alCambiarEvento() {
   $("eFechas").textContent = a && $("eHasta").value >= a && d !== "1" ? "Del " + diaLargo(a).toLowerCase() + " al " + diaLargo($("eHasta").value).toLowerCase() + "." + (d === "9" ? " Cada día dirá si es el día 1, 2, 3…" : "") : "";
   $("cajaHora").hidden = m !== "A UNA HORA" && m !== "EN LUGAR DE";
   $("misasEvento").hidden = m !== "ANTES DE LA MISA";
+  var medianoche = $("eHora").value && $("eHora").value < "01:00";
+  $("eMedianoche").textContent = !medianoche ? "" : "Es de madrugada: saldrá al final del día que eligió" + (a ? ", " + diaLargo(a).toLowerCase() : "") + ", después de la última misa de la noche.";
 }
 function guardarEvento() {
   var b = $("guardarEvento"), misas = [];
@@ -2017,7 +2083,7 @@ $("semanaAntes").onclick = function () { abrirExtracto(mas(lunes(semana), -7)); 
 $("semanaDespues").onclick = function () { abrirExtracto(mas(lunes(semana), 7)); };
 $("nuevoEvento").onclick = function () { abrirEvento(null); };
 $("cancelarEvento").onclick = cerrarEvento;
-$("eDura").onchange = $("eDesde").onchange = $("eHasta").onchange = alCambiarEvento;
+$("eDura").onchange = $("eHora").oninput = $("eDesde").onchange = $("eHasta").onchange = alCambiarEvento;
 document.querySelectorAll("input[name=eMomento]").forEach(function (r) { r.onchange = alCambiarEvento; });
 $("fEvento").onsubmit = function (e) { e.preventDefault(); guardarEvento(); };
 $("bajarPdf").onclick = bajarPdf;
