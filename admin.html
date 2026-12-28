@@ -114,6 +114,7 @@ input[type=date],input[type=time]{width:100%;min-height:48px;padding:10px 14px;b
 .cambio select{width:100%;min-width:0}
 .cambio .fechas>.ancho{flex:1 1 220px;min-width:0}
 #cajaErrata{margin:0 0 16px}
+label[for=eLugar]{display:block;margin-top:14px}
 .citada{white-space:pre-line;border-left:4px solid var(--vino);padding-left:12px}
 #quitadas ul{margin:6px 0 0}
 #quitadas li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 0}
@@ -366,6 +367,9 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
       <form id="fEvento" novalidate hidden>
         <label class="t" for="eNombre">Nombre del evento</label>
         <input type="text" id="eNombre" maxlength="100" placeholder="Novena, misa especial">
+        <label class="t" for="eLugar">Lugar <small>(si no es en el templo)</small></label>
+        <input type="text" id="eLugar" maxlength="80" list="lugares" autocomplete="off">
+        <datalist id="lugares"><option value="El Pañuelo"><option value="Capilla de Adoración"><option value="Templo Parroquial"></datalist>
         <div class="fechas">
           <div class="ancho"><label class="t" for="eDura">¿Cuánto dura?</label><select id="eDura">
             <option value="1">Un día</option><option value="2">Fin de semana (sábado y domingo)</option><option value="9">Novena (9 días)</option><option value="0">Otras fechas</option></select></div>
@@ -1612,7 +1616,7 @@ function pintarEventos() {
   var d = $("listaEventos"); d.textContent = "";
   extracto.eventos.forEach(function (x) {
     var c = el("div", "evento"), s = el("span"), donde = { "TODO EL DIA": "todo el día", "A UNA HORA": x.hora && hora12(x.hora), "EN LUGAR DE": x.hora && "en lugar de la misa de " + hora12(x.hora), "ANTES DE LA MISA": "antes de las misas: " + x.misas.map(grupoMisa).join(", ") }[x.momento];
-    s.appendChild(el("b", "", x.nombre)); s.appendChild(el("small", "", fechasEvento(x) + ", " + donde)); c.appendChild(s);
+    s.appendChild(el("b", "", x.nombre)); s.appendChild(el("small", "", fechasEvento(x) + ", " + donde + (x.lugar ? ". Lugar: " + x.lugar : ""))); c.appendChild(s);
     c.appendChild(boton("Cambiar", "quitar", function () { abrirEvento(x); }));
     var b = boton("Borrar", "quitar", function () {
       if (b.dataset.seguro) return borrarEvento(x.id, b);
@@ -1625,7 +1629,7 @@ function cerrarEvento() { evento = null; $("fEvento").hidden = true; $("nuevoEve
 function abrirEvento(x) {
   evento = x || null;
   var dias = x ? Math.round((fechaDe(x.hasta) - fechaDe(x.desde)) / 86400000) + 1 : 1;
-  $("eNombre").value = x ? x.nombre : "";
+  $("eNombre").value = x ? x.nombre : ""; $("eLugar").value = x ? x.lugar || "" : "";
   $("eDura").value = !x || dias === 1 ? "1" : dias === 9 && x.contar ? "9" : dias === 2 && fechaDe(x.desde).getUTCDay() === 6 ? "2" : "0";
   $("eDesde").value = x ? x.desde : semana; $("eHasta").value = x ? x.hasta : semana;
   $("eHora").value = x ? x.hora : "";
@@ -1659,7 +1663,7 @@ function alCambiarEvento() {
 function guardarEvento() {
   var b = $("guardarEvento"), misas = [];
   document.querySelectorAll("#opcionesMisas input:checked").forEach(function (i) { misas.push(i.value); });
-  var x = { id: evento ? evento.id : "", nombre: $("eNombre").value.trim(), desde: $("eDesde").value, hasta: $("eHasta").value, momento: radio("eMomento"), hora: $("eHora").value, misas: misas, contar: $("eDura").value === "9" };
+  var x = { id: evento ? evento.id : "", nombre: $("eNombre").value.trim(), lugar: $("eLugar").value.trim(), desde: $("eDesde").value, hasta: $("eHasta").value, momento: radio("eMomento"), hora: $("eHora").value, misas: misas, contar: $("eDura").value === "9" };
   var falta = !x.nombre ? "Escriba el nombre del evento." : !x.desde || !x.hasta ? "Elija las fechas." : x.hasta < x.desde ? "La fecha en que termina debe ser después." :
     !$("cajaHora").hidden && !x.hora ? "Escriba la hora." : !$("misasEvento").hidden && !misas.length ? "Elija antes de cuáles misas." : "";
   if (falta) return caja($("mensajeEvento"), "mal", falta);
