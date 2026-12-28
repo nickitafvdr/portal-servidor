@@ -113,6 +113,8 @@ input[type=date],input[type=time]{width:100%;min-height:48px;padding:10px 14px;b
 .cambio h2{font-size:19px}
 .cambio select{width:100%;min-width:0}
 .cambio .fechas>.ancho{flex:1 1 220px;min-width:0}
+#cajaErrata{margin:0 0 16px}
+.citada{white-space:pre-line;border-left:4px solid var(--vino);padding-left:12px}
 #quitadas ul{margin:6px 0 0}
 #quitadas li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 0}
 .envios{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
@@ -383,6 +385,11 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
         <div class="pie"><button class="si" type="submit" id="guardarEvento">Guardar evento</button><button class="simple" type="button" id="cancelarEvento">Cancelar</button></div>
       </form>
       <h2>3. Envíe</h2>
+      <div id="cajaErrata" hidden>
+        <label class="t" for="errata">Fe de errata <small>(si va a corregir algo)</small></label>
+        <p id="ayudaErrata">Diga qué cambió. Saldrá al principio del correo, y el asunto dirá “Fe de errata”. Los ministros que cambie arriba se anotan solos.</p>
+        <textarea id="errata" rows="4" maxlength="1500" aria-describedby="ayudaErrata"></textarea>
+      </div>
       <div class="barra">
         <button type="button" id="bajarPdf">Descargar PDF</button>
         <button type="button" id="probar">Enviarme una prueba</button>
@@ -1518,7 +1525,23 @@ function pintarExtracto(x) {
     var falta = aviso("", "Falta anotar quién dirige el rosario de reparación: " + x.sinEncargado.map(function (y) { return diaLargo(y.fecha).toLowerCase(); }).join(" y ") + ".");
     falta.appendChild(boton("Anotarlo", "", function () { ir("vRosarios"); })); $("quitadas").appendChild(falta);
   }
+  pintarErrata();
   pintarEnvio("comunidades", "Comunidades"); pintarEnvio("ministros", "Ministros");
+}
+// Fe de errata: solo si el extracto ya se envió. Se llena con los ministros cambiados, sin borrar lo que ella escribió
+var errata = { propuesta: "", enviada: "", semana: "" };
+function reenvia(g) { var x = extracto.grupos[g]; return x.envio > 1 || (x.envio === 1 && x.enviados >= x.total); }
+function textoErrata() { return $("cajaErrata").hidden ? "" : $("errata").value.trim(); }
+function pintarErrata() {
+  var t = $("errata"), a = extracto.grupos.comunidades, b = extracto.grupos.ministros, k = semana + finSemana;
+  if (errata.semana !== k) { errata = { propuesta: "", enviada: "", semana: k }; t.value = ""; }
+  // Ya la recibieron todos: queda limpia para la próxima
+  if (errata.enviada && t.value.trim() === errata.enviada && a.envio === b.envio && a.enviados >= a.total && b.enviados >= b.total) t.value = errata.enviada = "";
+  var antes = errata.propuesta.split("\n"), nuevas = extracto.errata.split("\n");
+  t.value = t.value.split("\n").filter(function (l) { return !l || antes.indexOf(l) < 0 || nuevas.indexOf(l) >= 0; })
+    .concat(nuevas.filter(function (l) { return l && antes.indexOf(l) < 0; })).join("\n").trim();
+  errata.propuesta = extracto.errata;
+  $("cajaErrata").hidden = !reenvia("comunidades") && !reenvia("ministros");
 }
 // Cambiar ministros: se abre debajo de la misa
 function bajoMisa(clave) {
@@ -1565,7 +1588,7 @@ function pintarCambio(f, r) {
         if (!donde) return;
         var t = ["Cambio guardado. Ya sale en el PDF" + (f.fecha < "2027-01-01" ? "" : " y en el portal de los ministros") + ". Avise usted a las personas: la página no les escribe."];
         if (f.fecha < "2027-01-01" && f.fecha >= hoy()) t.push("El recordatorio de diciembre sale de la hoja RESUMEN DICIEMBRE: cambie el nombre también ahí.");
-        if (ya) t.push("Este extracto ya se había enviado. Para mandar la corrección, toque Enviar otra vez, abajo.");
+        if (ya) t.push("Este extracto ya se había enviado. Para mandar la corrección, vaya abajo, revise la fe de errata y toque Enviar otra vez.");
         caja(donde, "bien", t);
       });
     }).catch(function (x) { ocupado(false, g); pintarEnvios(); caja(malo, "mal", error(x)); });
@@ -1686,7 +1709,7 @@ function pintarEnvios() { if (extracto) { pintarEnvio("comunidades", "Comunidade
 function probar() {
   var b = $("probar");
   ocupado(true, b, "Enviando…");
-  servidor("svPrueba", pase(), semana, finSemana, "comunidades").then(function (r) {
+  servidor("svPrueba", pase(), semana, finSemana, "comunidades", textoErrata()).then(function (r) {
     ocupado(false, b); pintarEnvios();
     caja($("mensajeEnvio"), "bien", "La prueba llegó solo a " + r.destino + ". Es el correo que recibe una comunidad.");
   }).catch(function (e) { ocupado(false, b); pintarEnvios(); caja($("mensajeEnvio"), "mal", error(e)); });
@@ -1694,18 +1717,20 @@ function probar() {
 // Dos toques: el primero pregunta, el segundo envía
 function pedirEnvioSemanal(g, id) {
   var x = extracto.grupos[g], todo = x.envio && x.enviados >= x.total;
+  var fe = reenvia(g) ? textoErrata() : "";
   var quedan = x.envio && !todo ? x.total - x.enviados : x.total;
   var c = caja($("mensajeEnvio"), "", ["Se enviará el extracto " + extracto.periodo + " a " + plural(quedan, g === "ministros" ? "ministro" : "comunidad", g) + "." +
-    (todo ? " Ya lo habían recibido: el asunto dirá “Actualización”." : ""), "No se puede deshacer."]);
-  var b = boton("Sí, enviar ahora", "si", function () { enviarSemanal(g, id, todo ? x.envio + 1 : x.envio || 1, quedan); });
+    (todo ? " Ya lo habían recibido: el asunto dirá “" + (fe ? "Fe de errata" : "Actualización") + "”." : ""), "No se puede deshacer."]);
+  if (fe) { c.appendChild(el("b", "", "Fe de errata:")); c.appendChild(el("p", "citada", fe)); }
+  var b = boton("Sí, enviar ahora", "si", function () { enviarSemanal(g, id, todo ? x.envio + 1 : x.envio || 1, quedan, fe); });
   c.appendChild(b); b.focus();
 }
-function enviarSemanal(g, id, envio, total) {
+function enviarSemanal(g, id, envio, total, fe) {
   var b = $("enviar" + id), van = 0, fallos = [], huella = extracto.huella, d = semana, h = finSemana;
   function lote() {
     ocupado(true, b, "Enviando " + van + " de " + total + "…");
     caja($("mensajeEnvio"), "bien", "Enviando: " + van + " de " + total + ". No cierre esta página.");
-    return servidor("svEnviar", pase(), d, h, g, envio, huella, fallos.map(function (f) { return f.nombre; })).then(function (r) {
+    return servidor("svEnviar", pase(), d, h, g, envio, huella, fallos.map(function (f) { return f.nombre; }), fe).then(function (r) {
       van += r.enviados; fallos = fallos.concat(r.fallos);
       ocupado(false, b);
       return r.faltan ? lote() : null;
@@ -1713,6 +1738,7 @@ function enviarSemanal(g, id, envio, total) {
   }
   lote().then(function () { return null; }, function (e) { ocupado(false, b); return e; }).then(function (e) {
     if (!pase()) return;
+    if (fe) errata.enviada = fe;
     return servidor("svExtracto", pase(), d, h, null).then(pintarExtracto, function () { pintarEnvios(); }).then(function () {
       var t = ["Enviado a " + plural(van, g === "ministros" ? "ministro" : "comunidad", g) + "."];
       if (fallos.length) t.push("No se pudo enviar a: " + fallos.map(function (f) { return f.nombre; }).join(", ") + ". Revise su correo en la ficha y toque Continuar el envío.");
@@ -2083,6 +2109,7 @@ $("semanaAntes").onclick = function () { abrirExtracto(mas(lunes(semana), -7)); 
 $("semanaDespues").onclick = function () { abrirExtracto(mas(lunes(semana), 7)); };
 $("nuevoEvento").onclick = function () { abrirEvento(null); };
 $("cancelarEvento").onclick = cerrarEvento;
+$("errata").oninput = function () { caja($("mensajeEnvio"), "", null); };
 $("eDura").onchange = $("eHora").oninput = $("eDesde").onchange = $("eHasta").onchange = alCambiarEvento;
 document.querySelectorAll("input[name=eMomento]").forEach(function (r) { r.onchange = alCambiarEvento; });
 $("fEvento").onsubmit = function (e) { e.preventDefault(); guardarEvento(); };
