@@ -1892,12 +1892,64 @@ function paso(numero, nombre, estado, textos) {
   $("cuerpoProgramar").appendChild(d);
   return d;
 }
+// Primer correo del mes: a quien no la ha llenado y no lo ha recibido
+function pintarInvitar(e) {
+  var i = e.invitar, r = e.respuestas || {}, m = e.mes.nombre, n = i.lista.length, p, t, z = el("div"), b;
+  if (e.ministros) return void paso(1, "Disponibilidad", "hecho", []);
+  p = paso(1, "Disponibilidad", !i.motivo && n ? "ahora" : "", [
+    r.error ? "" : r.respondieron + " de " + r.total + " ministros llenaron su disponibilidad." + (r.abierto ? " Pueden llenarla hasta el " + diaLargo(r.limite).toLowerCase() + "." : ""),
+    i.invitados ? "El correo para llenar " + m + " ya se envió a " + plural(i.invitados, "ministro", "ministros") + ". El último, el " + diaLargo(i.ultima).toLowerCase() + "." : ""]);
+  if (r.faltan && r.faltan.length) p.appendChild(plegado("Quiénes faltan (" + r.faltan.length + ")", r.faltan.map(titulo).join(", ") + "."));
+  z.setAttribute("role", "alert");
+  if (i.motivo) {
+    p.appendChild(el("p", "", i.motivo));
+    if (i.periodo) p.appendChild(boton("Ir a Catálogos", "", function () { ir("vCatalogos"); }));
+    return;
+  }
+  if (i.sinEnviar.length) p.appendChild(el("p", "", "No se les puede enviar, porque les falta el correo o el enlace: " + i.sinEnviar.join(", ") + ". Se corrige en su ficha, en Personas."));
+  if (!n) return void p.appendChild(el("p", "", r.faltan.length ? "A quienes faltan se les insiste desde Recordatorios." : ""));
+  var l = el("label", "t", "Mensaje del correo"); l.htmlFor = "mInvitar";
+  t = el("textarea"); t.id = "mInvitar"; t.rows = 4; t.maxLength = 1000; t.value = i.mensaje; t.oninput = function () { caja(z, "", null); };
+  p.appendChild(l); p.appendChild(t);
+  p.appendChild(el("p", "", "Cada quien recibe su botón personal para llenarla en el portal. No le llega a quien ya la llenó."));
+  var pie = el("div", "pie"), q = boton("Enviarme una prueba", "", function () {
+    ocupado(true, q, "Enviando…");
+    servidor("svPruebaInvitar", pase(), t.value).then(function (x) { ocupado(false, q); caja(z, "bien", "La prueba llegó solo a " + x.destino + "."); })
+      .catch(function (x) { ocupado(false, q); caja(z, "mal", error(x)); });
+  });
+  b = boton("Pedir la disponibilidad a " + plural(n, "ministro", "ministros"), "si", function () {
+    if (!t.value.trim()) return void caja(z, "mal", "Escriba el mensaje.");
+    var c = caja(z, "", ["Se enviará a " + plural(n, "ministro", "ministros") + ". No se puede deshacer."]), s;
+    c.appendChild(plegado("Ver a quiénes", i.lista.join(", ") + "."));
+    c.appendChild(s = boton("Sí, enviar ahora", "si", function () { enviarInvitacion(e, t.value, n, s, z); })); s.focus();
+  });
+  pie.appendChild(q); pie.appendChild(b); p.appendChild(pie); p.appendChild(z);
+}
+function enviarInvitacion(e, mensaje, total, b, z) {
+  var van = 0, fallos = [], n = pedido;
+  function lote() {
+    ocupado(true, b, "Enviando " + van + " de " + total + "… no cierre esta página");
+    return servidor("svInvitar", pase(), e.mes.clave, mensaje, fallos.map(function (f) { return f.id; })).then(function (r) {
+      van += r.enviados; fallos = fallos.concat(r.fallos); ocupado(false, b);
+      return r.faltan ? lote() : null;
+    });
+  }
+  lote().then(function () { return null; }, function (x) { ocupado(false, b); return x; }).then(function (x) {
+    if (!pase() || n !== pedido) return;
+    var t = ["Enviado a " + plural(van, "ministro", "ministros") + "."];
+    if (fallos.length) t.push("No se pudo enviar a: " + fallos.map(function (f) { return f.nombre; }).join(", ") + ". Revise su correo en la ficha y toque el botón otra vez.");
+    if (x) t.push(error(x), "Al tocar de nuevo el botón, sigue donde quedó.");
+    var tipo = x || fallos.length ? "mal" : "bien";
+    return servidor("svEstado", pase()).then(function (y) { if (n !== pedido) return; pintarProgramar(y); caja($("mensajeProgramar"), tipo, t); window.scrollTo(0, 0); }, function () { caja(z, tipo, t); });
+  });
+}
 function pintarProgramar(e) {
   var m = e.mes.nombre, c = $("cuerpoProgramar"), p, b;
   c.textContent = $("vista").textContent = "";
   $("tituloProgramar").textContent = "Programar " + e.mes.titulo;
   var previo = MES_TXT[(+e.mes.clave.slice(5) + 10) % 12], abre = (previo === "diciembre" ? e.mes.clave.slice(0, 4) - 1 : e.mes.clave.slice(0, 4)) + "-" + ("0" + (MES_TXT.indexOf(previo) + 1)).slice(-2) + "-16";
   if (hoy() < abre) c.appendChild(aviso("bien", mayuscula(m) + " se programa el 16 o 17 de " + previo + ", cuando los ministros ya llenaron su disponibilidad."));
+  pintarInvitar(e);
   if (e.bloqueo) { c.appendChild(aviso("", e.bloqueo)); return; }
   if (e.copiar) {
     var q = caja(c, "", mayuscula(e.anterior.nombre) + " tiene " + plural(e.copiar, "cambio", "cambios") + " que no está en el histórico. Hay que copiarlo antes de seguir, para que cuente en la asignación de " + m + ".");
@@ -1909,7 +1961,7 @@ function pintarProgramar(e) {
     q.appendChild(b); return;
   }
   if (!e.comunidades) {
-    p = paso(1, "Comunidades", "ahora", ["Revise primero que estén todos los eventos especiales de " + m + "."]);
+    p = paso(2, "Comunidades", "ahora", ["Revise primero que estén todos los eventos especiales de " + m + "."]);
     if (e.eventos.length) {
       var ul = el("ul", "lista");
       e.eventos.forEach(function (x) {
@@ -1927,18 +1979,17 @@ function pintarProgramar(e) {
     p.appendChild(boton("Agregar o cambiar eventos", "", function () { ir("vEventos"); })).style.marginRight = "12px";
     p.appendChild(b = boton("Ver propuesta de comunidades", "si", function () { proponer("comunidades", b); }));
   } else {
-    p = paso(1, "Comunidades", "hecho", []);
+    p = paso(2, "Comunidades", "hecho", []);
     if (!e.ministros) p.appendChild(b = boton("Hacerla de nuevo", "simple", function () { proponer("comunidades", b); }));
   }
   var r = e.respuestas || {}, listos = r.error ? "No se pudieron leer las respuestas: " + r.error : r.respondieron + " de " + r.total + " ministros llenaron su disponibilidad.";
-  p = paso(2, "Ministros", e.ministros ? "hecho" : e.comunidades ? "ahora" : "", [
+  p = paso(3, "Ministros", e.ministros ? "hecho" : e.comunidades ? "ahora" : "", [
     e.ministros ? "" : listos, !e.ministros && r.abierto ? "Pueden llenarla hasta el " + diaLargo(r.limite).toLowerCase() + ". Conviene esperar a esa fecha." : ""]);
-  if (!e.ministros && r.faltan && r.faltan.length) p.appendChild(plegado("Quiénes faltan (" + r.faltan.length + ")", r.faltan.map(titulo).join(", ") + "."));
   if (e.comunidades && !r.error) {
     var bm = boton(e.ministros ? "Hacerla de nuevo" : "Ver propuesta de ministros", e.ministros ? "simple" : "si", function () { proponer("ministros", bm); });
     p.appendChild(bm);
   }
-  p = paso(3, "Confirmar " + m, e.ministros ? "ahora" : "", ["Al confirmar, los ministros ven " + m + " en su portal, junto con lo que queda del mes actual. No envía correos."]);
+  p = paso(4, "Confirmar " + m, e.ministros ? "ahora" : "", ["Al confirmar, los ministros ven " + m + " en su portal, junto con lo que queda del mes actual. No envía correos."]);
   if (e.ministros) {
     p.appendChild(el("p", "", "Si va a cambiar algo a mano en PROGRAMACION_SERVICIOS, hágalo antes."));
     var bc = boton("Confirmar " + m, "si", function () {
