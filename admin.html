@@ -277,6 +277,56 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
 .contacto a{padding:6px 0}
 .santo .caja button,.elige .caja button{margin:10px 10px 0 0}
 .santo .otras{background:var(--suave);border-radius:10px;padding:10px 14px}
+main:has(#vCelebracion:not([hidden])),body:has(#vCelebracion:not([hidden])) header>div{max-width:1040px}
+.cuantos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.cuantos>div{border:2px solid var(--linea);border-radius:12px;padding:12px;text-align:center}
+.cuantos>div.lleno{border-color:var(--naranja)}
+.cuantos>div.pasa{border-color:#8a1c1c;background:#fbe3e3}
+.cuantos b,.cuantos small{display:block}
+.cuantos p{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}
+.cuantos output{font:700 28px/1 "Libre Baskerville",Georgia,serif;min-width:44px;color:var(--vino)}
+.cuantos button{padding:0;width:48px;font-size:22px}
+.puestos{border:2px solid var(--linea);border-radius:12px;margin:10px 0 18px;overflow:hidden}
+.seccion{background:var(--vino);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px}
+.seccion h3{flex:1;margin:0;font-size:18px}
+.seccion button{min-height:36px;padding:2px 12px;font-size:15px;background:none;border-color:#fff}
+.puesto{display:grid;grid-template-columns:minmax(120px,1fr) 2.2fr 44px;gap:8px;padding:6px 10px;border-bottom:1px solid var(--linea);align-items:center}
+.puesto.con{grid-template-columns:minmax(110px,.7fr) 1.4fr 1.4fr 44px}
+.puesto input[type=text]{min-height:44px;padding:6px 10px;border-width:1px;font-weight:700}
+.puesto .quien{min-height:44px;width:100%;text-align:left;border:1px solid var(--linea);border-radius:10px;padding:6px 12px;overflow-wrap:anywhere}
+.puesto .quien small{display:block;font-weight:500}
+.puesto .quien.vacio{border-style:dashed;border-color:var(--naranja);background:#fffaf1;color:#6b3f00;font-weight:500}
+.puesto .quien.nada{border-style:dashed;color:var(--gris);font-weight:500}
+.puesto .quien:hover{background:var(--suave)}
+.puesto .fuera{min-height:44px;padding:0;border:0;font-size:22px;color:var(--gris)}
+.puestos>.mas{border:0;border-radius:0;width:100%;text-align:left;color:var(--vino)}
+.elegir{border:2px solid var(--vino);border-radius:12px;margin:8px 10px;padding:14px}
+.elegir .opciones{max-height:380px;overflow:auto;border:1px solid var(--linea);border-radius:10px;margin:10px 0}
+.elegir .opciones h4{margin:0;padding:8px 12px;font-size:15px;background:var(--suave);position:sticky;top:0}
+.elegir .opciones button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--linea);border-radius:0;font-weight:500;padding:9px 12px}
+.elegir .opciones button:hover{background:var(--suave)}
+.elegir .opciones small{display:block}
+.elegir .opciones .cuidado{color:#8a1c1c}
+.elegir .opciones p{margin:0;padding:12px}
+.elegir .barra button{flex:0 1 auto}
+.falta1{columns:2;column-gap:24px;margin:8px 0}
+.falta1 li{break-inside:avoid;padding:3px 0}
+#ceCroquis img{display:block;max-width:100%;max-height:420px;border:1px solid var(--linea);border-radius:10px;margin:0 0 10px}
+#vCelebracion textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--linea);border-radius:12px;min-height:190px;color:inherit}
+#ceBarra{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--linea);padding:10px 0;margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;z-index:2}
+#ceBarra span{flex:1 1 180px}
+#ceMateriales .fechas>div{flex:1 1 150px}
+#ceMateriales input{width:100%}
+@media(max-width:720px){
+.cuantos{grid-template-columns:1fr 1fr}
+.puesto{grid-template-columns:1fr 44px}
+.puesto input[type=text]{grid-column:1}
+.puesto .fuera{grid-column:2;grid-row:1}
+.puesto .quien{grid-column:1/-1}
+.puesto.con{grid-template-columns:1fr 44px}
+.falta1{columns:1}
+#ceBarra span{flex-basis:100%}#ceBarra button{flex:1}
+}
 </style>
 </head>
 <body>
@@ -313,6 +363,7 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
       <button type="button" data-para="admin" data-ir="vServicios"><b>Ver servicios</b><small>De hoy, del mes o entre dos fechas</small></button>
       <button type="button" data-para="admin" data-ir="vExtracto"><b>Extracto semanal</b><small>Revisarlo y enviarlo a comunidades y ministros</small></button>
       <button type="button" data-para="admin" data-ir="vProgramar"><b>Programar el mes siguiente</b><small>Asignar comunidades y ministros</small></button>
+      <button type="button" data-para="admin" data-ir="vCelebraciones"><b>Celebraciones grandes</b><small>Navidad, Semana Santa, Corpus: puestos, personas y la hoja para imprimir</small></button>
       <button type="button" data-para="eventos" data-ir="vEventos"><b>Eventos especiales</b><small id="cualesEventos"></small></button>
       <button type="button" data-para="admin" data-ir="vHorarios"><b>Solemnidades y cambios de horario</b><small>Días como Navidad, con otras misas, y misas que cambian de hora</small></button>
       <button type="button" data-para="rosarios" data-ir="vRosarios"><b>Rosarios de reparación</b><small>Encargados del primer viernes y del primer sábado</small></button>
@@ -806,6 +857,77 @@ textarea{width:100%;font:inherit;color:inherit;padding:10px 14px;border:2px soli
     </div>
   </section>
 
+  <section id="vCelebraciones" hidden>
+    <button class="simple" data-ir="vInicio" type="button">← Inicio</button>
+    <h1 tabindex="-1">Celebraciones grandes</h1>
+    <p>Se empieza con los puestos de una celebración pasada, se cambia lo que haga falta, se eligen las personas y se imprime la hoja.</p>
+    <div id="mensajeCelebraciones" role="alert"></div>
+    <div id="cuerpoCelebraciones" hidden>
+      <div id="listaCelebraciones"></div>
+      <div class="barra"><button type="button" class="si" id="nuevaCelebracion">+ Preparar una celebración</button></div>
+      <form id="fCelebracion" class="ficha" novalidate hidden>
+        <h2>Nueva celebración</h2>
+        <label class="t" for="ceBase">Empezar con los puestos de</label>
+        <select id="ceBase"></select>
+        <div class="fechas">
+          <div class="ancho"><label class="t" for="ceNombre">Nombre</label><input type="text" id="ceNombre" maxlength="80"></div>
+          <div><label class="t" for="ceFecha">Fecha</label><input type="date" id="ceFecha"></div>
+          <div><label class="t" for="ceHora">Hora</label><input type="time" id="ceHora"></div>
+          <div class="ancho"><label class="t" for="ceLugar">Lugar</label><input type="text" id="ceLugar" maxlength="80"></div>
+        </div>
+        <label class="t" for="ceEnlace">Enlace de las respuestas del formulario (puede ponerlo después)</label>
+        <input type="text" id="ceEnlace" placeholder="https://docs.google.com/spreadsheets/…">
+        <div id="mensajeNuevaCelebracion" role="alert"></div>
+        <div class="pie"><button class="si" type="submit" id="crearCelebracion">Continuar</button><button type="button" class="simple" id="dejarCelebracion">Cancelar</button></div>
+      </form>
+      <h2>Material que hay</h2>
+      <p>No se pueden poner más colectas que palos, ni más ministros de comunión que copones. Si un número cambia, corríjalo aquí. Vacío quiere decir sin límite.</p>
+      <form id="ceMateriales" novalidate>
+        <div class="fechas" id="ceHay"></div>
+        <div id="mensajeMaterialCe" role="alert"></div>
+        <button type="submit" id="guardarMateriales">Guardar material</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="vCelebracion" hidden>
+    <button class="simple" type="button" id="volverCelebraciones">← Celebraciones grandes</button>
+    <h1 tabindex="-1" id="ceTitulo"></h1>
+    <p id="ceCuando"></p>
+    <div id="mensajeCelebracion" role="alert"></div>
+    <div id="cuerpoCelebracion" hidden>
+      <details id="ceDatos"><summary>Cambiar fecha, lugar o formulario de inscripción</summary>
+        <div class="fechas">
+          <div class="ancho"><label class="t" for="ceNombre2">Nombre</label><input type="text" id="ceNombre2" maxlength="80"></div>
+          <div><label class="t" for="ceFecha2">Fecha</label><input type="date" id="ceFecha2"></div>
+          <div><label class="t" for="ceHora2">Hora</label><input type="time" id="ceHora2"></div>
+          <div class="ancho"><label class="t" for="ceLugar2">Lugar</label><input type="text" id="ceLugar2" maxlength="80"></div>
+        </div>
+        <label class="t" for="ceEnlace2">Enlace de las respuestas del formulario</label>
+        <input type="text" id="ceEnlace2" placeholder="https://docs.google.com/spreadsheets/…">
+        <small class="nota">Es la hoja donde caen las respuestas, no el formulario. Debe estar compartida con la cuenta de liturgia. Al guardar se leen los inscritos.</small>
+      </details>
+      <h2>1. Cuántos puestos</h2>
+      <div class="cuantos" id="ceCuantos"></div>
+      <div id="avisoCuantos" aria-live="polite"></div>
+      <h2>2. Quién en cada puesto</h2>
+      <div id="ceResumen"></div>
+      <div id="cePuestos"></div>
+      <div class="barra"><button type="button" id="ceSeccion">+ Agregar sección</button></div>
+      <h2>3. Lo que sale en la hoja</h2>
+      <label class="t" for="ceNotas">Indicaciones para los servidores</label>
+      <textarea id="ceNotas" maxlength="2500"></textarea>
+      <label class="rec"><input type="checkbox" id="ceFunciones">Agregar una página con las funciones de los coordinadores</label>
+      <h3>Croquis</h3>
+      <p>Si cambió los puestos de comunión o de colecta, revise que el croquis todavía coincida.</p>
+      <div id="ceCroquis"></div>
+      <input type="file" id="ceArchivo" accept="image/*" hidden>
+      <div id="mensajeCroquis" role="alert"></div>
+      <div id="ceBorrarZona" style="margin-top:26px"></div>
+      <div id="ceBarra"><span id="ceEstado" role="status"></span><button type="button" class="si" id="ceGuardar">Guardar</button><button type="button" id="cePdf">Descargar la hoja en PDF</button></div>
+    </div>
+  </section>
+
   <div id="espera" class="cargando" role="status">Cargando la lista…</div>
 
   <section id="vLista" hidden>
@@ -922,7 +1044,7 @@ var $ = function (id) { return document.getElementById(id); };
 var datos = { personas: [], comunidades: [] };
 var ficha = null;        // persona abierta, o null si es nueva
 var confirmado = false;
-var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vPortal", "vFormaciones", "vInvitacion", "vMaterialDe", "vMaterial", "vExcusa", "vQuien", "vCatalogos", "vCatalogo", "vSantos"];
+var VISTAS = ["espera", "vEntrar", "vInicio", "vLista", "vFicha", "vListo", "vServicios", "vExtracto", "vProgramar", "vEventos", "vRosarios", "vHorarios", "vComunidades", "vComunidad", "vMiComunidad", "vRecordatorios", "vRecordatorio", "vComo", "vPortal", "vFormaciones", "vInvitacion", "vMaterialDe", "vMaterial", "vExcusa", "vQuien", "vCatalogos", "vCatalogo", "vSantos", "vCelebraciones", "vCelebracion"];
 
 // Dirección de la aplicación web de Apps Script (termina en /exec)
 var SERVICIO = "https://script.google.com/macros/s/AKfycbykAoaMYSzxLwDt7BSAnfUwTSMH2zSNNP4_Xfa-I_ztYiQZhYdATOypd19bPNu1R7xxdA/exec";
@@ -1408,6 +1530,7 @@ function ir(v) {
   if (v === "vFormaciones") abrirFormaciones();
   if (v === "vCatalogos") abrirCatalogos();
   if (v === "vSantos") abrirSantos();
+  if (v === "vCelebraciones") abrirCelebraciones();
   if (v === "vComunidades") abrirComunidades();
   if (v === "vMiComunidad") abrirMiComunidad();
 }
@@ -3754,6 +3877,402 @@ function santosDelMes(p, l) {
 }
 $("buscarSanto").oninput = pintarListaSantos;
 $("nuevoSanto").onclick = function () { var z = $("fichaSanto"); z.textContent = ""; var f = fichaSanto(null, function (x) { x.remove(); }); z.appendChild(f); f.querySelector("input").focus(); };
+
+// ----- Celebraciones grandes -----
+var celes = null;       // la lista y el material
+var cele = null;        // la que está abierta
+var ceSucio = false, ceElige = null, ceQuita = null;   // ceElige: el puesto donde se está eligiendo persona
+var CE_G = { colecta: "Colecta", mesc: "MESC y patena", acogida: "Acogida" };
+var CE_TOPES = [["colecta", "Colecta", "palos", "palos"], ["mesc", "MESC", "copones", "copones"], ["patenas", "Patenas", "patenas", "patenas"], ["acogida", "Acogida", "chalecos", "chalecos"]];
+
+function abrirCelebraciones(aviso) {
+  var n = ++pedido;
+  cele = null; ceSucio = false; ceElige = null;
+  $("cuerpoCelebraciones").hidden = true; $("fCelebracion").hidden = true;
+  caja($("mensajeCelebraciones"), "bien", "Cargando…");
+  servidor("ceLista", pase()).then(function (r) {
+    if (n !== pedido) return;
+    celes = r; pintarCelebraciones(); caja($("mensajeCelebraciones"), "bien", aviso || null);
+  }).catch(function (e) { if (n === pedido) caja($("mensajeCelebraciones"), "mal", error(e)); });
+}
+function pintarCelebraciones() {
+  var z = $("listaCelebraciones"), pasadas = el("div"), hay = 0;
+  z.textContent = ""; $("cuerpoCelebraciones").hidden = false; $("nuevaCelebracion").hidden = false;
+  celes.lista.forEach(function (x) {
+    var f = el("div", "evento"), s = el("span");
+    s.appendChild(el("b", "", x.nombre));
+    s.appendChild(el("small", "", mayuscula(conAnio(x.fecha)) + ", " + hora12(x.hora) + (x.lugar ? ". " + x.lugar : "")));
+    s.appendChild(el("small", "", x.faltan ? x.faltan + " de " + x.puestos + " puestos sin persona" : "Todos los puestos tienen persona"));
+    f.appendChild(s); f.appendChild(boton("Abrir", "", function () { abrirCelebracion(x.id); }));
+    if (x.fecha < celes.hoy) { pasadas.appendChild(f); hay++; } else z.appendChild(f);
+  });
+  if (hay === celes.lista.length) z.appendChild(el("p", "", hay ? "No hay ninguna próxima." : "Todavía no hay ninguna."));
+  if (hay) z.appendChild(plegado("Celebraciones pasadas (" + hay + ")", pasadas));
+  z = $("ceHay"); z.textContent = "";
+  [["palos", "Palos de colecta"], ["copones", "Copones"], ["patenas", "Patenas"], ["chalecos", "Chalecos de acogida"]].forEach(function (m) {
+    var d = el("div"), l = el("label", "t", m[1]), i = el("input"); i.type = "text"; i.inputMode = "numeric"; i.maxLength = 3; i.id = "hay_" + m[0]; l.htmlFor = i.id; i.value = celes.material[m[0]];
+    d.appendChild(l); d.appendChild(i); z.appendChild(d);
+  });
+}
+function nuevaCelebracion() {
+  var s = $("ceBase"), g;
+  s.textContent = ""; opcion(s, "", "Elija una");
+  if (celes.lista.length) {
+    g = el("optgroup"); g.label = "Preparadas aquí"; s.appendChild(g);
+    celes.lista.slice().reverse().forEach(function (x) { opcion(g, "C:" + x.id, x.nombre + ", " + x.fecha.slice(0, 4)); });
+  }
+  g = el("optgroup"); g.label = "Hojas de otros años"; s.appendChild(g);
+  celes.modelos.forEach(function (m) { opcion(g, "M:" + m.clave, m.nombre); });
+  ["ceNombre", "ceFecha", "ceHora", "ceLugar", "ceEnlace"].forEach(function (i) { $(i).value = ""; });
+  caja($("mensajeNuevaCelebracion"), "", null);
+  $("fCelebracion").hidden = false; $("nuevaCelebracion").hidden = true; s.focus();
+}
+$("nuevaCelebracion").onclick = nuevaCelebracion;
+$("dejarCelebracion").onclick = function () { $("fCelebracion").hidden = true; $("nuevaCelebracion").hidden = false; };
+$("ceBase").onchange = function () {
+  var v = this.value, m = v.slice(0, 2) === "M:" ? celes.modelos.find(function (x) { return "M:" + x.clave === v; }) : celes.lista.find(function (x) { return "C:" + x.id === v; });
+  caja($("mensajeNuevaCelebracion"), "", null);
+  if (m) { $("ceNombre").value = m.nombre; $("ceHora").value = m.hora; $("ceLugar").value = m.lugar; }
+};
+$("fCelebracion").onsubmit = function (e) {
+  e.preventDefault();
+  var b = $("crearCelebracion"), m = $("mensajeNuevaCelebracion");
+  ocupado(true, b, "Preparando…");
+  servidor("ceCrear", pase(), { base: $("ceBase").value, nombre: $("ceNombre").value, fecha: $("ceFecha").value, hora: $("ceHora").value, lugar: $("ceLugar").value, inscripciones: $("ceEnlace").value })
+    .then(function (r) { ocupado(false, b); abrirCelebracion(r.id, r.avisos); })
+    .catch(function (x) { ocupado(false, b); caja(m, "mal", error(x)); });
+};
+$("ceMateriales").onsubmit = function (e) {
+  e.preventDefault();
+  var b = $("guardarMateriales"), d = {};
+  ["palos", "copones", "patenas", "chalecos"].forEach(function (k) { d[k] = $("hay_" + k).value; });
+  ocupado(true, b, "Guardando…");
+  servidor("ceMaterial", pase(), d).then(function (r) { ocupado(false, b); celes.material = r; caja($("mensajeMaterialCe"), "bien", "Guardado."); })
+    .catch(function (x) { ocupado(false, b); caja($("mensajeMaterialCe"), "mal", error(x)); });
+};
+
+function abrirCelebracion(id, avisos) {
+  var n = ++pedido;
+  cele = null; ceElige = null; ceQuita = null; ceSucio = false;
+  $("ceTitulo").textContent = "Celebración"; $("ceCuando").textContent = "";
+  $("cuerpoCelebracion").hidden = true; caja($("avisoCuantos"), "", avisos && avisos.length ? avisos : null);
+  mostrar("vCelebracion"); caja($("mensajeCelebracion"), "bien", "Abriendo…");
+  return servidor("ceAbrir", pase(), id).then(function (r) { if (n === pedido) { caja($("mensajeCelebracion"), "", null); pintarCelebracion(r); } })
+    .catch(function (e) { if (n === pedido) caja($("mensajeCelebracion"), "mal", error(e)); });
+}
+function pintarCelebracion(r) {
+  cele = r;
+  $("ceNombre2").value = r.nombre; $("ceFecha2").value = r.fecha; $("ceHora2").value = r.hora; $("ceLugar2").value = r.lugar; $("ceEnlace2").value = r.inscripciones;
+  $("ceNotas").value = r.indicaciones; $("ceFunciones").checked = r.funciones;
+  $("cuerpoCelebracion").hidden = false;
+  cabezaCelebracion(); pintarCroquis(); pintarTodo(); ceLimpio("Todo está guardado.");
+  var z = $("ceBorrarZona"), b = boton("Borrar esta celebración", "simple", function () {
+    b.hidden = true;
+    var c = caja(z.appendChild(el("div")), "mal", "Se borran los puestos y las personas de " + cele.nombre + ". No se puede deshacer."), si;
+    c.appendChild(si = boton("Sí, borrar", "si", function () {
+      ocupado(true, si, "Borrando…");
+      servidor("ceBorrar", pase(), cele.id).then(function () { ocupado(false, si); mostrar("vCelebraciones"); abrirCelebraciones("Celebración borrada."); })
+        .catch(function (e) { ocupado(false, si); caja($("mensajeCelebracion"), "mal", error(e)); });
+    }));
+    c.appendChild(boton("No", "simple", function () { c.parentNode.remove(); b.hidden = false; }));
+  });
+  z.textContent = ""; z.appendChild(b);
+}
+function cabezaCelebracion() {
+  $("ceTitulo").textContent = cele.nombre;
+  $("ceCuando").textContent = mayuscula(conAnio(cele.fecha)) + ", " + hora12(cele.hora) + (cele.lugar ? ". " + cele.lugar : "") + ".";
+}
+function ceLimpio(t) { ceSucio = false; $("ceEstado").textContent = t; }
+function ceCambio() { ceSucio = true; $("ceEstado").textContent = "Hay cambios sin guardar."; }
+function ceFilas(k) { var g = cele.grupos.find(function (x) { return x.t === CE_G[k]; }); return g ? g.filas : []; }
+function ceCuantos(k) { return k === "patenas" ? ceFilas("mesc").filter(function (f) { return f.pt; }).length : ceFilas(k).length; }
+function pintarTodo() { pintarCuantos(); pintarResumen(); pintarPuestos(); }
+
+function pintarCuantos() {
+  var z = $("ceCuantos"); z.textContent = "";
+  CE_TOPES.forEach(function (t) {
+    var n = ceCuantos(t[0]), tope = cele.material[t[2]], d = el("div", tope !== "" && n > tope ? "pasa" : tope !== "" && n === tope ? "lleno" : ""), p = el("p"), a, b;
+    d.id = "cu_" + t[0]; d.appendChild(el("b", "", t[1]));
+    p.appendChild(a = boton("−", "", function () { ceMover(t[0], -1); })); a.setAttribute("aria-label", "Quitar uno de " + t[1]); a.disabled = !n;
+    p.appendChild(el("output", "", String(n)));
+    p.appendChild(b = boton("+", "", function () { ceMover(t[0], 1); })); b.setAttribute("aria-label", "Agregar uno de " + t[1]);
+    d.appendChild(p); d.appendChild(el("small", "", tope === "" ? "Sin límite anotado" : "Hay " + tope + " " + t[3]));
+    z.appendChild(d);
+  });
+}
+function ceTope(k) { var t = CE_TOPES.find(function (x) { return x[0] === k; }), m = cele.material[t[2]]; return m !== "" && ceCuantos(k) >= m ? "Solo hay " + m + " " + t[3] + ". Si consiguieron más, cambie el número en “Material que hay”, en la lista de celebraciones." : ""; }
+function ceNombres(q) { return q.map(function (p) { return p.n; }).join(" y "); }
+// La última fila vacía; si todas tienen persona, la última
+function ceUltima(filas, vacia) { for (var i = filas.length - 1; i >= 0; i--) if (vacia(filas[i])) return i; return filas.length - 1; }
+function ceMover(k, paso) {
+  var g = cele.grupos.find(function (x) { return x.t === CE_G[k === "patenas" ? "mesc" : k]; }), f, i, j, avisos = [], lado = /^(.*\S)\s+(izq|der)\.?$/i, tope = paso > 0 && ceTope(k);
+  if (tope) { caja($("avisoCuantos"), "", tope); return; }
+  if (!g) cele.grupos.push(g = { t: CE_G[k === "patenas" ? "mesc" : k], filas: [] });
+  f = g.filas;
+  if (k === "patenas") {
+    if (paso > 0) {
+      i = f.findIndex(function (x) { return !x.pt; });
+      if (i < 0) { caja($("avisoCuantos"), "", "Cada ministro ya tiene su patena. Agregue primero un MESC."); return; }
+      f[i].pt = [];
+    } else {
+      for (i = f.length - 1; i >= 0 && !(f[i].pt && !f[i].pt.length); i--);
+      if (i < 0) for (i = f.length - 1; !f[i].pt; i--);
+      if (f[i].pt.length) avisos.push(ceNombres(f[i].pt) + " quedó sin puesto.");
+      f[i].pt = null;
+    }
+  } else if (paso > 0) {
+    i = k === "colecta" ? f.findIndex(function (x) { return x.u; }) : -1;
+    if (i >= 0) { f.splice(i + 1, 0, { p: f[i].p + " Der", q: [], pt: null }); f[i].p += " Izq"; delete f[i].u; }
+    else {
+      f.push({ p: k === "mesc" ? ceLetra(f) : "", q: [], pt: k === "mesc" && (cele.material.patenas === "" || ceCuantos("patenas") < cele.material.patenas) ? [] : null });
+      avisos.push(k === "mesc" ? "Se agregó el puesto " + f[f.length - 1].p + ". Márquelo también en el croquis." : "Se agregó un puesto al final. Escriba " + (k === "colecta" ? "qué bloque le toca." : "su lugar."));
+    }
+  } else {
+    // En colecta se unen los dos lados de un bloque, para que ninguno se quede sin colecta
+    var parejas = [];
+    if (k === "colecta") f.forEach(function (x, a) { var m = x.p.match(lado); if (m) f.forEach(function (y, b) { var o = b > a && y.p.match(lado); if (o && o[1] === m[1] && o[2].toLowerCase() !== m[2].toLowerCase()) parejas.push([a, b, (x.q.length ? 1 : 0) + (y.q.length ? 1 : 0), m[1]]); }); });
+    parejas.sort(function (a, b) { return a[2] - b[2] || b[0] - a[0]; });
+    if (parejas.length) {
+      i = parejas[0][0]; j = parejas[0][1];
+      if (f[i].q.length && f[j].q.length) avisos.push(ceNombres(f[j].q) + " quedó sin puesto.");
+      else if (f[j].q.length) f[i].q = f[j].q;
+      f[i].p = parejas[0][3]; f[i].u = true; f.splice(j, 1);
+      avisos.unshift("Una sola persona hará los dos lados de " + f[i].p + ".");
+    } else {
+      i = ceUltima(f, function (x) { return !x.q.length && !(x.pt && x.pt.length); });
+      avisos.push("Se quitó " + (f[i].p ? "el puesto “" + f[i].p + "”" : "un puesto") + (f[i].q.length ? ". " + ceNombres(f[i].q) + " quedó sin puesto" : "") + (f[i].pt && f[i].pt.length ? ". " + ceNombres(f[i].pt) + " quedó sin puesto" : "") + "." + (k === "acogida" ? "" : " Revise quién cubre ese sector."));
+      f.splice(i, 1);
+    }
+  }
+  ceElige = ceQuita = null; ceCambio(); caja($("avisoCuantos"), "", avisos.length ? avisos : null); pintarTodo();
+}
+function ceLetra(f) { var l = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").find(function (x) { return !f.some(function (y) { return limpio(y.p) === x; }); }); return l || ""; }
+
+// ----- Quiénes ya tienen puesto -----
+function ceNombreGrupo(g, f, cual) {
+  if (cual === "pt") return "Patena " + f.p;
+  return (g.t === CE_G.mesc ? "MESC" : g.t === "Servicios" || !f.p ? "" : g.t) + (f.p ? (g.t === "Servicios" ? "" : " ") + f.p : g.t);
+}
+function cePuestoDe() {
+  var r = {};
+  cele.grupos.forEach(function (g) { g.filas.forEach(function (f) { [["q", f.q], ["pt", f.pt || []]].forEach(function (x) { x[1].forEach(function (p) { var k = limpio(p.n); (r[k] = r[k] || []).push(ceNombreGrupo(g, f, x[0]).trim()); }); }); }); });
+  return r;
+}
+// Coro, monaguillos y los nombres fijos se repiten a propósito
+function ceComun(k) { return /^(CORO|MONAGUILLO|ACOLITO|TODOS|REPRESENTANTES|PBRO|PADRE|DIACONO)/.test(k); }
+function pintarResumen() {
+  var z = $("ceResumen"), de = cePuestoDe(), vacios = 0, total = 0, sin, dobles, u;
+  z.textContent = "";
+  cele.grupos.forEach(function (g) { g.filas.forEach(function (f) { total += f.pt ? 2 : 1; vacios += (f.q.length ? 0 : 1) + (f.pt && !f.pt.length ? 1 : 0); }); });
+  var vienen = cele.gente.filter(function (p) { return p.i && !p.i.no; });
+  sin = vienen.filter(function (p) { return !de[limpio(p.n)]; });
+  z.appendChild(el("p", "", (vacios ? vacios + " de " + total + " puestos sin persona." : "Todos los puestos tienen persona.") +
+    (cele.inscripciones && !cele.avisoInscritos ? " " + plural(vienen.length, "persona inscrita", "personas inscritas") + (sin.length ? ", " + sin.length + " sin puesto." : vienen.length ? ", todas con puesto." : ".") : "")));
+  if (cele.avisoInscritos) caja(z.appendChild(el("div")), "mal", cele.avisoInscritos);
+  if (!cele.inscripciones) z.appendChild(el("p", "cuenta", "Todavía no tiene el enlace de las inscripciones. Póngalo arriba, en “Cambiar fecha, lugar o formulario de inscripción”. Mientras tanto puede elegir del directorio."));
+  if (sin.length) {
+    u = el("ul", "falta1");
+    sin.forEach(function (p) { var l = el("li"); l.appendChild(el("b", "", p.n)); if (p.i.primera || p.i.servicios) l.appendChild(el("small", "", " " + ceCorto(p.i.primera || p.i.servicios))); u.appendChild(l); });
+    z.appendChild(plegado("Ver inscritos sin puesto (" + sin.length + ")", u));
+  }
+  dobles = Object.keys(de).filter(function (k) { return de[k].length > 1 && !ceComun(k); });
+  if (dobles.length) {
+    u = el("ul", "falta1");
+    dobles.forEach(function (k) { var p = cele.gente.find(function (x) { return limpio(x.n) === k; }), l = el("li"); l.appendChild(el("b", "", p ? p.n : titulo(k))); l.appendChild(el("small", "", " " + juntar(de[k]))); u.appendChild(l); });
+    z.appendChild(plegado("Personas con más de un puesto (" + dobles.length + ")", u));
+  }
+}
+
+// ----- Las secciones y sus puestos -----
+function pintarPuestos() {
+  var z = $("cePuestos"); z.textContent = "";
+  cele.grupos.forEach(function (g, gi) {
+    var s = el("div", "puestos"), c = el("div", "seccion"), k = Object.keys(CE_G).find(function (x) { return CE_G[x] === g.t; });
+    c.appendChild(el("h3", "", g.t));
+    if (!k) c.appendChild(boton("Quitar sección", "", function () {
+      if (g.filas.length && ceQuita !== g) { ceQuita = g; this.textContent = "Toque otra vez para quitar"; return; }
+      cele.grupos.splice(gi, 1); ceElige = ceQuita = null; ceCambio(); pintarTodo();
+    }));
+    s.appendChild(c);
+    g.filas.forEach(function (f, i) {
+      var r = el("div", "puesto" + (g.t === CE_G.mesc ? " con" : "")), t = el("input"), x;
+      t.type = "text"; t.maxLength = 60; t.value = f.p; t.placeholder = k === "colecta" ? "Bloque" : k === "acogida" ? "Lugar" : "Puesto"; t.setAttribute("aria-label", g.t + ", puesto " + (i + 1));
+      t.oninput = function () { f.p = t.value; delete f.u; ceCambio(); };
+      r.appendChild(t); r.appendChild(botonQuien(g, f, "q"));
+      if (g.t === CE_G.mesc) r.appendChild(botonQuien(g, f, "pt"));
+      x = boton("×", "fuera", function () { g.filas.splice(i, 1); ceElige = null; ceCambio(); pintarTodo(); });
+      x.setAttribute("aria-label", "Quitar el puesto " + (f.p || i + 1) + " de " + g.t); r.appendChild(x);
+      s.appendChild(r);
+      if (ceElige && ceElige.f === f) s.appendChild(cajaElegir(g, f, ceElige.cual));
+    });
+    s.appendChild(boton("+ Agregar puesto", "mas", function () {
+      if (k) return ceMover(k, 1);
+      g.filas.push({ p: "", q: [], pt: null }); ceCambio(); pintarTodo();
+      var l = $("cePuestos").children[gi].querySelectorAll(".puesto input"); l[l.length - 1].focus();
+    }));
+    if (k && ceTope(k)) s.lastChild.textContent = "Ya se usan todos los " + CE_TOPES.find(function (x) { return x[0] === k; })[3];
+    z.appendChild(s);
+  });
+}
+function botonQuien(g, f, cual) {
+  var q = f[cual], b = boton("", "quien" + (!q ? " nada" : q.length ? "" : " vacio"), function () {
+    if (!q) {
+      var no = ceTope("patenas"); if (no) { caja($("avisoCuantos"), "", no); return; }
+      f.pt = []; ceCambio(); ceElige = { f: f, cual: "pt" }; pintarTodo(); return;
+    }
+    ceElige = ceElige && ceElige.f === f && ceElige.cual === cual ? null : { f: f, cual: cual }; pintarPuestos();
+    var i = document.querySelector(".elegir"); if (i) { i.scrollIntoView({ block: "nearest" }); if (innerWidth > 720) i.querySelector("input").focus({ preventScroll: true }); }
+  });
+  if (!q) b.textContent = "Sin patena";
+  else if (!q.length) b.textContent = cual === "pt" ? "Elegir patena" : g.t === CE_G.mesc ? "Elegir MESC" : "Elegir persona";
+  else {
+    b.appendChild(document.createTextNode(ceNombres(q)));
+    var c = q.map(function (p) { return p.c; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).join(" y ");
+    if (c) b.appendChild(el("small", "", c));
+  }
+  b.setAttribute("aria-label", ceNombreGrupo(g, f, cual).trim() + ": " + (b.textContent || ""));
+  return b;
+}
+// Qué palabra del formulario corresponde a cada puesto
+function ceServicio(g, f, cual) {
+  if (cual === "pt") return /PATENA/;
+  if (g.t === CE_G.mesc) return /MESC|MINISTRO/;
+  if (g.t === CE_G.colecta) return /COLECTA/;
+  if (g.t === CE_G.acogida) return /ACOGIDA/;
+  var p = limpio(g.t + " " + f.p);
+  return /MONITOR|CRONISTA/.test(p) ? /MONITOR/ : /LECTURA|EPISTOLA|ORACION|ANUNCIO|SECUENCIA|SINAGOGA|PREGON/.test(p) ? /LECTURA|LECTOR/ : /ACOLIT|INCIENSO|NAVETA|CRUCIFIJO|CIRIO/.test(p) ? /ACOLIT/ : /ROSARIO/.test(p) ? /ROSARIO/ : /MEDICO/.test(p) ? /MEDIC/ : null;
+}
+function ceCorto(t) { return t.replace(/Ministro Extraordinario de la Sagrada Comuni[oó]n \(MESC\)/gi, "MESC"); }
+function cajaElegir(g, f, cual) {
+  var z = el("div", "elegir"), l = el("label", "t", ceNombreGrupo(g, f, cual).trim()), q = el("input"), lista = el("div", "opciones"), pie = el("div", "barra"), otra = false, sirve = ceServicio(g, f, cual), de = cePuestoDe();
+  q.type = "search"; q.id = "ceBuscar"; l.htmlFor = q.id; q.placeholder = "Buscar por nombre o comunidad"; q.autocomplete = "off";
+  q.onkeydown = function (e) { if (e.key === "Enter") e.preventDefault(); };
+  z.appendChild(l); z.appendChild(q); z.appendChild(lista); z.appendChild(pie);
+  function poner(p) { f[cual] = (otra ? f[cual] : []).concat([{ n: p.n, c: p.c || "" }]); ceElige = null; ceCambio(); pintarTodo(); }
+  function fila(p) {
+    var b = boton("", "", function () { poner(p); }), ya = de[limpio(p.n)], i = p.i, t = [];
+    b.appendChild(el("b", "", p.n)); b.appendChild(el("small", "", p.c || "Sin comunidad"));
+    if (i && i.primera) t.push("Primera opción: " + ceCorto(i.primera));
+    if (i && i.servicios) t.push("Marcó: " + ceCorto(i.servicios));
+    if (i && i.llega) t.push(i.llega.replace(/\.$/, ""));
+    if (i && i.horario) t.push("Horario: " + i.horario);
+    if (i && i.nota) t.push("Comentó: " + i.nota);
+    if (t.length) b.appendChild(el("small", "", t.join(". ")));
+    if (i && i.no) b.appendChild(el("small", "cuidado", "Respondió que no puede"));
+    if (i && i.limite) b.appendChild(el("small", "cuidado", "Tomar en cuenta: " + i.limite));
+    if (sirve && String(sirve) === String(/MESC|MINISTRO/) && !p.mesc) b.appendChild(el("small", "cuidado", i && i.autorizado === "SI" ? "Dice que es MESC, pero no está como ministro en Personas" : "No está como MESC en Personas"));
+    if (ya) b.appendChild(el("small", "cuidado", "Ya está en " + juntar(ya)));
+    return b;
+  }
+  function pintar() {
+    var t = limpio(q.value), partes = t.split(" "), esposo = "";
+    lista.textContent = "";
+    if (cual === "pt" && f.q[0]) { var m = cele.gente.find(function (x) { return limpio(x.n) === limpio(f.q[0].n); }); esposo = m ? limpio(m.esposo) : ""; }
+    var ver = cele.gente.filter(function (p) { if (t) { var y = limpio(p.n + " " + p.c); return partes.every(function (x) { return y.indexOf(x) >= 0; }); } return p.i || (cual === "q" && g.t === CE_G.mesc && p.mesc) || (sirve && /ACOLIT/.test(sirve.source) && p.acolito) || (esposo && limpio(p.n) === esposo); });
+    function grado(p) {
+      var i = p.i, s = !i ? 3 : i.no ? 4 : sirve && sirve.test(limpio(i.primera)) ? 0 : sirve && sirve.test(limpio(i.servicios)) ? 1 : 2;
+      if (g.t === CE_G.mesc && cual === "q" && !p.mesc && s < 3) s = s < 2 && i.autorizado === "SI" ? 1 : 2.5;
+      return (de[limpio(p.n)] ? 10 : 0) + s - (esposo && limpio(p.n) === esposo ? 20 : 0);
+    }
+    ver = ver.map(function (p) { return [grado(p), p]; }).sort(function (a, b) { return a[0] - b[0]; });
+    var antes = "";
+    ver.slice(0, t ? 40 : 150).forEach(function (x) {
+      var n = x[0] < 0 ? "Su esposo o esposa" : x[0] >= 10 ? "Ya tienen puesto" : x[0] === 0 ? "Lo puso como primera opción" : x[0] === 1 ? "Marcó este servicio" : x[0] <= 2.5 ? "Otros inscritos" : x[0] === 3 ? "No se ha inscrito" : "Respondió que no puede";
+      if (n !== antes) lista.appendChild(el("h4", "", antes = n));
+      lista.appendChild(fila(x[1]));
+    });
+    if (!ver.length) lista.appendChild(el("p", "", t ? "No hay nadie con ese nombre." : "Escriba un nombre para buscar en el directorio."));
+    pie.textContent = "";
+    if (t) pie.appendChild(boton("Poner “" + q.value.trim() + "” tal como está escrito", "simple", function () { poner({ n: q.value.replace(/\s+/g, " ").replace(/ \/ /g, " ").trim(), c: "" }); }));
+    else {
+      if (f[cual].length) pie.appendChild(boton("Dejar vacío", "simple", function () { f[cual] = []; ceElige = null; ceCambio(); pintarTodo(); }));
+      if (f[cual].length && f[cual].length < 4 && !otra) pie.appendChild(boton("Agregar otra persona", "simple", function () { otra = true; l.textContent = "¿Quién acompaña a " + ceNombres(f[cual]) + "?"; pintar(); q.focus(); }));
+      if (cual === "pt") pie.appendChild(boton("Sin patena", "simple", function () { f.pt = null; ceElige = null; ceCambio(); pintarTodo(); }));
+    }
+    pie.appendChild(boton("Cerrar", "simple", function () { ceElige = null; pintarPuestos(); }));
+  }
+  q.oninput = pintar; pintar();
+  return z;
+}
+$("ceSeccion").onclick = function () {
+  var z = el("div", "ficha"), l = el("label", "t", "Nombre de la sección"), i = el("input"), p = el("div", "pie"), m = el("div"), b = this;
+  i.type = "text"; i.maxLength = 50; i.id = "ceSeccionNombre"; l.htmlFor = i.id; b.hidden = true;
+  function listo() {
+    var t = i.value.replace(/\s+/g, " ").trim();
+    if (!t) { caja(m, "mal", "Escriba el nombre."); return; }
+    if (cele.grupos.some(function (g) { return limpio(g.t) === limpio(t); })) { caja(m, "mal", "Ya hay una sección con ese nombre."); return; }
+    cele.grupos.push({ t: t, filas: [{ p: "", q: [], pt: null }] }); cerrar(); ceCambio(); pintarTodo();
+  }
+  function cerrar() { z.remove(); b.hidden = false; }
+  i.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); listo(); } };
+  p.appendChild(boton("Agregar", "si", listo)); p.appendChild(boton("Cancelar", "simple", cerrar));
+  [l, i, m, p].forEach(function (x) { z.appendChild(x); }); b.parentNode.appendChild(z); i.focus();
+};
+
+// ----- Croquis -----
+function pintarCroquis() {
+  var z = $("ceCroquis"), p = el("div", "barra"), i;
+  z.textContent = ""; caja($("mensajeCroquis"), "", null);
+  if (cele.croquis) { i = el("img"); i.alt = "Croquis de " + cele.nombre; i.src = "data:image/jpeg;base64," + cele.croquis; z.appendChild(i); }
+  else z.appendChild(el("p", "cuenta", "No lleva croquis."));
+  p.appendChild(boton(cele.croquis ? "Cambiar croquis" : "Poner croquis", "", function () { $("ceArchivo").click(); }));
+  if (cele.croquis) p.appendChild(boton("Quitar croquis", "simple", function () { subirCroquis("", this); }));
+  z.appendChild(p);
+}
+function subirCroquis(jpg, b) {
+  ocupado(true, b, "Guardando…");
+  servidor("ceCroquis", pase(), cele.id, jpg).then(function () { ocupado(false, b); pintarCuantos(); cele.croquis = jpg; pintarCroquis(); caja($("mensajeCroquis"), "bien", jpg ? "Croquis guardado." : "Se quitó el croquis."); })
+    .catch(function (e) { ocupado(false, b); pintarCuantos(); caja($("mensajeCroquis"), "mal", error(e)); });
+}
+$("ceArchivo").onchange = function () {
+  var f = this.files[0], im = new Image(), u; this.value = "";
+  if (!f) return;
+  im.onload = function () {
+    var e = Math.min(1, 1000 / Math.max(im.width, im.height)), c = el("canvas"), x, d, q = 0.8;
+    c.width = Math.round(im.width * e); c.height = Math.round(im.height * e); x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u);
+    do { d = c.toDataURL("image/jpeg", q).split(",")[1]; q -= 0.15; } while (d.length > 390000 && q > 0.2);
+    subirCroquis(d, $("ceCroquis").querySelector("button"));
+  };
+  im.onerror = function () { caja($("mensajeCroquis"), "mal", "Ese archivo no es una imagen. Use una foto o una captura de pantalla del croquis."); };
+  im.src = u = URL.createObjectURL(f);
+};
+
+// ----- Guardar e imprimir -----
+function guardarCelebracion(b, texto) {
+  var enlace = $("ceEnlace2").value.trim(), cambioEnlace = enlace !== cele.inscripciones, d = {
+    id: cele.id, version: cele.version, nombre: $("ceNombre2").value, fecha: $("ceFecha2").value, hora: $("ceHora2").value, lugar: $("ceLugar2").value, inscripciones: enlace,
+    indicaciones: $("ceNotas").value, funciones: $("ceFunciones").checked, grupos: cele.grupos.map(function (g) { return { t: g.t, filas: g.filas.map(function (f) { return { p: f.p, q: f.q, pt: f.pt }; }) }; })
+  };
+  ocupado(true, b, texto);
+  return servidor("ceGuardar", pase(), d).then(function (r) {
+    cele.version = r.version; cele.nombre = d.nombre.replace(/\s+/g, " ").trim(); cele.fecha = d.fecha; cele.hora = d.hora; cele.lugar = d.lugar.trim(); cele.inscripciones = enlace;
+    ceLimpio("Guardado."); cabezaCelebracion(); caja($("mensajeCelebracion"), "", null);
+    return cambioEnlace ? servidor("ceAbrir", pase(), cele.id) : null;
+  }).then(function (r) { ocupado(false, b); if (r) { pintarCelebracion(r); $("ceEstado").textContent = "Guardado. " + (r.avisoInscritos ? "" : plural(r.inscritos, "persona respondió", "personas respondieron") + " el formulario."); } else pintarTodo(); });
+}
+function ceFallo(b) { return function (e) { ocupado(false, b); pintarCuantos(); $("ceEstado").textContent = ceSucio ? "No se guardó." : "Guardado."; caja($("mensajeCelebracion"), "mal", error(e)); $("mensajeCelebracion").scrollIntoView({ block: "center" }); }; }
+$("ceGuardar").onclick = function () { guardarCelebracion(this, "Guardando…").catch(ceFallo(this)); };
+$("cePdf").onclick = function () {
+  var b = this;
+  (ceSucio ? guardarCelebracion(b, "Guardando…") : Promise.resolve()).then(function () { ocupado(true, b, "Preparando…"); return servidor("cePdf", pase(), cele.id); }).then(function (r) {
+    ocupado(false, b); pintarCuantos();
+    var t = atob(r.pdf), u = new Uint8Array(t.length), i, a = el("a");
+    for (i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+    a.href = URL.createObjectURL(new Blob([u], { type: "application/pdf" })); a.download = r.nombre;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    $("ceEstado").textContent = "Guardado. El PDF quedó en sus descargas.";
+  }).catch(ceFallo(b));
+};
+["ceNombre2", "ceFecha2", "ceHora2", "ceLugar2", "ceEnlace2", "ceNotas", "ceFunciones"].forEach(function (i) { $(i).addEventListener("input", ceCambio); });
+$("volverCelebraciones").onclick = function () {
+  if (!ceSucio) return ir("vCelebraciones");
+  var c = caja($("mensajeCelebracion"), "", "Hay cambios sin guardar."), b;
+  c.appendChild(b = boton("Guardar y salir", "si", function () { guardarCelebracion(b, "Guardando…").then(function () { ir("vCelebraciones"); }).catch(ceFallo(b)); }));
+  c.appendChild(document.createTextNode(" "));
+  c.appendChild(boton("Salir sin guardar", "simple", function () { ceSucio = false; ir("vCelebraciones"); }));
+};
+window.addEventListener("beforeunload", function (e) { if (ceSucio && !$("vCelebracion").hidden) { e.preventDefault(); e.returnValue = ""; } });
 
 if (pase()) empezar().catch(noAbre); else pedirEntrada();
 </script>
