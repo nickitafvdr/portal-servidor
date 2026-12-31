@@ -182,6 +182,7 @@ const marcado = x => {
     ${x.horarios.length ? `<ul>${x.horarios.map(h => `<li><b>${esc(h.dia)}:</b> ${y(h.horas.map(t => `<span class="junto">${esc(t)}</span>`))}</li>`).join("")}</ul><p class="nota">Los horarios que no están en esta lista no los marcó como disponibles.</p>` : "<p>No marcó ningún horario como disponible.</p>"}
     <h3>Días que marcó como no disponibles</h3>
     ${x.no.length ? `<p>Son los días tachados.</p><div class="cal">${["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"].map(d => `<span aria-hidden="true">${d}</span>`).join("")}${"<div></div>".repeat(new Date(x.anio, x.num - 1, 1).getDay())}${dias.map(d => `<div class="dia${x.no.includes(d) ? " no" : ""}" role="img" aria-label="${d} de ${esc(x.mes)}${x.no.includes(d) ? ", no disponible" : ""}">${d}</div>`).join("")}</div>` : "<p>No marcó ningún día como no disponible.</p>"}
+    ${x.anio === 2027 && x.num === 1 ? '<p style="margin-top:14px"><b>El viernes 1 de enero</b> no estaba en el formulario. Para ese día se usaron las respuestas que se enviaron por chat.</p>' : ""}
     ${x.nota ? `<h3>Comentario que escribió</h3><p class="escrito">${esc(x.nota)}</p>` : ""}${despues}${responsable}`);
 };
 // Una sola lista en orden de fecha: servicios, acogidas de su comunidad y formaciones
