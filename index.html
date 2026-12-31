@@ -174,7 +174,7 @@ const marcado = x => {
   const despues = x.despues ? `<p class="nota">Usted envió otra respuesta el ${esc(x.despues)}, cuando los servicios ya estaban asignados. Esa no se tomó en cuenta para ${esc(x.mes)}.</p>` : "";
   if (x.sin) return caja(`<p>No recibimos su disponibilidad para ${esc(x.mes)} antes de asignar los servicios.</p>` + despues);
   // El responsable de una misa es fijo (CONFIG_RESPONSABLES): no depende de lo que se marcó
-  const responsable = D.servicios.lista.some(s => s.mes === x.mes && /Responsable/.test(s.rol)) ? '<p class="nota" style="margin-top:18px">Las misas en que usted es Responsable son fijas. No se asignan con esta respuesta.</p>' : "";
+  const responsable = D.servicios.lista.some(s => s.mes === x.mes && /Responsable/.test(s.rol)) ? '<p class="nota" style="margin-top:18px">Esta respuesta es para sus servicios de acólito y MESC. Las misas en que usted es Responsable son fijas: si no puede asistir ese día, usted siempre coordina quién lee, quién hace la colecta y lo demás.</p>' : "";
   const n = new Date(x.anio, x.num, 0).getDate(), y = l => l.join(", ").replace(/, ([^,]*)$/, " y $1");
   const dias = Array.from({ length: n }, (_, i) => i + 1);
   return caja(`<p>Usted lo envió el <b>${esc(x.enviado).replace(/ ([ap])\. m\./, "&nbsp;$1.&nbsp;m.")}</b></p>
