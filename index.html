@@ -49,6 +49,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 .cal button{padding:0;min-height:54px;border-width:2px;font-size:21px;border-radius:10px}
 .cal button:disabled{border-color:transparent;background:#f1eff0;color:#77727a;font-weight:500;cursor:default}
 .cal button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff;text-decoration:line-through 3px var(--naranja)}
+.marco{background:var(--suave);border-radius:18px;padding:20px;margin-top:22px;overflow-wrap:anywhere}
+.marco h2{margin:0 0 8px}
+.marco h3{font-size:20px;margin:22px 0 8px}
+.marco p{margin-bottom:10px}
+.marco ul+p{margin-top:10px}
+.marco .dia{min-height:44px;display:grid;place-items:center;background:#fff;border:2px solid var(--linea);border-radius:10px}
+.marco .dia.no{background:var(--tinta);border-color:var(--tinta);color:#fff;font-weight:700;text-decoration:line-through 3px var(--naranja)}
+.junto{white-space:nowrap}
+.escrito{white-space:pre-line}
 ul{margin:0;padding-left:26px}li{margin:6px 0}
 .serv{border-top:2px solid var(--linea);padding:18px 0}
 .serv strong{display:block;font-size:23px}
@@ -158,6 +167,23 @@ const verColor = x => {
   return !c ? "" : `<span class="color"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${TINTE[c.id] || "#ffffff"}" stroke="#5b5a59" stroke-width="1.5"/></svg><span>Color litúrgico: <b>${esc(c.nombre)}</b> (${esc(c.dia)})</span></span>` +
     (c.corbata ? `<span class="color"><svg viewBox="0 0 24 24" width="24" height="24" fill="${tela}" stroke="#5b5a59" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M9 1h6l-1.4 5h-3.2zM10.4 6h3.2L16.5 18 12 23l-4.5-5z"/></svg><span>Corbata: <b>${esc(c.corbata)}</b></span></span>` : "");
 };
+// Lo que la persona marcó cuando llenó su disponibilidad de ese mes. Un servidor anterior no lo manda
+const marcado = x => {
+  if (!x) return "";
+  const caja = t => `<section class="marco"><h2>Lo que usted marcó para ${esc(x.mes)}</h2>${t}</section>`;
+  const despues = x.despues ? `<p class="nota">Usted envió otra respuesta el ${esc(x.despues)}, cuando los servicios ya estaban asignados. Esa no se tomó en cuenta para ${esc(x.mes)}.</p>` : "";
+  if (x.sin) return caja(`<p>No recibimos su disponibilidad para ${esc(x.mes)} antes de asignar los servicios.</p>` + despues);
+  // El responsable de una misa es fijo (CONFIG_RESPONSABLES): no depende de lo que se marcó
+  const responsable = D.servicios.lista.some(s => s.mes === x.mes && /Responsable/.test(s.rol)) ? '<p class="nota" style="margin-top:18px">Las misas en que usted es Responsable son fijas. No se asignan con esta respuesta.</p>' : "";
+  const n = new Date(x.anio, x.num, 0).getDate(), y = l => l.join(", ").replace(/, ([^,]*)$/, " y $1");
+  const dias = Array.from({ length: n }, (_, i) => i + 1);
+  return caja(`<p>Usted lo envió el <b>${esc(x.enviado).replace(/ ([ap])\. m\./, "&nbsp;$1.&nbsp;m.")}</b></p>
+    <h3>Horarios que marcó como disponibles</h3>
+    ${x.horarios.length ? `<ul>${x.horarios.map(h => `<li><b>${esc(h.dia)}:</b> ${y(h.horas.map(t => `<span class="junto">${esc(t)}</span>`))}</li>`).join("")}</ul><p class="nota">Los horarios que no están en esta lista no los marcó como disponibles.</p>` : "<p>No marcó ningún horario como disponible.</p>"}
+    <h3>Días que marcó como no disponibles</h3>
+    ${x.no.length ? `<p>Son los días tachados.</p><div class="cal">${["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"].map(d => `<span aria-hidden="true">${d}</span>`).join("")}${"<div></div>".repeat(new Date(x.anio, x.num - 1, 1).getDay())}${dias.map(d => `<div class="dia${x.no.includes(d) ? " no" : ""}" role="img" aria-label="${d} de ${esc(x.mes)}${x.no.includes(d) ? ", no disponible" : ""}">${d}</div>`).join("")}</div>` : "<p>No marcó ningún día como no disponible.</p>"}
+    ${x.nota ? `<h3>Comentario que escribió</h3><p class="escrito">${esc(x.nota)}</p>` : ""}${despues}${responsable}`);
+};
 // Una sola lista en orden de fecha: servicios, acogidas de su comunidad y formaciones
 const daAcogida = x => x.titulo === "Acogida" || x.lineas.some(l => /acogida/.test(l[1]));
 const verViene = x => x.clase === "MISA"
@@ -243,8 +269,9 @@ const V = {
       const l = varios ? s.lista.filter(x => x.mes === m) : s.lista;
       return (varios ? `<h2 class="mes">${esc(m)}</h2>` : "") + (l.length ? l.map(fila).join("") : `<p>No tiene servicios programados en ${esc(m)}.</p>`);
     };
+    const conMarcado = m => delMes(m) + marcado((D.marcado || []).find(x => x.mes === m));
     return `${atras("inicio")}<h1 tabindex="-1">Mis servicios${meses.length === 1 ? " de " + esc(meses[0]) : ""}</h1>` +
-      (meses.map(delMes).join("") || "<p>Por ahora no tiene servicios programados.</p>");
+      (meses.map(conMarcado).join("") || "<p>Por ahora no tiene servicios programados.</p>");
   },
   datos: () => `${atras("inicio")}<h1 tabindex="-1">Mis datos</h1>
     <p>${esc(D.persona.nombre)}<br><span class="nota">Comunidad: ${esc(D.persona.comunidad || "sin comunidad")}${D.persona.pareja ? "<br>Esposo(a): " + esc(D.persona.pareja) : ""}</span></p>
